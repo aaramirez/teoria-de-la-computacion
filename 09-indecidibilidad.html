@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indecidibilidad · Teoría de la computación · Teoría de la computación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="indecidibilidad">
+<header class="topbar"><a class="brand" href="index.html">Teoría de la <b>computación</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 09 DE 13</span><h1>Indecidibilidad y el problema de la parada</h1><p class="lede">Hasta aquí cada pregunta tenía una máquina que la contestaba. En este capítulo aparece la primera que no: dado un programa y una entrada, ¿el programa termina o se queda dando vueltas para siempre? Nadie escribirá jamás un programa que lo responda para todos los programas, y no es falta de ingenio: se puede demostrar con una página de lógica. La demostración es una diagonal, la misma de Cantor, y de ella sale el mapa de lo que una máquina puede decidir, lo que solo puede reconocer y lo que ni siquiera puede reconocer.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Decidir y reconocer: la máquina que siempre responde y la que puede quedarse pensando</h2><div class="prose"><p>Piensa en dos ventanillas. En la primera, el funcionario revisa tu expediente y siempre te contesta, «sí» o «no», aunque tarde. En la segunda, el funcionario te contesta «sí» cuando el expediente cumple; cuando no cumple, puede decirte «no» o puede quedarse revisando para siempre, y tú no sabes si es que está trabajando o si ya no hay nada que hacer. La primera ventanilla es una <b>máquina que decide</b>; la segunda, una <b>máquina que reconoce</b>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una ventanilla que siempre responde es un buzón que devuelve un acuse de recibo cada vez. Una que solo reconoce es un buzón que a veces nunca devuelve nada: si ya pasó una semana sin respuesta, no sabes si tu carta se perdió o si todavía la están leyendo. Cuando la respuesta es «sí», el silencio acaba; cuando es «no», el silencio puede ser eterno. Casi todo este capítulo gira en torno a esa asimetría.</p></div><div class="prose"><p>Con las máquinas de Turing del <a href="08-maquinas-de-turing.html">capítulo 8</a>, una máquina <span class="math">M</span> con entrada <span class="math">w</span> tiene tres desenlaces posibles: acepta (llega a <span class="math">q_{\text{acepta}}</span>), rechaza (llega a <span class="math">q_{\text{rechaza}}</span>) o <b>cicla</b> (<i>loops</i>): nunca llega a ninguno de los dos. La máquina de <span class="math">a^n b^n c^n</span> del capítulo 8 nunca cicla: acepta <code>aabbcc</code> en 23 pasos y rechaza <code>aabbc</code> en 13. Pero basta cambiar una regla para que cicle, y esa posibilidad es lo que cambia todo.</p></div><div class="enunciado enunciado-definicion" id="c9-def-decide"><p class="enunciado-t"><b>Definición 9.1</b> <span class="nombre">(decidir y reconocer)</span></p><p>Sea <span class="math">L</span> un lenguaje sobre <span class="math">\Sigma</span>.</p><ul><li>Una máquina de Turing (<i>Turing machine</i>, MT) <span class="math">M</span> <b>reconoce</b> (<i>recognizes</i>) a <span class="math">L</span> si <span class="math">M</span> acepta exactamente las cadenas de <span class="math">L</span>: <span class="math">w \in L \iff M</span> acepta <span class="math">w</span>. Si <span class="math">w \notin L</span>, <span class="math">M</span> puede rechazar o ciclar. <span class="math">L</span> es <b>reconocible</b> (<i>Turing-recognizable</i>; en la literatura clásica, <b>recursivamente enumerable</b>, <i>r.e.</i>). Una MT que reconoce a <span class="math">L</span> es un <b>reconocedor</b> (<i>recognizer</i>).</li><li>Una MT <span class="math">M</span> <b>decide</b> (<i>decides</i>) a <span class="math">L</span> si además se detiene con toda entrada: acepta si <span class="math">w \in L</span> y rechaza si <span class="math">w \notin L</span>. Esa <span class="math">M</span> es un <b>decididor</b> (<i>decider</i>) y <span class="math">L</span> es <b>decidible</b> (<i>decidable</i>; antes, <i>recursivo</i>).</li></ul></div><div class="prose"><p>Todo lenguaje decidible es reconocible, pero el recíproco es justamente lo que está en juego. Los lenguajes de la parte 1 y de la parte 2 son todos decidibles, como veremos en la sección siguiente. Un ejemplo que todavía no sabemos clasificar es la sucesión de Collatz: se parte de un entero positivo <span class="math">n</span>; si es par se divide entre 2, si es impar se calcula <span class="math">3n + 1</span>, y se repite hasta llegar a 1. Desde 27 se llega a 1 en 111 pasos, subiendo hasta 9.232 en el camino. El programa que simula la sucesión <b>reconoce</b> el lenguaje de los <span class="math">n</span> que llegan a 1, y decide si y solo si siempre termina, que es la conjetura de Collatz: nadie la ha demostrado. (Se ha comprobado con computadoras para un número enorme de casos, y eso no es una demostración.)</p><p>Para hablar de máquinas dentro de otras máquinas hace falta algo del capítulo 8: toda MT <span class="math">M</span> se escribe como una cadena <span class="math">\langle M \rangle</span> sobre un alfabeto fijo, su <b>codificación</b> (<i>encoding</i>), y de la pareja de una máquina y una entrada se escribe <span class="math">\langle M, w \rangle</span>. Es lo que permite que la máquina universal <span class="math">U</span> lea <span class="math">\langle M, w \rangle</span> en su cinta y simule a <span class="math">M</span> con <span class="math">w</span>. Un programa también es un dato.</p></div><figure class="fig fig-esquema" id="09-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 300" style="min-width:700px" role="img" aria-label="Tres desenlaces de una máquina de Turing M con una entrada w: acepta, rechaza o cicla. Un decididor solo tiene las dos primeras salidas y siempre responde. Un reconocedor acepta exactamente las cadenas del lenguaje, pero con las demás puede rechazar o ciclar, y desde afuera no se distingue una ejecución muy lenta de una que nunca termina.">
+<defs><marker id="c9d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="24" class="t t-xs t-b k-red">UNA MÁQUINA M CON UNA ENTRADA w</text>
+<rect x="30" y="44" width="34" height="34" rx="4" class="caja"/>
+<text x="47" y="67" class="t t-mono" text-anchor="middle">a</text>
+<rect x="64" y="44" width="34" height="34" rx="4" class="caja"/>
+<text x="81" y="67" class="t t-mono" text-anchor="middle">a</text>
+<rect x="98" y="44" width="34" height="34" rx="4" class="caja"/>
+<text x="115" y="67" class="t t-mono" text-anchor="middle">b</text>
+<rect x="132" y="44" width="34" height="34" rx="4" class="caja"/>
+<text x="149" y="67" class="t t-mono" text-anchor="middle">b</text>
+<rect x="166" y="44" width="34" height="34" rx="4" class="caja"/>
+<text x="183" y="67" class="t t-mono" text-anchor="middle">⊔</text>
+<text x="30" y="98" class="t t-s t-m">cinta con w</text>
+<rect x="60" y="140" width="120" height="70" rx="10" class="c-red"/>
+<text x="120" y="172" class="t t-b" text-anchor="middle">M</text>
+<text x="120" y="192" class="t t-xs" text-anchor="middle">paso a paso</text>
+<path d="M120 78L120 138" class="ln" marker-end="url(#c9d1-m)"/>
+<rect x="300" y="40" width="150" height="50" rx="10" class="c-enl"/>
+<text x="375" y="62" class="t t-b k-enl" text-anchor="middle">acepta</text>
+<text x="375" y="80" class="t t-xs t-mono" text-anchor="middle">llega a qa</text>
+<rect x="300" y="130" width="150" height="50" rx="10" class="c-red"/>
+<text x="375" y="152" class="t t-b k-red" text-anchor="middle">rechaza</text>
+<text x="375" y="170" class="t t-xs t-mono" text-anchor="middle">llega a qr</text>
+<rect x="300" y="220" width="150" height="50" rx="10" class="caja s-warm"/>
+<text x="375" y="242" class="t t-b k-warm" text-anchor="middle">cicla</text>
+<text x="375" y="260" class="t t-xs" text-anchor="middle">nunca llega a qa ni a qr</text>
+<path d="M180 160L298 70" class="ln" marker-end="url(#c9d1-m)"/>
+<path d="M180 175L298 155" class="ln" marker-end="url(#c9d1-m)"/>
+<path d="M180 195L298 245" class="ln" marker-end="url(#c9d1-m)"/>
+<rect x="500" y="30" width="340" height="110" rx="10" class="caja"/>
+<text x="516" y="54" class="t t-xs t-b k-enl">DECIDIDOR</text>
+<text x="516" y="76" class="t t-s">Siempre se detiene: tiene solo las dos</text>
+<text x="516" y="92" class="t t-s">primeras salidas, «acepta» o «rechaza».</text>
+<text x="516" y="116" class="t t-s t-m">Para toda w, en tiempo finito.</text>
+<rect x="500" y="160" width="340" height="130" rx="10" class="caja"/>
+<text x="516" y="184" class="t t-xs t-b k-red">RECONOCEDOR</text>
+<text x="516" y="206" class="t t-s">Acepta exactamente las cadenas de L.</text>
+<text x="516" y="222" class="t t-s">Con las demás puede rechazar o ciclar.</text>
+<rect x="516" y="236" width="308" height="40" rx="6" class="caja s-warm" style="stroke-dasharray:4 4"/>
+<text x="670" y="252" class="t t-xs k-warm" text-anchor="middle">el silencio: ¿rechaza, cicla o está pensando?</text>
+<text x="670" y="267" class="t t-xs t-m" text-anchor="middle">desde afuera no se distingue «tarda» de «nunca»</text>
+</svg></div><figcaption><b>Tres desenlaces, dos tipos de máquina.</b> A la izquierda, una máquina <span class="math">M</span> con una cadena <span class="math">w</span> en la cinta. De ella salen tres flechas: «acepta» (verde), «rechaza» (azul) y «cicla» (rojo, una flecha que da vueltas sobre sí misma). Debajo, dos recuadros. El decididor solo tiene las dos primeras flechas: siempre llega a una respuesta. El reconocedor tiene la de «acepta» y las otras dos mezcladas en una zona gris rotulada «el silencio: ¿rechaza, cicla o está pensando?». En la zona gris se ve que desde afuera no se distingue «tarda mucho» de «nunca terminará».</figcaption></figure></section>
+<section><h2>Lenguajes decidibles sobre autómatas y gramáticas</h2><div class="prose"><p>Antes del primer lenguaje <b>indecidible</b> (<i>undecidable</i>: ninguna máquina lo decide), conviene ver cuánto sí se decide. Una <b>pregunta sobre máquinas</b> es también un lenguaje: la pregunta «¿este autómata finito determinista (<i>deterministic finite automaton</i>, AFD) acepta esta cadena?» es el lenguaje de todas las parejas <span class="math">\langle B, w \rangle</span> para las que la respuesta es sí. Con los nombres del curso:</p><div class="math-display">A_{\text{AFD}} = \{\langle B, w \rangle : B \text{ es un AFD que acepta } w\}, \quad E_{\text{AFD}} = \{\langle B \rangle : L(B) = \emptyset\},</div><div class="math-display" id="eq:c9-afd">EQ_{\text{AFD}} = \{\langle B, C \rangle : B \text{ y } C \text{ son AFD y } L(B) = L(C)\}.\tag{9.1}</div></div><div class="enunciado enunciado-teorema" id="c9-afd-dec"><p class="enunciado-t"><b>Teorema 9.2</b> <span class="nombre">(las preguntas sobre AFD son decidibles)</span></p><p><span class="math">A_{\text{AFD}}</span>, <span class="math">E_{\text{AFD}}</span> y <span class="math">EQ_{\text{AFD}}</span> son decidibles.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-afd-dec">Teorema 9.2</a></summary><p><b><span class="math">A_{\text{AFD}}</span>.</b> La máquina <span class="math">T_1</span> recibe <span class="math">\langle B, w \rangle</span>. Comprueba que <span class="math">B</span> sea la descripción de un AFD (si no lo es, rechaza). Simula a <span class="math">B</span> símbolo a símbolo: guarda el estado actual y aplica <span class="math">\delta</span> a cada símbolo de <span class="math">w</span>. Al terminar <span class="math">w</span>, acepta si el estado es de <span class="math">F</span> y rechaza si no. Hace exactamente <span class="math">|w|</span> pasos de simulación, así que siempre se detiene.</p><p><b><span class="math">E_{\text{AFD}}</span>.</b> <span class="math">L(B) = \emptyset</span> si y solo si ningún estado final es alcanzable desde <span class="math">q_0</span> en el diagrama de <span class="math">B</span>. La máquina <span class="math">T_2</span> marca <span class="math">q_0</span>; luego repite: si hay un estado marcado <span class="math">q</span> y una transición <span class="math">q \to r</span> con <span class="math">r</span> sin marcar, marca <span class="math">r</span>. Cada vuelta marca un estado nuevo o termina, así que hay a lo sumo <span class="math">|Q|</span> vueltas. Acepta si al final no hay ningún estado de <span class="math">F</span> marcado. Es correcto porque un estado se marca si y solo si alguna cadena lleva de <span class="math">q_0</span> a él.</p><p><b><span class="math">EQ_{\text{AFD}}</span>.</b> Con la construcción producto y el complemento del <a href="02-automatas-finitos.html">capítulo 2</a> se construye un AFD <span class="math">C</span> para la <b>diferencia simétrica</b> (<i>symmetric difference</i>)</p><div class="math-display">L(C) = \bigl(L(B_1) \cap \overline{L(B_2)}\bigr) \cup \bigl(\overline{L(B_1)} \cap L(B_2)\bigr).</div><p>Esta contiene exactamente las cadenas en las que <span class="math">B_1</span> y <span class="math">B_2</span> discrepan, así que <span class="math">L(B_1) = L(B_2)</span> si y solo si <span class="math">L(C) = \emptyset</span>. La máquina <span class="math">T_3</span> construye <span class="math">C</span>, ejecuta <span class="math">T_2</span> sobre <span class="math">\langle C \rangle</span> y da su misma respuesta. Todas las etapas terminan. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-flujo" id="09-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 264" style="min-width:700px" role="img" aria-label="Decidir si dos AFD reconocen el mismo lenguaje. La entrada son los autómatas B1 y B2. Se construyen B1 intersección complemento de B2 y complemento de B1 intersección B2 con el complemento y la construcción producto; su unión es el autómata C de la diferencia simétrica. Se aplica la prueba de vacuidad: si ningún estado final es alcanzable, los lenguajes son iguales; si alguno lo es, son distintos y el camino a ese estado es una cadena que los distingue.">
+<defs><marker id="c9d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">DECIDIR SI DOS AFD RECONOCEN LO MISMO</text>
+<rect x="20" y="90" width="110" height="60" rx="10" class="c-red"/>
+<text x="75" y="116" class="t t-b" text-anchor="middle">B₁ y B₂</text>
+<text x="75" y="134" class="t t-xs" text-anchor="middle">la entrada</text>
+<rect x="190" y="44" width="210" height="56" rx="8" class="caja"/>
+<text x="295" y="68" class="t t-b t-mono" text-anchor="middle">B₁ ∩ B̄₂</text>
+<text x="295" y="86" class="t t-xs" text-anchor="middle">complemento y producto (cap. 2)</text>
+<rect x="190" y="140" width="210" height="56" rx="8" class="caja"/>
+<text x="295" y="164" class="t t-b t-mono" text-anchor="middle">B̄₁ ∩ B₂</text>
+<text x="295" y="182" class="t t-xs" text-anchor="middle">complemento y producto (cap. 2)</text>
+<path d="M130 110L188 78" class="ln" marker-end="url(#c9d2-m)"/>
+<path d="M130 130L188 162" class="ln" marker-end="url(#c9d2-m)"/>
+<rect x="450" y="90" width="150" height="60" rx="10" class="c-tra"/>
+<text x="525" y="116" class="t t-b" text-anchor="middle">C = unión</text>
+<text x="525" y="134" class="t t-xs" text-anchor="middle">diferencia simétrica</text>
+<path d="M400 74L448 108" class="ln" marker-end="url(#c9d2-m)"/>
+<path d="M400 168L448 134" class="ln" marker-end="url(#c9d2-m)"/>
+<rect x="650" y="90" width="190" height="60" rx="10" class="c-fis"/>
+<text x="745" y="114" class="t t-b" text-anchor="middle">E_AFD sobre C</text>
+<text x="745" y="132" class="t t-xs" text-anchor="middle">¿algún final alcanzable?</text>
+<path d="M600 120L648 120" class="ln" marker-end="url(#c9d2-m)"/>
+<rect x="560" y="200" width="130" height="46" rx="8" class="c-enl"/>
+<text x="625" y="220" class="t t-s t-b k-enl" text-anchor="middle">no: L(B₁) = L(B₂)</text>
+<text x="625" y="236" class="t t-xs" text-anchor="middle">equivalentes</text>
+<rect x="710" y="200" width="130" height="46" rx="8" class="caja s-warm"/>
+<text x="775" y="220" class="t t-s t-b k-warm" text-anchor="middle">sí: distintos</text>
+<text x="775" y="236" class="t t-xs" text-anchor="middle">el camino es una prueba</text>
+<path d="M720 150L650 198" class="ln" marker-end="url(#c9d2-m)"/>
+<path d="M780 150L775 198" class="ln" marker-end="url(#c9d2-m)"/>
+<text x="20" y="232" class="t t-s t-m">Todas las etapas terminan: el decididor de EQ_AFD siempre responde.</text>
+</svg></div><figcaption><b>Decidir la equivalencia de dos AFD.</b> De izquierda a derecha: <span class="math">B_1</span> y <span class="math">B_2</span> entran; arriba y abajo se calculan sus complementos (se invierten los finales); cuatro autómatas intermedios se combinan con la construcción producto en dos intersecciones (<span class="math">B_1 \cap \overline{B_2}</span> y <span class="math">\overline{B_1} \cap B_2</span>) y una unión que da <span class="math">C</span>; por último, la prueba de vacuidad <span class="math">E_{\text{AFD}}</span> (marcar estados alcanzables) responde «equivalentes» si ningún final queda marcado y «distintos» si alguno sí, y en ese caso el camino de marcas es una cadena que distingue a los dos.</figcaption></figure><div class="prose"><p>Como un autómata finito no determinista (<i>nondeterministic finite automaton</i>, AFN) y una expresión regular se convierten en un AFD (capítulos 3 y 4), las mismas preguntas sobre ellos son decidibles. Con las <b>gramáticas libres de contexto</b> (<i>context-free grammars</i>, GLC) pasa casi igual:</p></div><div class="enunciado enunciado-teorema" id="c9-glc-dec"><p class="enunciado-t"><b>Teorema 9.3</b> <span class="nombre">(pertenencia y vacuidad de gramáticas)</span></p><p><span class="math">A_{\text{GLC}} = \{\langle G, w \rangle : G \text{ es una GLC que genera } w\}</span> y <span class="math">E_{\text{GLC}} = \{\langle G \rangle : L(G) = \emptyset\}</span> son decidibles.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-glc-dec">Teorema 9.3</a></summary><p><b><span class="math">A_{\text{GLC}}</span>.</b> La máquina convierte <span class="math">G</span> a forma normal de Chomsky (<i>Chomsky normal form</i>, FNC; capítulo 6) y corre el algoritmo CYK (por Cocke, Younger y Kasami), que decide <span class="math">w \in L(G)</span> en <span class="math">O(|w|^3)</span> pasos. (Alternativa sin tablas: en una gramática en FNC, toda derivación de una cadena <span class="math">w \ne \varepsilon</span> dura exactamente <span class="math">2|w| - 1</span> pasos, y hay un número finito de derivaciones de esa longitud, que se pueden probar todas.) El caso <span class="math">w = \varepsilon</span> se decide mirando si la gramática tiene la regla <span class="math">S_0 \to \varepsilon</span>.</p><p><b><span class="math">E_{\text{GLC}}</span>.</b> Se marca cada terminal. Luego se repite: si hay una regla <span class="math">A \to X_1 \cdots X_k</span> con todos los <span class="math">X_i</span> marcados, se marca <span class="math">A</span>. Se para cuando una vuelta no marca nada nuevo, y se acepta si <span class="math">S</span> quedó sin marcar. Por inducción en la altura de los árboles, una variable queda marcada si y solo si deriva alguna cadena de terminales; y hay a lo sumo una vuelta por variable. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Un corolario importante: <b>todo lenguaje libre de contexto es decidible</b>, porque para una gramática fija <span class="math">G</span> basta correr la máquina de <span class="math">A_{\text{GLC}}</span> con <span class="math">G</span> de dato; y todo lenguaje regular también. La escalera queda <span class="math">\text{regulares} \subset \text{libres de contexto} \subset \text{decidibles} \subset \text{reconocibles}</span>. Lo que no es decidible, ni siquiera para gramáticas, es la equivalencia: <span class="math">EQ_{\text{GLC}}</span> es indecidible, resultado que sale con las herramientas del <a href="10-reducciones.html">capítulo 10</a>. Entre los AFD y las gramáticas, entonces, no cambia solo el poder: cambia también lo que se puede preguntar (los autómatas de pila están en el <a href="07-automatas-de-pila.html">capítulo 7</a>).</p></div></section>
+<section><h2>El problema de la parada es indecidible, demostrado por diagonalización</h2><div class="prose"><p>La pregunta que Turing contestó en 1936 es la más práctica de la computación: <b>¿se puede escribir un programa que, mirando el código de otro programa y una entrada, diga si el segundo termina?</b> Es el <b>problema de la parada</b> (<i>halting problem</i>), y sería el depurador soñado. Su versión en lenguajes formales usa aceptar en lugar de detenerse:</p><div class="math-display" id="eq:c9-amt">A_{\text{MT}} = \{\langle M, w \rangle : M \text{ es una MT y } M \text{ acepta } w\}. \quad \text{(el lenguaje de aceptación)}\tag{9.2}</div></div><div class="enunciado enunciado-teorema" id="c9-amt-reconocible"><p class="enunciado-t"><b>Teorema 9.4</b> <span class="nombre">(A_MT es reconocible)</span></p><p><span class="math">A_{\text{MT}}</span> es reconocible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-amt-reconocible">Teorema 9.4</a></summary><p>La máquina universal <span class="math">U</span> del capítulo 8 recibe <span class="math">\langle M, w \rangle</span>, simula a <span class="math">M</span> con <span class="math">w</span> y hace lo que <span class="math">M</span> haga: acepta si <span class="math">M</span> acepta, rechaza si <span class="math">M</span> rechaza, y cicla si <span class="math">M</span> cicla. Acepta <span class="math">\langle M, w \rangle</span> si y solo si <span class="math">M</span> acepta <span class="math">w</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La máquina <span class="math">U</span> no decide <span class="math">A_{\text{MT}}</span>, porque cicla cuando <span class="math">M</span> cicla. ¿Habrá otra que sí? La respuesta es no, y la demostración es un argumento de <b>diagonalización</b> (<i>diagonalization</i>).</p><p><b>La idea.</b> Imagina una tabla infinita. Las filas son todas las MT, <span class="math">M_1, M_2, \ldots</span>; las columnas son sus codificaciones <span class="math">\langle M_1 \rangle, \langle M_2 \rangle, \ldots</span> (todas las cadenas se pueden listar, como en el capítulo 1). La celda <span class="math">(i, j)</span> dice si <span class="math">M_i</span> acepta <span class="math">\langle M_j \rangle</span>. Si hubiera un decididor <span class="math">H</span> para <span class="math">A_{\text{MT}}</span>, <span class="math">H</span> podría llenar cualquier celda. Entonces se construye una máquina <span class="math">D</span> que recorre la diagonal y hace lo contrario: es una fila que difiere de cada <span class="math">M_i</span> en la columna <span class="math">i</span>. Pero <span class="math">D</span> es una máquina, y tiene que estar en la lista. Es el truco de Cantor con la diferencia de que aquí la fila nueva se construye con un programa.</p></div><div class="enunciado enunciado-teorema" id="c9-parada"><p class="enunciado-t"><b>Teorema 9.5</b> <span class="nombre">(Turing, 1936)</span></p><p><span class="math">A_{\text{MT}}</span> no es decidible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-parada">Teorema 9.5</a></summary><p>Por contradicción: supongamos que una MT <span class="math">H</span> decide <span class="math">A_{\text{MT}}</span>. Es decir, con <span class="math">\langle M, w \rangle</span> de entrada, <span class="math">H</span> acepta si <span class="math">M</span> acepta <span class="math">w</span> y rechaza si no la acepta (rechazando o ciclando), y siempre se detiene.</p><p>Construimos una nueva máquina <span class="math">D</span> que, dada una cadena <span class="math">\langle M \rangle</span> (si no es la codificación de una MT, rechaza):</p><ol class="steps"><li><span>Ejecuta <span class="math">H</span> sobre <span class="math">\langle M, \langle M \rangle \rangle</span>, es decir, pregunta si <span class="math">M</span> acepta <b>su propio código</b>.</span></li><li><span>Si <span class="math">H</span> acepta, <span class="math">D</span> rechaza; si <span class="math">H</span> rechaza, <span class="math">D</span> acepta.</span></li></ol><p>Como <span class="math">H</span> siempre termina, <span class="math">D</span> siempre termina. Ahora le damos a <span class="math">D</span> su propio código:</p><div class="math-display">D \text{ acepta } \langle D \rangle \iff H \text{ rechaza } \langle D, \langle D \rangle \rangle \iff D \text{ no acepta } \langle D \rangle.</div><p>Esto es una contradicción: <span class="math">D</span> acepta su código si y solo si no lo acepta. Por lo tanto, <span class="math">H</span> no existe. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="09-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 348" style="min-width:720px" role="img" aria-label="La diagonal. Una tabla cuyas filas son las máquinas M1 a M5 y cuyas columnas son sus códigos; la celda dice si la máquina de la fila acepta el código de la columna. Fila M1: A N A N A. Fila M2: N N A A N. Fila M3: A A A N N. Fila M4: N A N N A. Fila M5: A N N A A. La diagonal es A N A N A. La máquina D invierte la diagonal: N A N A N, así que difiere de cada Mi en la columna i. En la columna del propio código de D hay un signo de interrogación: debería valer A si vale N, y N si vale A, una contradicción.">
+<defs><marker id="c9d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">¿M ACEPTA SU PROPIO CÓDIGO? A = acepta, N = no acepta (rechaza o cicla)</text>
+<text x="137" y="60" class="t t-s t-b t-mono" text-anchor="middle">⟨M₁⟩</text>
+<text x="211" y="60" class="t t-s t-b t-mono" text-anchor="middle">⟨M₂⟩</text>
+<text x="285" y="60" class="t t-s t-b t-mono" text-anchor="middle">⟨M₃⟩</text>
+<text x="359" y="60" class="t t-s t-b t-mono" text-anchor="middle">⟨M₄⟩</text>
+<text x="433" y="60" class="t t-s t-b t-mono" text-anchor="middle">⟨M₅⟩</text>
+<text x="507" y="60" class="t t-s t-b t-mono" text-anchor="middle">⟨D⟩</text>
+<text x="88" y="93" class="t t-s t-b t-mono" text-anchor="end">M1</text>
+<rect x="102" y="72" width="70" height="32" rx="5" class="c-apl"/>
+<text x="137" y="94" class="t t-b t-mono k-apl" text-anchor="middle">A</text>
+<rect x="176" y="72" width="70" height="32" rx="5" class="caja"/>
+<text x="211" y="94" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="250" y="72" width="70" height="32" rx="5" class="caja"/>
+<text x="285" y="94" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="324" y="72" width="70" height="32" rx="5" class="caja"/>
+<text x="359" y="94" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="398" y="72" width="70" height="32" rx="5" class="caja"/>
+<text x="433" y="94" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="472" y="72" width="70" height="32" rx="5" class="caja apagado"/>
+<text x="507" y="94" class="t t-mono" text-anchor="middle">·</text>
+<text x="88" y="129" class="t t-s t-b t-mono" text-anchor="end">M2</text>
+<rect x="102" y="108" width="70" height="32" rx="5" class="caja"/>
+<text x="137" y="130" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="176" y="108" width="70" height="32" rx="5" class="c-apl"/>
+<text x="211" y="130" class="t t-b t-mono k-apl" text-anchor="middle">N</text>
+<rect x="250" y="108" width="70" height="32" rx="5" class="caja"/>
+<text x="285" y="130" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="324" y="108" width="70" height="32" rx="5" class="caja"/>
+<text x="359" y="130" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="398" y="108" width="70" height="32" rx="5" class="caja"/>
+<text x="433" y="130" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="472" y="108" width="70" height="32" rx="5" class="caja apagado"/>
+<text x="507" y="130" class="t t-mono" text-anchor="middle">·</text>
+<text x="88" y="165" class="t t-s t-b t-mono" text-anchor="end">M3</text>
+<rect x="102" y="144" width="70" height="32" rx="5" class="caja"/>
+<text x="137" y="166" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="176" y="144" width="70" height="32" rx="5" class="caja"/>
+<text x="211" y="166" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="250" y="144" width="70" height="32" rx="5" class="c-apl"/>
+<text x="285" y="166" class="t t-b t-mono k-apl" text-anchor="middle">A</text>
+<rect x="324" y="144" width="70" height="32" rx="5" class="caja"/>
+<text x="359" y="166" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="398" y="144" width="70" height="32" rx="5" class="caja"/>
+<text x="433" y="166" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="472" y="144" width="70" height="32" rx="5" class="caja apagado"/>
+<text x="507" y="166" class="t t-mono" text-anchor="middle">·</text>
+<text x="88" y="201" class="t t-s t-b t-mono" text-anchor="end">M4</text>
+<rect x="102" y="180" width="70" height="32" rx="5" class="caja"/>
+<text x="137" y="202" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="176" y="180" width="70" height="32" rx="5" class="caja"/>
+<text x="211" y="202" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="250" y="180" width="70" height="32" rx="5" class="caja"/>
+<text x="285" y="202" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="324" y="180" width="70" height="32" rx="5" class="c-apl"/>
+<text x="359" y="202" class="t t-b t-mono k-apl" text-anchor="middle">N</text>
+<rect x="398" y="180" width="70" height="32" rx="5" class="caja"/>
+<text x="433" y="202" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="472" y="180" width="70" height="32" rx="5" class="caja apagado"/>
+<text x="507" y="202" class="t t-mono" text-anchor="middle">·</text>
+<text x="88" y="237" class="t t-s t-b t-mono" text-anchor="end">M5</text>
+<rect x="102" y="216" width="70" height="32" rx="5" class="caja"/>
+<text x="137" y="238" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="176" y="216" width="70" height="32" rx="5" class="caja"/>
+<text x="211" y="238" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="250" y="216" width="70" height="32" rx="5" class="caja"/>
+<text x="285" y="238" class="t t-b t-mono" text-anchor="middle">N</text>
+<rect x="324" y="216" width="70" height="32" rx="5" class="caja"/>
+<text x="359" y="238" class="t t-b t-mono" text-anchor="middle">A</text>
+<rect x="398" y="216" width="70" height="32" rx="5" class="c-apl"/>
+<text x="433" y="238" class="t t-b t-mono k-apl" text-anchor="middle">A</text>
+<rect x="472" y="216" width="70" height="32" rx="5" class="caja apagado"/>
+<text x="507" y="238" class="t t-mono" text-anchor="middle">·</text>
+<text x="88" y="289" class="t t-s t-b t-mono k-enl" text-anchor="end">D</text>
+<rect x="102" y="268" width="70" height="32" rx="5" class="c-enl"/>
+<text x="137" y="290" class="t t-b t-mono k-enl" text-anchor="middle">N</text>
+<rect x="176" y="268" width="70" height="32" rx="5" class="c-enl"/>
+<text x="211" y="290" class="t t-b t-mono k-enl" text-anchor="middle">A</text>
+<rect x="250" y="268" width="70" height="32" rx="5" class="c-enl"/>
+<text x="285" y="290" class="t t-b t-mono k-enl" text-anchor="middle">N</text>
+<rect x="324" y="268" width="70" height="32" rx="5" class="c-enl"/>
+<text x="359" y="290" class="t t-b t-mono k-enl" text-anchor="middle">A</text>
+<rect x="398" y="268" width="70" height="32" rx="5" class="c-enl"/>
+<text x="433" y="290" class="t t-b t-mono k-enl" text-anchor="middle">N</text>
+<rect x="472" y="268" width="70" height="32" rx="5" class="caja s-warm" style="stroke-width:2.4"/>
+<text x="507" y="291" class="t t-b t-mono k-warm" text-anchor="middle">?</text>
+<text x="22" y="328" class="t t-s">D toma la diagonal y la invierte: difiere de cada Mᵢ en la columna i.</text>
+<text x="568" y="100" class="t t-s">La diagonal (rosa) es lo</text>
+<text x="568" y="116" class="t t-s">que cada máquina responde</text>
+<text x="568" y="132" class="t t-s">sobre su propio código.</text>
+<text x="568" y="170" class="t t-s">D es una máquina, así que</text>
+<text x="568" y="186" class="t t-s">tiene que ser una fila de</text>
+<text x="568" y="202" class="t t-s">la tabla. Pero en su propia</text>
+<text x="568" y="218" class="t t-s">columna debería llevar A</text>
+<text x="568" y="234" class="t t-s k-warm t-b">si lleva N, y N si lleva A.</text>
+</svg></div><figcaption><b>La diagonal.</b> Una tabla de cinco filas (<span class="math">M_1</span> a <span class="math">M_5</span>) por cinco columnas (<span class="math">\langle M_1 \rangle</span> a <span class="math">\langle M_5 \rangle</span>) más una sexta columna <span class="math">\langle D \rangle</span>, con una celda por cada «<span class="math">M_i</span> acepta <span class="math">\langle M_j \rangle</span>» (A) o «no acepta» (N). La diagonal está resaltada. Debajo, una fila nueva, <span class="math">D</span>, cuyo valor en cada columna es el contrario del de la diagonal: N, A, N, A, N. Así, <span class="math">D</span> se distingue de cada <span class="math">M_i</span> al menos en la columna <span class="math">i</span>. En la columna de <span class="math">\langle D \rangle</span> hay un signo de interrogación rojo: la celda <span class="math">(D, \langle D \rangle)</span> tendría que ser A si es N, y N si es A.</figcaption></figure><div class="prose"><p>En términos de programas, es la historia de siempre. Si alguien te da una función <code>se_detiene(programa, entrada)</code> que supuestamente funciona, tú escribes este programa y la función falla justo con él:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">def D(programa):</span>
+<span class="ln">    if se_detiene(programa, programa):   # el supuesto detector</span>
+<span class="ln">        while True:                      # dice que se detiene: entonces yo no</span>
+<span class="ln">            pass</span>
+<span class="ln">    return                               # dice que no: entonces me detengo</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>¿Qué pasa con <code>D(D)</code>? Si el detector dice que <code>D(D)</code> se detiene, <code>D</code> entra al <code>while True</code> y no se detiene; si dice que no se detiene, <code>D</code> retorna. Dijera lo que dijera, se equivoca. Ojo: esto no prueba que <b>cada</b> detector falle en algún programa difícil; prueba que, dado cualquier detector, el programa <span class="math">D</span> construido a partir de él es un contraejemplo, y por eso el detector universal no puede existir.</p></div><div class="lab" id="09-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El programa paradójico: elige un detector de parada, construye el programa que lo contradice y mira dónde falla</h3></div><p class="hint">Elige un detector candidato (siempre dice que sí, siempre dice que no, uno que mira si hay un <code>while</code>, o uno que simula hasta un límite de pasos y se rinde). El laboratorio arma el programa <span class="math">D</span> a partir de él y muestra qué responde el detector sobre <span class="math">D</span>, qué hace <span class="math">D</span> de verdad y por qué las dos respuestas chocan. Con el detector que simula, mueve el límite de pasos: sea cual sea, <span class="math">D</span> lo espera, tarda un poco más y se detiene justo después de que el detector se rindió.</p><style>
+[id="09-lab-1"] .c9l1-cod{margin:0;padding:10px 12px;background:var(--paper);border-radius:8px;font:500 .84rem/1.5 var(--f-mono);overflow-x:auto;white-space:pre}
+[id="09-lab-1"] .c9l1-cod .com{color:var(--muted)}
+[id="09-lab-1"] .c9l1-par{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+[id="09-lab-1"] .c9l1-card{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);display:grid;gap:4px;min-width:0}
+[id="09-lab-1"] .c9l1-card b{font:700 .72rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="09-lab-1"] .c9l1-card span{font:600 .98rem var(--f-display)}
+[id="09-lab-1"] .c9l1-card.mal{border-color:var(--warm);background:var(--warm-soft)}
+[id="09-lab-1"] .c9l1-bar{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+[id="09-lab-1"] .c9l1-bar i{display:grid;place-items:center;font:600 .74rem var(--f-display);font-style:normal;white-space:nowrap;overflow:hidden;min-width:0}
+[id="09-lab-1"] .c9l1-a{background:var(--c-red-s);color:var(--c-red);border-right:2px solid var(--warm)}
+[id="09-lab-1"] .c9l1-b{background:var(--c-enl-s);color:var(--c-enl)}
+[id="09-lab-1"] .c9l1-tab{width:100%;border-collapse:collapse;font-size:.84rem}
+[id="09-lab-1"] .c9l1-tab th,[id="09-lab-1"] .c9l1-tab td{border:1px solid var(--line);padding:5px 7px;text-align:left}
+[id="09-lab-1"] .c9l1-tab tr.sel td{background:var(--accent-soft);font-weight:600}
+[id="09-lab-1"] .c9l1-tab .x{color:var(--warm);font-weight:700}
+</style>
+<div class="opciones">
+  <label>Detector candidato
+    <select id="c9l1-h">
+      <option value="si">Siempre dice «se detiene»</option>
+      <option value="no">Siempre dice «no se detiene»</option>
+      <option value="wh">Mira el código: «se detiene si no hay un while»</option>
+      <option value="sim" selected>Simula hasta N pasos y, si no terminó, se rinde</option>
+      <option value="az">Tira una moneda</option>
+    </select>
+  </label>
+</div>
+<div class="ctls">
+  <label class="ctl">Límite N del detector que simula <output id="c9l1-n-o">100</output>
+    <input id="c9l1-n" type="range" min="10" max="1000" step="10" value="100"></label>
+</div>
+<div class="btns">
+  <button type="button" class="primary" id="c9l1-go">Construir D y ejecutar D(D)</button>
+</div>
+<pre class="c9l1-cod" id="c9l1-cod" aria-label="El código del programa D"></pre>
+<div class="c9l1-par">
+  <div class="c9l1-card" id="c9l1-dice"><b>El detector dice sobre D(D)</b><span></span></div>
+  <div class="c9l1-card" id="c9l1-hace"><b>D(D), en realidad</b><span></span></div>
+</div>
+<div class="c9l1-bar" id="c9l1-bar" aria-label="Línea de tiempo de D(D) cuando el detector simula"></div>
+<table class="c9l1-tab" id="c9l1-tab"></table>
+<div class="readout texto" id="c9l1-out" aria-live="polite"></div>
+<p class="hint">D se construye con el detector elegido y se ejecuta sobre su propio código. Sea cual sea la respuesta del detector, D hace lo contrario. En la tabla ves los cinco detectores a la vez: ninguno acierta con su D. La moneda cambia cada vez que pulsas el botón.</p></div><div class="prose"><p>Con esto, la parada se obtiene como corolario. Definimos</p><div class="math-display" id="eq:c9-parada-def">\text{PARADA}_{\text{MT}} = \{\langle M, w \rangle : M \text{ es una MT que se detiene con } w\}.\tag{9.3}</div></div><div class="enunciado enunciado-teorema" id="c9-parada-def"><p class="enunciado-t"><b>Teorema 9.6</b> <span class="nombre">(la parada)</span></p><p><span class="math">\text{PARADA}_{\text{MT}}</span> es reconocible y no es decidible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-parada-def">Teorema 9.6</a></summary><p>Reconocible: la máquina universal simula a <span class="math">M</span> con <span class="math">w</span> y acepta si la simulación termina. No decidible: supongamos que <span class="math">R</span> decide <span class="math">\text{PARADA}_{\text{MT}}</span> y construyamos <span class="math">S</span> para <span class="math">A_{\text{MT}}</span>. <span class="math">S</span>, con <span class="math">\langle M, w \rangle</span> de entrada, ejecuta <span class="math">R</span>. Si <span class="math">R</span> rechaza, <span class="math">M</span> cicla, así que <span class="math">S</span> rechaza. Si <span class="math">R</span> acepta, <span class="math">M</span> se detiene y <span class="math">S</span> puede simularla hasta el final sin riesgo de ciclar: acepta si <span class="math">M</span> aceptó y rechaza si <span class="math">M</span> rechazó. <span class="math">S</span> decide <span class="math">A_{\text{MT}}</span>, que contradice el teorema <a class="ref" href="#c9-parada">Teorema 9.5</a>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Fíjate en el movimiento de esta última demostración: «si pudiera resolver la parada, resolvería <span class="math">A_{\text{MT}}</span>». Es el patrón de la <b>reducción</b> (<i>reduction</i>), y ocupa el <a href="10-reducciones.html">capítulo 10</a>.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El programa paradójico en Python: tres detectores y tres derrotas</h3></div><p>Vas a construir, para cada detector candidato, el programa <span class="math">D</span> del texto y comprobar con código que el detector se equivoca con <span class="math">D</span>. Usa la carpeta <code>teoria</code> del curso y su entorno virtual (el mismo del capítulo 8; este capítulo no instala nada).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Guarda este programa como <code>c09_paradoja.py</code> y córrelo con <code>python c09_paradoja.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El programa paradójico: a cada detector de parada se le construye un programa D que lo contradice.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c09_paradoja.py</span>
+<span class="ln">"""</span>
+<span class="ln">import inspect</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def construir_D(detector):</span>
+<span class="ln">    """Dado un supuesto detector `detector(programa) -&gt; bool` («se detiene»), devuelve el programa D."""</span>
+<span class="ln">    def D():</span>
+<span class="ln">        if detector(D):          # el detector dice que D se detiene...</span>
+<span class="ln">            while True:          # ...entonces D se queda dando vueltas</span>
+<span class="ln">                pass</span>
+<span class="ln">        return "D se detuvo"     # el detector dice que no se detiene: D se detiene</span>
+<span class="ln">    return D</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># Tres detectores candidatos</span>
+<span class="ln">def siempre_si(programa):</span>
+<span class="ln">    return True</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def siempre_no(programa):</span>
+<span class="ln">    return False</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def sin_bucles(programa):</span>
+<span class="ln">    """«Se detiene si el código no contiene un while». Mira el texto, no ejecuta."""</span>
+<span class="ln">    return "while" not in inspect.getsource(programa)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for detector in (siempre_si, siempre_no, sin_bucles):</span>
+<span class="ln">    D = construir_D(detector)</span>
+<span class="ln">    dice = detector(D)</span>
+<span class="ln">    print(f"\nDetector «{detector.__name__}»: sobre D dice «{'se detiene' if dice else 'no se detiene'}».")</span>
+<span class="ln">    if dice:</span>
+<span class="ln">        print("  D entra al while True: no se detiene nunca. El detector se equivocó.")</span>
+<span class="ln">    else:</span>
+<span class="ln">        print(f"  Se ejecuta D de verdad y devuelve «{D()}»: se detuvo. El detector se equivocó.")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 42 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Qué observar:</b> los tres detectores se equivocan, cada uno por su lado. <code>siempre_si</code> dice «se detiene», y entonces <code>D</code> entra al <code>while True</code> (el programa no lo ejecuta, porque no volvería: lo lee en el código). Los otros dos dicen «no se detiene» y <code>D</code> se detiene de inmediato. En los tres, la respuesta falsa es consecuencia de lo que el propio detector contestó. Agrega un cuarto detector con tu mejor idea (por ejemplo, uno que cuente líneas) y comprueba que el programa también lo derrota. Para cualquier detector que escribas, <code>construir_D(detector)</code> es un contraejemplo.</p></div></section>
+<section><h2>Reconocible y co-reconocible: decidible es ambas cosas</h2><div class="prose"><p>Un lenguaje <span class="math">L</span> es <b>co-reconocible</b> (<i>co-Turing-recognizable</i>) si su complemento <span class="math">\overline{L} = \Sigma^* \setminus L</span> es reconocible. Para <span class="math">A_{\text{MT}}</span>: reconocible sí, co-reconocible no, como veremos en la sección siguiente. Un decididor lo es todo: sirve para reconocer <span class="math">L</span> y para reconocer <span class="math">\overline{L}</span> (basta invertir su respuesta). Y el recíproco también vale, que es lo que hace útil la idea.</p></div><div class="enunciado enunciado-teorema" id="c9-dec-reco"><p class="enunciado-t"><b>Teorema 9.7</b> <span class="nombre">(decidible = reconocible y co-reconocible)</span></p><p>Un lenguaje <span class="math">L</span> es decidible si y solo si <span class="math">L</span> y <span class="math">\overline{L}</span> son reconocibles.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-dec-reco">Teorema 9.7</a></summary><p>(<span class="math">\Rightarrow</span>) Si <span class="math">M</span> decide <span class="math">L</span>, <span class="math">M</span> reconoce a <span class="math">L</span>; y la máquina que ejecuta <span class="math">M</span> e invierte la respuesta (aceptar por rechazar y rechazar por aceptar) decide, y por lo tanto reconoce, a <span class="math">\overline{L}</span>.</p><p>(<span class="math">\Leftarrow</span>) Sean <span class="math">M_1</span> una MT que reconoce a <span class="math">L</span> y <span class="math">M_2</span> una que reconoce a <span class="math">\overline{L}</span>. Construimos <span class="math">N</span> con entrada <span class="math">w</span>: simula <b>en paralelo</b> a <span class="math">M_1</span> y a <span class="math">M_2</span> con <span class="math">w</span>, alternando un paso de cada una (con dos cintas, una para cada simulación). Si <span class="math">M_1</span> acepta, <span class="math">N</span> acepta; si <span class="math">M_2</span> acepta, <span class="math">N</span> rechaza. Toda cadena <span class="math">w</span> está en <span class="math">L</span> o en <span class="math">\overline{L}</span>, y entonces <span class="math">M_1</span> o <span class="math">M_2</span> acepta tras un número finito de pasos; como cada una se simula paso a paso, <span class="math">N</span> llega a la que acepta aunque la otra cicle. Así que <span class="math">N</span> se detiene siempre y decide <span class="math">L</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Es la formalización de las dos ventanillas: dos funcionarios, uno que confirma los «sí» y otro que confirma los «no», trabajando a la vez, siempre darán una respuesta. Lo que impide la respuesta, entonces, es que un lado no tenga funcionario.</p></div><figure class="fig fig-flujo" id="09-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 326" style="min-width:720px" role="img" aria-label="Dos reconocedores en paralelo. La entrada w se copia a M1, que reconoce L, y a M2, que reconoce el complemento de L. La máquina N alterna un paso de cada una, como se ve en una línea de tiempo de doce turnos. Si M1 acepta, N acepta; si M2 acepta, N rechaza. Exactamente una de las dos acepta tarde o temprano, así que N siempre termina y decide L.">
+<defs><marker id="c9d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">N DECIDE L SIMULANDO A M₁ (RECONOCE L) Y A M₂ (RECONOCE EL COMPLEMENTO) A LA VEZ</text>
+<rect x="20" y="100" width="90" height="56" rx="10" class="caja"/>
+<text x="65" y="124" class="t t-b t-mono" text-anchor="middle">w</text>
+<text x="65" y="142" class="t t-xs" text-anchor="middle">la entrada</text>
+<rect x="200" y="50" width="200" height="60" rx="10" class="c-red"/>
+<text x="300" y="76" class="t t-b" text-anchor="middle">M₁</text>
+<text x="300" y="94" class="t t-xs" text-anchor="middle">reconoce L: acepta si w ∈ L</text>
+<rect x="200" y="150" width="200" height="60" rx="10" class="c-fis"/>
+<text x="300" y="176" class="t t-b" text-anchor="middle">M₂</text>
+<text x="300" y="194" class="t t-xs" text-anchor="middle">reconoce el complemento de L</text>
+<path d="M110 118L198 84" class="ln" marker-end="url(#c9d4-m)"/>
+<path d="M110 140L198 176" class="ln" marker-end="url(#c9d4-m)"/>
+<rect x="470" y="36" width="370" height="60" rx="10" class="c-enl"/>
+<text x="655" y="62" class="t t-s t-b k-enl" text-anchor="middle">si M₁ acepta: N acepta (w ∈ L)</text>
+<text x="655" y="80" class="t t-xs" text-anchor="middle">tarde o temprano, si w está en L</text>
+<rect x="470" y="164" width="370" height="60" rx="10" class="c-red"/>
+<text x="655" y="190" class="t t-s t-b k-red" text-anchor="middle">si M₂ acepta: N rechaza (w ∉ L)</text>
+<text x="655" y="208" class="t t-xs" text-anchor="middle">tarde o temprano, si w no está en L</text>
+<path d="M400 80L468 66" class="ln" marker-end="url(#c9d4-m)"/>
+<path d="M400 180L468 194" class="ln" marker-end="url(#c9d4-m)"/>
+<text x="20" y="250" class="t t-s t-b">Línea de tiempo: un paso de cada una, por turnos</text>
+<rect x="20" y="262" width="58" height="26" rx="5" class="c-red"/>
+<text x="49" y="280" class="t t-xs" text-anchor="middle">M₁ · 1</text>
+<rect x="82" y="262" width="58" height="26" rx="5" class="c-fis"/>
+<text x="111" y="280" class="t t-xs" text-anchor="middle">M₂ · 1</text>
+<rect x="144" y="262" width="58" height="26" rx="5" class="c-red"/>
+<text x="173" y="280" class="t t-xs" text-anchor="middle">M₁ · 2</text>
+<rect x="206" y="262" width="58" height="26" rx="5" class="c-fis"/>
+<text x="235" y="280" class="t t-xs" text-anchor="middle">M₂ · 2</text>
+<rect x="268" y="262" width="58" height="26" rx="5" class="c-red"/>
+<text x="297" y="280" class="t t-xs" text-anchor="middle">M₁ · 3</text>
+<rect x="330" y="262" width="58" height="26" rx="5" class="c-fis"/>
+<text x="359" y="280" class="t t-xs" text-anchor="middle">M₂ · 3</text>
+<rect x="392" y="262" width="58" height="26" rx="5" class="c-red"/>
+<text x="421" y="280" class="t t-xs" text-anchor="middle">M₁ · 4</text>
+<rect x="454" y="262" width="58" height="26" rx="5" class="c-fis"/>
+<text x="483" y="280" class="t t-xs" text-anchor="middle">M₂ · 4</text>
+<rect x="516" y="262" width="58" height="26" rx="5" class="c-red"/>
+<text x="545" y="280" class="t t-xs" text-anchor="middle">M₁ · 5</text>
+<rect x="578" y="262" width="58" height="26" rx="5" class="c-fis"/>
+<text x="607" y="280" class="t t-xs" text-anchor="middle">M₂ · 5</text>
+<rect x="640" y="262" width="58" height="26" rx="5" class="c-red"/>
+<text x="669" y="280" class="t t-xs" text-anchor="middle">M₁ · 6</text>
+<rect x="702" y="262" width="58" height="26" rx="5" class="c-fis"/>
+<text x="731" y="280" class="t t-xs" text-anchor="middle">M₂ · 6</text>
+<text x="20" y="312" class="t t-s t-m">Exactamente una de las dos acepta, tarde o temprano, aunque la otra cicle: por eso N siempre termina.</text>
+</svg></div><figcaption><b>Dos reconocedores en paralelo.</b> La entrada <span class="math">w</span> se copia a dos máquinas, <span class="math">M_1</span> (reconoce <span class="math">L</span>) y <span class="math">M_2</span> (reconoce <span class="math">\overline{L}</span>), dibujadas lado a lado. Debajo, una línea de tiempo con paso 1, paso 2, paso 3, … en la que cada paso alterna una celda de <span class="math">M_1</span> (azul) y una de <span class="math">M_2</span> (naranja). Dos flechas de salida: si <span class="math">M_1</span> acepta, «<span class="math">w \in L</span>: aceptar»; si <span class="math">M_2</span> acepta, «<span class="math">w \notin L</span>: rechazar». Una nota dice que exactamente una de las dos acepta, tarde o temprano, así que <span class="math">N</span> siempre termina.</figcaption></figure><div class="lab" id="09-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>¿Se detiene? Corre la sucesión de Collatz con un límite de pasos y mira por qué no hay respuesta general a la vista</h3></div><p class="hint">Escribe un número <span class="math">n</span> y elige la regla (la de Collatz, <span class="math">3n + 1</span>, o una variante <span class="math">5n + 1</span>). El laboratorio traza la sucesión y dice cuántos pasos dio y cuál fue su máximo. Baja el límite de pasos y mira cómo el veredicto pasa de «llegó a 1» a «no lo sé»: un programa que simula no puede decir «no» nunca, solo «todavía no». Prueba 27, 97 y 871, y mira que con <span class="math">5n + 1</span> algunas sucesiones se repiten (ciclo, la respuesta es «no» de verdad) y otras crecen sin que nadie sepa si divergen.</p><style>
+[id="09-lab-2"] .c9l2-fig svg{display:block;width:100%;height:auto;background:var(--card);border-radius:8px}
+[id="09-lab-2"] .c9l2-fig .eje{stroke:var(--line);stroke-width:1}
+[id="09-lab-2"] .c9l2-fig .gr{stroke:var(--grid);stroke-width:1}
+[id="09-lab-2"] .c9l2-fig .cur{fill:none;stroke:var(--c-red);stroke-width:2}
+[id="09-lab-2"] .c9l2-fig .lim{stroke:var(--warm);stroke-width:1.6;stroke-dasharray:5 4}
+[id="09-lab-2"] .c9l2-fig .tx{fill:var(--muted);font:500 11px var(--f-mono)}
+[id="09-lab-2"] .c9l2-fig .ptoS{fill:var(--good)}
+[id="09-lab-2"] .c9l2-fig .ptoM{fill:var(--warm)}
+[id="09-lab-2"] .c9l2-fig .ptoC{fill:var(--c-fis)}
+[id="09-lab-2"] .c9l2-rap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 .84rem var(--f-display)}
+[id="09-lab-2"] .c9l2-num{font:600 .95rem var(--f-mono);width:9.5em;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+</style>
+<div class="opciones">
+  <label>Número de partida n
+    <input class="c9l2-num" id="c9l2-n" type="number" min="1" max="1000000000" step="1" value="27">
+  </label>
+  <label>Regla (si n es impar)
+    <select id="c9l2-r">
+      <option value="3">Collatz: 3n + 1 (si es par, n/2)</option>
+      <option value="5">Variante: 5n + 1 (si es par, n/2)</option>
+    </select>
+  </label>
+</div>
+<div class="ctls">
+  <label class="ctl">Límite de pasos del programa <output id="c9l2-l-o">200</output>
+    <input id="c9l2-l" type="range" min="5" max="500" step="5" value="200"></label>
+</div>
+<div class="c9l2-rap">
+  Probar con:
+  <button type="button" data-n="27" data-r="3">27</button>
+  <button type="button" data-n="97" data-r="3">97</button>
+  <button type="button" data-n="871" data-r="3">871</button>
+  <button type="button" data-n="13" data-r="5">13 con 5n + 1</button>
+  <button type="button" data-n="7" data-r="5">7 con 5n + 1</button>
+</div>
+<div class="c9l2-fig" id="c9l2-fig" role="img" aria-label="Gráfico de la sucesión en escala logarítmica, con el límite de pasos marcado"></div>
+<div class="btns">
+  <button type="button" id="c9l2-top">Buscar el que más tarda entre 1 y 999</button>
+</div>
+<div class="readout texto" id="c9l2-out" aria-live="polite"></div>
+<p class="hint">La escala vertical es logarítmica: así caben el 27 y su máximo de 9.232. Verde, llegó a 1; naranja, la sucesión repitió un valor (ciclo, nunca llegará a 1); ámbar, el programa se quedó sin pasos y no puede decir nada. La línea punteada es el límite de pasos.</p></div><figure class="fig fig-esquema" id="09-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 350" style="min-width:720px" role="img" aria-label="Gráfico de línea de la sucesión de Collatz desde 27. Tiene 112 valores, del paso 0 al paso 111: sube desde 27, oscila y alcanza el máximo de 9.232 en el paso 77, y luego baja hasta llegar a 1 en el paso 111. Debajo, tres datos: 27 llega a 1 en 111 pasos con máximo 9.232; 97 en 118 pasos, el que más tarda por debajo de 100; 871 en 178 pasos con máximo 190.996, el que más tarda por debajo de 1.000.">
+<defs><marker id="c9d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">SUCESIÓN DE COLLATZ DESDE 27: 111 PASOS, MÁXIMO 9.232</text>
+<path d="M80 250.0L820 250.0" class="ln"/>
+<text x="72" y="254.0" class="t t-xs t-mono" text-anchor="end">0</text>
+<path d="M80 208.8L820 208.8" class="ln ln-d"/>
+<text x="72" y="212.8" class="t t-xs t-mono" text-anchor="end">2.000</text>
+<path d="M80 167.6L820 167.6" class="ln ln-d"/>
+<text x="72" y="171.6" class="t t-xs t-mono" text-anchor="end">4.000</text>
+<path d="M80 126.4L820 126.4" class="ln ln-d"/>
+<text x="72" y="130.4" class="t t-xs t-mono" text-anchor="end">6.000</text>
+<path d="M80 85.2L820 85.2" class="ln ln-d"/>
+<text x="72" y="89.19999999999999" class="t t-xs t-mono" text-anchor="end">8.000</text>
+<path d="M80 44.0L820 44.0" class="ln ln-d"/>
+<text x="72" y="48.0" class="t t-xs t-mono" text-anchor="end">10.000</text>
+<text x="80.0" y="266" class="t t-xs t-mono" text-anchor="middle">0</text>
+<text x="213.33333333333334" y="266" class="t t-xs t-mono" text-anchor="middle">20</text>
+<text x="346.6666666666667" y="266" class="t t-xs t-mono" text-anchor="middle">40</text>
+<text x="480.0" y="266" class="t t-xs t-mono" text-anchor="middle">60</text>
+<text x="613.3333333333334" y="266" class="t t-xs t-mono" text-anchor="middle">80</text>
+<text x="746.6666666666666" y="266" class="t t-xs t-mono" text-anchor="middle">100</text>
+<text x="820.0" y="266" class="t t-xs t-mono" text-anchor="middle">111</text>
+<text x="450.0" y="284" class="t t-s t-m" text-anchor="middle">paso</text>
+<polyline points="80.0,249.4 86.7,248.3 93.3,249.2 100.0,247.4 106.7,248.7 113.3,249.4 120.0,248.1 126.7,249.0 133.3,247.1 140.0,248.5 146.7,245.6 153.3,247.8 160.0,243.4 166.7,246.7 173.3,240.0 180.0,245.0 186.7,247.5 193.3,242.5 200.0,246.3 206.7,248.1 213.3,244.4 220.0,247.2 226.7,241.5 233.3,245.8 240.0,247.9 246.7,243.6 253.3,246.8 260.0,240.4 266.7,245.2 273.3,235.6 280.0,242.8 286.7,246.4 293.3,239.2 300.0,244.6 306.7,233.7 313.3,241.9 320.0,225.6 326.7,237.8 333.3,213.3 340.0,231.7 346.7,240.8 353.3,222.5 360.0,236.2 366.7,243.1 373.3,246.6 380.0,239.7 386.7,244.8 393.3,234.5 400.0,242.2 406.7,226.7 413.3,238.3 420.0,244.2 426.7,232.5 433.3,241.2 440.0,223.7 446.7,236.9 453.3,243.4 460.0,230.3 466.7,240.1 473.3,220.4 480.0,235.2 486.7,205.5 493.3,227.8 500.0,183.3 506.7,216.6 513.3,149.9 520.0,200.0 526.7,99.9 533.3,174.9 540.0,212.5 546.7,231.2 553.3,193.7 560.0,221.8 566.7,165.5 573.3,207.7 580.0,123.2 586.7,186.6 593.3,59.8 600.0,154.9 606.7,202.5 613.3,226.2 620.0,238.1 626.7,214.3 633.3,232.2 640.0,241.1 646.7,223.2 653.3,236.6 660.0,243.3 666.7,229.9 673.3,239.9 680.0,245.0 686.7,247.5 693.3,248.7 700.0,246.2 706.7,248.1 713.3,249.1 720.0,249.5 726.7,248.6 733.3,249.3 740.0,247.8 746.7,248.9 753.3,246.7 760.0,248.4 766.7,249.2 773.3,249.6 780.0,249.8 786.7,249.9 793.3,249.7 800.0,249.8 806.7,249.9 813.3,250.0 820.0,250.0" fill="none" class="s-red" style="stroke-width:2"/>
+<circle cx="593.3" cy="59.8" r="5" class="c-apl"/>
+<text x="603.3333333333334" y="63.82079999999999" class="t t-s t-b k-apl">máximo 9.232 en el paso 77</text>
+<circle cx="820.0" cy="250.0" r="5" class="c-enl"/>
+<text x="812.0" y="239.9794" class="t t-s t-b k-enl" text-anchor="end">llega a 1</text>
+<text x="88.0" y="241.4438" class="t t-s t-b t-mono">27</text>
+<rect x="20" y="296" width="200" height="40" rx="6" class="caja"/>
+<text x="30" y="320" class="t t-b t-mono k-red">27</text>
+<text x="64" y="320" class="t t-xs">111 pasos · máximo 9.232</text>
+<rect x="230" y="296" width="280" height="40" rx="6" class="caja"/>
+<text x="240" y="320" class="t t-b t-mono k-red">97</text>
+<text x="274" y="320" class="t t-xs">118 pasos · el que más tarda bajo 100</text>
+<rect x="520" y="296" width="320" height="40" rx="6" class="caja"/>
+<text x="530" y="320" class="t t-b t-mono k-red">871</text>
+<text x="564" y="320" class="t t-xs">178 pasos · máximo 190.996 · el que más tarda bajo 1.000</text>
+</svg></div><figcaption><b>La sucesión de Collatz desde 27.</b> Un gráfico de línea con los 112 valores de la sucesión, del paso 0 al 111, que sube desde 27, oscila y alcanza 9.232 hacia el paso 77, antes de caer hasta 1. Un marcador señala el máximo. Una línea punteada marca la altura de 27 como referencia. Debajo, una tabla pequeña con los tres números del capítulo: 27 llega en 111 pasos con máximo 9.232; 97 en 118 pasos (el que más tarda por debajo de 100); 871 en 178 pasos con máximo 190.996 (el que más tarda por debajo de 1.000).</figcaption></figure><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Collatz: el reconocedor que nunca puede decir «no»</h3></div><p>Vas a escribir la simulación de Collatz con un límite de pasos y ver cuándo responde «sí» y cuándo solo puede decir «no lo sé». Usa la carpeta <code>teoria</code> y su entorno virtual del ejercicio anterior.</p><p>Guarda este programa como <code>c09_collatz.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""La sucesión de Collatz y el límite de pasos: un reconocedor que nunca puede decir «no».</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c09_collatz.py [n] [límite_de_pasos]</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def collatz(n, limite):</span>
+<span class="ln">    """Devuelve (pasos, máximo) si n llega a 1 dentro del límite; (None, máximo) si no."""</span>
+<span class="ln">    pasos, maximo = 0, n</span>
+<span class="ln">    while n != 1:</span>
+<span class="ln">        if pasos &gt;= limite:</span>
+<span class="ln">            return None, maximo</span>
+<span class="ln">        n = n // 2 if n % 2 == 0 else 3 * n + 1</span>
+<span class="ln">        pasos += 1</span>
+<span class="ln">        maximo = max(maximo, n)</span>
+<span class="ln">    return pasos, maximo</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">n = int(sys.argv[1]) if len(sys.argv) &gt; 1 else 27</span>
+<span class="ln">limite = int(sys.argv[2]) if len(sys.argv) &gt; 2 else 1000</span>
+<span class="ln">pasos, maximo = collatz(n, limite)</span>
+<span class="ln">if pasos is None:</span>
+<span class="ln">    print(f"{n}: no llegó a 1 en {limite} pasos (máximo visto {maximo}). ¿Diverge, cicla o falta tiempo? No lo sé.")</span>
+<span class="ln">else:</span>
+<span class="ln">    print(f"{n}: llega a 1 en {pasos} pasos, con máximo {maximo}")</span>
+<span class="ln"></span>
+<span class="ln">for tope in (100, 1000, 10000):</span>
+<span class="ln">    mejor = max(range(1, tope), key=lambda k: collatz(k, 10**6)[0])</span>
+<span class="ln">    p, m = collatz(mejor, 10**6)</span>
+<span class="ln">    print(f"Entre 1 y {tope - 1}, el que más tarda es {mejor}: {p} pasos, máximo {m}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 33 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo con los comandos de abajo.</p><div class="cmds"><div class="cmd-panel" data-so="win mac linux"><div class="cmd-l"><code>python c09_collatz.py</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python c09_collatz.py 27 50</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python c09_collatz.py 871</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> 27 llega a 1 en 111 pasos con máximo 9.232; con el límite en 50 el programa no puede afirmar nada: el máximo visto es 1.780 y la respuesta es «no lo sé». El número que más tarda bajo 100 es 97 (118 pasos); bajo 1.000, 871 (178 pasos, máximo 190.996); bajo 10.000, 6.171 (261 pasos). Aumentar el límite nunca convierte «no lo sé» en «no»: solo los «sí» se confirman.</p></div></section>
+<section><h2>Un lenguaje que no es ni siquiera reconocible</h2><div class="prose"><p>Ahora podemos pasar de una máquina que a veces calla a una pregunta que ninguna máquina puede ni siquiera confirmar.</p></div><div class="enunciado enunciado-teorema" id="c9-no-reconocible"><p class="enunciado-t"><b>Teorema 9.8</b> <span class="nombre">(un lenguaje no reconocible)</span></p><p><span class="math">\overline{A_{\text{MT}}}</span>, el complemento de <span class="math">A_{\text{MT}}</span>, no es reconocible. Lo mismo vale para <span class="math">\overline{\text{PARADA}_{\text{MT}}}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c9-no-reconocible">Teorema 9.8</a></summary><p>Por el teorema <a class="ref" href="#c9-amt-reconocible">Teorema 9.4</a>, <span class="math">A_{\text{MT}}</span> es reconocible. Si <span class="math">\overline{A_{\text{MT}}}</span> también lo fuera, el teorema <a class="ref" href="#c9-dec-reco">Teorema 9.7</a> diría que <span class="math">A_{\text{MT}}</span> es decidible, lo que contradice el teorema <a class="ref" href="#c9-parada">Teorema 9.5</a>. Para la parada, igual: <span class="math">\text{PARADA}_{\text{MT}}</span> es reconocible y no decidible, así que su complemento no puede ser reconocible. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Eso completa el mapa. Todo lenguaje cae en uno de cuatro lugares: decidible; reconocible pero no co-reconocible (como <span class="math">A_{\text{MT}}</span>); co-reconocible pero no reconocible (como <span class="math">\overline{A_{\text{MT}}}</span>); o ni lo uno ni lo otro. Para este último cuarto hay candidatos. El lenguaje <span class="math">EQ_{\text{MT}}</span> de las parejas de máquinas que reconocen el mismo lenguaje está ahí: no se puede confirmar ni que dos programas son equivalentes ni que son distintos. Se demuestra en el <a href="10-reducciones.html">capítulo 10</a>.</p></div><figure class="fig fig-mapa" id="09-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:720px" role="img" aria-label="El mapa de los lenguajes. Un recuadro con todos los lenguajes contiene dos óvalos que se solapan: reconocibles a la izquierda y co-reconocibles a la derecha. La intersección es el conjunto de los decididos: contiene los lenguajes regulares y los libres de contexto, y problemas como la pertenencia, la vacuidad y la equivalencia de AFD y la pertenencia de gramáticas. Solo en reconocibles están A_MT y PARADA_MT. Solo en co-reconocibles están el complemento de A_MT y E_MT. Fuera de ambos óvalos está EQ_MT, que se demuestra en el capítulo 10.">
+<defs><marker id="c9d6-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="10" y="10" width="840" height="400" rx="14" class="caja"/>
+<text x="26" y="32" class="t t-xs t-b t-m">TODOS LOS LENGUAJES (hay una cantidad no contable; las máquinas son una cantidad contable)</text>
+<ellipse cx="320" cy="215" rx="260" ry="150" class="c-red" style="fill-opacity:.55"/>
+<ellipse cx="540" cy="215" rx="260" ry="150" class="c-enl" style="fill-opacity:.55"/>
+<text x="110" y="70" class="t t-s t-b k-red" text-anchor="middle">RECONOCIBLES</text>
+<text x="750" y="70" class="t t-s t-b k-enl" text-anchor="middle">CO-RECONOCIBLES</text>
+<text x="430" y="70" class="t t-s t-b" text-anchor="middle">DECIDIBLES = la intersección</text>
+<rect x="370" y="150" width="120" height="130" rx="60" class="caja"/>
+<text x="430" y="190" class="t t-s" text-anchor="middle">regulares</text>
+<text x="430" y="206" class="t t-s" text-anchor="middle">⊂ libres de</text>
+<text x="430" y="222" class="t t-s" text-anchor="middle">contexto</text>
+<text x="430" y="248" class="t t-xs t-mono" text-anchor="middle">A_AFD, A_GLC</text>
+<text x="430" y="264" class="t t-xs t-mono" text-anchor="middle">E_AFD, EQ_AFD</text>
+<text x="205" y="190" class="t t-b t-mono" text-anchor="middle">A_MT</text>
+<text x="205" y="210" class="t t-b t-mono" text-anchor="middle">PARADA_MT</text>
+<text x="205" y="232" class="t t-xs" text-anchor="middle">se confirma el «sí»,</text>
+<text x="205" y="246" class="t t-xs" text-anchor="middle">no el «no»</text>
+<text x="655" y="190" class="t t-b t-mono" text-anchor="middle">complemento de A_MT</text>
+<text x="655" y="210" class="t t-b t-mono" text-anchor="middle">E_MT</text>
+<text x="655" y="232" class="t t-xs" text-anchor="middle">se confirma el «no»,</text>
+<text x="655" y="246" class="t t-xs" text-anchor="middle">no el «sí»</text>
+<rect x="330" y="360" width="200" height="38" rx="8" class="caja s-warm"/>
+<text x="430" y="376" class="t t-b t-mono k-warm" text-anchor="middle">EQ_MT</text>
+<text x="430" y="391" class="t t-xs" text-anchor="middle">ni se confirma el sí ni el no (cap. 10)</text>
+</svg></div><figcaption><b>El mapa de los lenguajes.</b> Tres óvalos concéntricos y uno que se cruza. El grande, «todos los lenguajes», contiene dos óvalos que se solapan: «reconocibles» (izquierda) y «co-reconocibles» (derecha). La intersección, «decidibles», contiene un óvalo más pequeño con «regulares» y «libres de contexto», y marca <span class="math">A_{\text{AFD}}</span>, <span class="math">A_{\text{GLC}}</span>. La zona de reconocibles que no son co-reconocibles marca <span class="math">A_{\text{MT}}</span> y <span class="math">\text{PARADA}_{\text{MT}}</span>. La de co-reconocibles que no son reconocibles marca <span class="math">\overline{A_{\text{MT}}}</span> y <span class="math">E_{\text{MT}}</span>. Fuera de ambos óvalos queda <span class="math">EQ_{\text{MT}}</span>. Una nota dice «la mayoría de los lenguajes está en la zona exterior: hay una cantidad no contable de lenguajes y solo una cantidad contable de máquinas».</figcaption></figure><div class="prose"><p>La intuición de por qué se pierde el «no»: para confirmar un «sí» basta una <b>evidencia finita</b> (la ejecución que termina y acepta). Para confirmar «nunca termina» no hay evidencia finita que valga en general, porque siempre cabe la posibilidad de que termine un paso más adelante.</p></div></section>
+<section><h2>Lo que esto significa para un programador: no existe el depurador perfecto</h2><div class="prose"><p>El teorema de Turing se lee en el trabajo diario así: <b>ninguna herramienta puede analizar cualquier programa y decir, sin falla, si termina</b>. Lo mismo para sus parientes: si el programa algún día imprime algo, si usa memoria sin liberar, si el valor de una variable es siempre positivo. El <a href="10-reducciones.html">capítulo 10</a> demuestra el teorema de Rice, que dice que casi toda pregunta sobre el comportamiento de un programa cae en esta categoría.</p><p>Eso no quiere decir que los analizadores sean inútiles; quiere decir que <b>eligen en qué equivocarse</b>:</p><ul><li><b>Tiempos límite</b> (<i>timeouts</i>). Los sistemas de <b>integración continua</b> (<i>continuous integration</i>, los que prueban el código en cada cambio), los navegadores («esta página no responde») y los sistemas operativos matan lo que tarda demasiado. Es un reconocedor con límite: afirma «terminó» con certeza y, pasado el límite, solo puede decir «no lo sé» (como en el laboratorio de Collatz).</li><li><b>Análisis estático aproximado</b> (<i>static analysis</i>). Los compiladores y los <i>linters</i> (revisores automáticos de estilo y errores) dan alertas que pueden ser falsas (dicen «puede haber un error» donde no lo hay) o callar (no ven errores que sí hay). Un análisis que nunca da falsas alarmas y nunca calla sobre una propiedad de comportamiento general no puede existir.</li><li><b>Probadores de terminación.</b> Existen herramientas que intentan demostrar que un programa termina, como el proyecto Terminator de Byron Cook, Andreas Podelski y Andrey Rybalchenko (2006), que se probó con controladores de dispositivos de Windows. Cuando no pueden demostrarlo, contestan «no sé», no «no termina».</li><li><b>Lenguajes que renuncian a la generalidad.</b> Los asistentes de demostración como Coq (hoy Rocq), Agda y Lean solo aceptan funciones que demuestran terminar (por ejemplo, con recursión sobre estructuras que se achican). A cambio de esa restricción ganan una certeza: todo programa que aceptan, termina. Es la forma elegante de esquivar el teorema: se acota el lenguaje hasta que la pregunta es decidible.</li></ul></div><div class="ml"><b>En la práctica</b><p><b>Dos lugares donde la parada se ve.</b> En un compilador de optimización, la pregunta «¿este código se puede borrar porque nunca se ejecuta?» es, en el fondo, una variante de la parada, y por eso los compiladores borran solo lo que pueden demostrar que no se usa, y dejan el resto aunque en la práctica nunca corra. Y en los antivirus: Fred Cohen mostró en los años ochenta que decidir si un programa es un virus es, en general, indecidible, de modo que los antivirus combinan firmas, análisis heurístico y ejecución en un entorno aislado, y aceptan falsos positivos y negativos.</p></div><div class="prose"><p>Un último eco. El castor afanoso del <a href="08-maquinas-de-turing.html">capítulo 8</a> es una función, <span class="math">\Sigma(n)</span> (los unos que escribe la mejor máquina de <span class="math">n</span> estados antes de detenerse), que <b>no es computable</b>: crece más rápido que cualquier función que una máquina pueda calcular. Radó demostró que crece más que toda función computable. La razón se ve con su pariente <span class="math">S(n)</span>, el máximo de pasos que da una máquina de <span class="math">n</span> estados que se detiene: si <span class="math">S</span> fuera computable, se podría decidir la parada para máquinas con <span class="math">n</span> estados simulándolas hasta <span class="math">S(n)</span> pasos, y eso contradice el teorema de Turing. Y en el otro extremo está Collatz, un programa de cinco líneas cuya parada nadie conoce. John Conway demostró en 1972 que las generalizaciones de Collatz, con reglas distintas según el resto módulo un número, ya son indecidibles en general; pero para <span class="math">3n + 1</span> nadie sabe. La indecidibilidad no vive en lugares exóticos: está en el borde de problemas que caben en una servilleta.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c9-ejr-1"><p class="enunciado-t"><b>Ejercicio 9.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Demuestra que <span class="math">A_{\text{AFN}} = \{\langle N, w \rangle : N \text{ es un AFN que acepta } w\}</span> es decidible.</p></div><details class="pista"><summary>Pista</summary><p>Ya sabes pasar de un AFN a un AFD.</p></details><details class="solucion"><summary>Solución</summary><p>La máquina recibe <span class="math">\langle N, w \rangle</span>, aplica la construcción de subconjuntos (capítulo 3) para obtener un AFD <span class="math">B</span> con <span class="math">L(B) = L(N)</span>, y ejecuta sobre <span class="math">\langle B, w \rangle</span> el decididor de <span class="math">A_{\text{AFD}}</span> del teorema <a class="ref" href="#c9-afd-dec">Teorema 9.2</a>, respondiendo lo mismo. La construcción termina porque produce a lo sumo <span class="math">2^{|Q|}</span> estados.</p></details><div class="ejercicio" id="c9-ejr-2"><p class="enunciado-t"><b>Ejercicio 9.2</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Clasifica cada lenguaje como decidible o no sabemos (por ahora), y justifica en una línea: (a) las parejas <span class="math">\langle M, w \rangle</span> tales que <span class="math">M</span> acepta <span class="math">w</span> <b>en a lo sumo 1.000 pasos</b>; (b) las parejas <span class="math">\langle M, w \rangle</span> tales que <span class="math">M</span> acepta <span class="math">w</span> <b>en algún momento</b>.</p></div><details class="pista"><summary>Pista</summary><p>En (a) la simulación tiene tope; en (b), no.</p></details><details class="solucion"><summary>Solución</summary><p>(a) Decidible: se simula a <span class="math">M</span> con <span class="math">w</span> durante 1.000 pasos y se acepta si aceptó dentro del tope; la simulación siempre termina. (b) Es <span class="math">A_{\text{MT}}</span>, que es indecidible por el teorema <a class="ref" href="#c9-parada">Teorema 9.5</a> (aunque es reconocible).</p></details><div class="ejercicio" id="c9-ejr-3"><p class="enunciado-t"><b>Ejercicio 9.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que los lenguajes decidibles son cerrados bajo unión y complemento, y que los reconocibles son cerrados bajo unión pero no bajo complemento.</p></div><details class="pista"><summary>Pista</summary><p>Para el complemento de los reconocibles, usa el lenguaje <span class="math">A_{\text{MT}}</span>.</p></details><details class="solucion"><summary>Solución</summary><p>Decidibles: si <span class="math">M_1</span> y <span class="math">M_2</span> son decididores, la máquina que ejecuta ambas y acepta si alguna acepta es decididor de la unión; invertir la respuesta de un decididor decide el complemento. Reconocibles: para la unión se simulan en paralelo <span class="math">M_1</span> y <span class="math">M_2</span> y se acepta si una acepta (si se simularan una tras otra, la primera podría ciclar). Para el complemento: <span class="math">A_{\text{MT}}</span> es reconocible y su complemento no lo es (teorema <a class="ref" href="#c9-no-reconocible">Teorema 9.8</a>).</p></details><div class="ejercicio" id="c9-ejr-4"><p class="enunciado-t"><b>Ejercicio 9.4</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Sea <span class="math">L_d = \{\langle M \rangle : M \text{ es una MT que no acepta } \langle M \rangle\}</span> el lenguaje de la diagonal. Demuestra que <span class="math">L_d</span> no es reconocible.</p></div><details class="pista"><summary>Pista</summary><p>Supón que <span class="math">M^*</span> lo reconoce y pregúntate qué pasa con <span class="math">M^*</span> sobre <span class="math">\langle M^* \rangle</span>.</p></details><details class="solucion"><summary>Solución</summary><p>Si <span class="math">M^*</span> reconociera a <span class="math">L_d</span>, entonces <span class="math">M^*</span> acepta <span class="math">\langle M^* \rangle \iff \langle M^* \rangle \in L_d \iff M^*</span> no acepta <span class="math">\langle M^* \rangle</span>: contradicción. Obsérvese que aquí no hizo falta ningún decididor hipotético: la diagonal sola basta. Es el lenguaje que <span class="math">D</span> del teorema <a class="ref" href="#c9-parada">Teorema 9.5</a> intentaba decidir.</p></details><div class="ejercicio" id="c9-ejr-5"><p class="enunciado-t"><b>Ejercicio 9.5</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Demuestra que todo lenguaje reconocible e infinito tiene un subconjunto infinito decidible. (Pista de uso: <span class="math">A_{\text{MT}}</span> es infinito y reconocible.)</p></div><details class="pista"><summary>Pista</summary><p>Usa un reconocedor para listar las cadenas del lenguaje en el orden en que aparecen, y quédate solo con las que son más largas, en orden alfabético, que todas las ya elegidas.</p></details><details class="solucion"><summary>Solución</summary><p>Sea <span class="math">M</span> un reconocedor de <span class="math">L</span>. Ordenamos <span class="math">\Sigma^*</span> por longitud y luego alfabéticamente: <span class="math">s_1, s_2, \ldots</span>. Se ejecutan en paralelo (alternando pasos, con cada vuelta agregando una simulación nueva) las simulaciones de <span class="math">M</span> sobre <span class="math">s_1, s_2, \ldots</span> y se listan en el orden en que aceptan: <span class="math">y_1, y_2, \ldots</span> (infinitas, porque <span class="math">L</span> es infinito). Sea <span class="math">S</span> el subconjunto formado por los <span class="math">y_k</span> que son estrictamente mayores, en ese orden de cadenas, que todos los <span class="math">y_j</span> anteriores; <span class="math">S</span> es infinito. Para decidir si <span class="math">w \in S</span>: se ejecuta la lista hasta que aparezca el primer <span class="math">y_k</span> mayor o igual que <span class="math">w</span> (tiene que aparecer, porque la lista es infinita y hay solo un número finito de cadenas menores que <span class="math">w</span>). Todos los <span class="math">y_j</span> anteriores son menores que <span class="math">w</span>. Si <span class="math">y_k = w</span>, entonces <span class="math">w \in S</span>; si <span class="math">y_k &gt; w</span>, entonces <span class="math">w \notin S</span>, porque ya apareció uno mayor antes de que (si acaso) apareciera <span class="math">w</span>. La máquina siempre termina.</p></details><div class="ejercicio" id="c9-ejr-6"><p class="enunciado-t"><b>Ejercicio 9.6</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Una empresa promete un «analizador de código perfecto» que, para cualquier programa y entrada, informa «termina» o «no termina», siempre acertando, y dice que su producto jamás tarda más de un minuto. Explica con el capítulo por qué la promesa es imposible, y qué versiones honestas del producto sí existen.</p></div><details class="pista"><summary>Pista</summary><p>¿Qué pasa si el analizador se aplica al programa <span class="math">D</span> construido a partir de él?</p></details><details class="solucion"><summary>Solución</summary><p>Un analizador perfecto sería un decididor de <span class="math">\text{PARADA}_{\text{MT}}</span>, imposible por el teorema <a class="ref" href="#c9-parada-def">Teorema 9.6</a> (con programas de un lenguaje de propósito general, equivalentes a las MT). Además, el programa <span class="math">D</span> construido a partir del analizador lo contradice, tarde un minuto o un siglo. Las versiones honestas: aceptan tres respuestas («termina», «no termina», «no sé») y solo prometen acertar cuando responden; o restringen el lenguaje de los programas (sin recursión general, con bucles acotados), o dan un tiempo límite y responden «no sé» al agotarlo.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una máquina decide un lenguaje si siempre responde, y lo reconoce si solo está obligada a responder «sí» cuando corresponde. La pertenencia y el vacío de autómatas finitos y de gramáticas libres de contexto son decidibles, pero la pregunta «¿esta máquina de Turing acepta esta cadena?» no lo es: si un decididor <span class="math">H</span> existiera, el programa <span class="math">D</span> que invierte su respuesta sobre su propio código lo contradiría, con la diagonal de Cantor como molde. El problema de la parada es reconocible (basta simular) y no decidible, y un lenguaje es decidible exactamente cuando él y su complemento son reconocibles, de modo que el complemento de la parada no es ni siquiera reconocible. Para el programador: el depurador perfecto no existe, y cada herramienta real escoge en qué se equivoca. Si un programa pudiera predecir a todos los programas, podría predecirse a sí mismo y contradecirse.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuál es la diferencia entre reconocer y decidir un lenguaje?</summary><p>Reconocer exige aceptar exactamente las cadenas del lenguaje, pero con las demás puede rechazar o ciclar. Decidir exige además que la máquina se detenga con toda entrada.</p></details><details><summary>¿Por qué <span class="math">EQ_{\text{AFD}}</span> es decidible?</summary><p>Porque con la construcción producto se arma el AFD de la diferencia simétrica de los dos lenguajes, y los dos son iguales si y solo si ese autómata no acepta nada, lo que se decide marcando estados alcanzables.</p></details><details><summary>¿Qué contradicción aparece cuando <span class="math">D</span> recibe su propio código?</summary><p><span class="math">D</span> acepta <span class="math">\langle D \rangle</span> si y solo si el supuesto decididor <span class="math">H</span> rechaza <span class="math">\langle D, \langle D \rangle \rangle</span>, es decir, si y solo si <span class="math">D</span> no acepta <span class="math">\langle D \rangle</span>.</p></details><details><summary>¿Por qué <span class="math">A_{\text{MT}}</span> es reconocible aunque no sea decidible?</summary><p>Porque la máquina universal simula a <span class="math">M</span> con <span class="math">w</span> y acepta si <span class="math">M</span> acepta. Si <span class="math">M</span> cicla, la simulación cicla: no hay forma de saber desde fuera que no va a terminar.</p></details><details><summary>¿Por qué el complemento de <span class="math">A_{\text{MT}}</span> no es reconocible?</summary><p>Si lo fuera, <span class="math">A_{\text{MT}}</span> sería reconocible y co-reconocible, y el teorema de «decidible = reconocible y co-reconocible» lo haría decidible.</p></details><details><summary>¿Por qué un tiempo límite no resuelve el problema de la parada?</summary><p>Porque solo confirma los «sí» que ocurren dentro del límite; pasado el límite, no distingue una ejecución lenta de una que nunca termina.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el teorema de recursión de Kleene y cómo permite que un programa se imprima a sí mismo (un <i>quine</i>)?<small>Pista: busca «Kleene recursion theorem quine».</small></li><li>¿Qué dice el primer teorema de incompletitud de Gödel y cómo se relaciona con la parada?<small>Pista: busca «halting problem Gödel incompleteness proof».</small></li><li>¿Qué es un oráculo para la parada y qué problemas siguen siendo indecidibles aun con él (la jerarquía aritmética)?<small>Pista: busca «Turing jump arithmetical hierarchy».</small></li><li>¿Hasta qué número se ha verificado la conjetura de Collatz y por qué eso no la demuestra?<small>Pista: busca «Collatz conjecture verified computation 2^68 Barina».</small></li><li>¿Por qué es indecidible saber si un juego de losetas (dominós de Wang) puede cubrir todo el plano?<small>Pista: busca «Wang tiles undecidable Berger».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://es.wikipedia.org/wiki/Problema_de_la_parada" target="_blank" rel="noopener">Problema de la parada <small>el artículo en castellano, con la prueba y su historia</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Conjetura_de_Collatz" target="_blank" rel="noopener">Conjetura de Collatz <small>la sucesión, los resultados parciales y las generalizaciones de Conway</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Teorema_de_Rice" target="_blank" rel="noopener">Teorema de Rice <small>preparación para el capítulo siguiente</small></a><a class="vid" href="https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf" target="_blank" rel="noopener">Turing, «On Computable Numbers» (1936) <small>el artículo original, en inglés</small></a><a class="vid" href="https://math.mit.edu/~sipser/book.html" target="_blank" rel="noopener">Introduction to the Theory of Computation <small>la página del libro de Michael Sipser, con erratas y material, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$,bindOut}=window.Lab;
+  bindOut('#c9l1-n');
+  const NOM={si:'siempre «se detiene»',no:'siempre «no se detiene»',wh:'mira si hay un while',sim:'simula N pasos',az:'moneda'};
+  const CUERPO={
+    si:'    return True',
+    no:'    return False',
+    wh:'    return "while" not in codigo(programa)',
+    sim:'    # simula programa(programa) durante N pasos\n    return termino_dentro_de_N_pasos(programa)',
+    az:'    return random.random() < 0.5'
+  };
+  let moneda=Math.random()<.5;
+  const C=3;  // pasos extra de D después de preguntar
+  // lo que responde cada detector sobre D(D), y si D(D) se detiene de verdad
+  function dice(h){
+    if(h==='si')return true;
+    if(h==='no')return false;
+    if(h==='wh')return false;      // el texto de D contiene «while True»
+    if(h==='sim')return false;     // simular D(D) incluye volver a preguntar: no termina dentro de N
+    return moneda;
+  }
+  const detiene=d=>!d;             // D hace lo contrario de lo que dice el detector
+  function codigoD(h,N){
+    const c=CUERPO[h].replace('N pasos','N = '+N+' pasos').replace('de_N_pasos','de_'+N+'_pasos');
+    return 'def detector(programa, entrada):\n'+c+'\n\ndef D(programa):\n    if detector(programa, programa):   <span class="com"># ¿se detiene programa(programa)?</span>\n        while True: pass              <span class="com"># dice que sí: entonces D no se detiene</span>\n    return                            <span class="com"># dice que no: entonces D se detiene</span>\n\nD(D)';
+  }
+  function pintar(){
+    const h=$('#c9l1-h').value,N=+$('#c9l1-n').value;
+    const d=dice(h),real=detiene(d);
+    $('#c9l1-cod').innerHTML=codigoD(h,N).replace(/\n/g,'\n');
+    $('#c9l1-dice span').textContent=d?'«Se detiene»':'«No se detiene»';
+    $('#c9l1-hace span').textContent=real?'Se detiene':'Se queda en el while para siempre';
+    $('#c9l1-dice').classList.add('mal');$('#c9l1-hace').classList.add('mal');
+    const bar=$('#c9l1-bar');
+    if(h==='sim'){
+      const tot=N+C;
+      bar.style.display='flex';
+      bar.innerHTML='<i class="c9l1-a" style="flex:'+N+'">el detector simula '+N+' pasos</i><i class="c9l1-b" style="flex:'+Math.max(C*N/20,C)+'">D retorna: paso '+tot+'</i>';
+    }else bar.style.display='none';
+    const todos=['si','no','wh','sim','az'];
+    $('#c9l1-tab').innerHTML='<tr><th>Detector</th><th>Dice sobre D(D)</th><th>D(D) hace</th><th>¿Acierta?</th></tr>'+todos.map(k=>{
+      const dk=dice(k);return '<tr class="'+(k===h?'sel':'')+'"><td>'+NOM[k]+'</td><td>'+(dk?'se detiene':'no se detiene')+'</td><td>'+(detiene(dk)?'se detiene':'no se detiene')+'</td><td class="x">no</td></tr>';
+    }).join('');
+    let m;
+    if(h==='sim'){
+      m='El detector simula D(D) durante '+N+' pasos. Pero D(D) empieza preguntándole al detector por D(D), y esa pregunta es otra simulación igual: dentro de los '+N+' pasos no hay respuesta, así que el detector dice «no se detiene». Entonces D retorna en el paso '+(N+C)+': se detuvo, justo después de que el detector se rindió. Con un N mayor pasa igual, solo que '+(N+C)+' crece con N.';
+    }else if(h==='wh'){
+      m='El código de D contiene un while, así que este detector dice «no se detiene». Entonces D hace lo contrario de lo que dice: retorna y se detiene. El detector se equivocó, y no hay un while que arreglar: D usa el while solo si el detector responde que sí.';
+    }else if(h==='az'){
+      m='La moneda cayó en «'+(d?'se detiene':'no se detiene')+'». D hace lo contrario: '+(real?'se detiene':'se queda en el while')+'. Pulsa el botón de nuevo: la moneda puede cambiar, y D se adapta siempre, porque se construye después de saber qué responde el detector.';
+    }else{
+      m='El detector «'+NOM[h]+'» responde «'+(d?'se detiene':'no se detiene')+'» sobre D(D). D hace lo contrario: '+(real?'se detiene':'entra al while y no se detiene nunca')+'. Respuesta equivocada con certeza, sin ejecutar nada.';
+    }
+    $('#c9l1-out').innerHTML='<span>'+m+'</span>';
+  }
+  function ir(){moneda=Math.random()<.5;pintar();}
+  $('#c9l1-go').addEventListener('click',ir);
+  $('#c9l1-h').addEventListener('change',()=>{moneda=Math.random()<.5;pintar();});
+  $('#c9l1-n').addEventListener('input',pintar);
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const {$,bindOut}=window.Lab;
+  bindOut('#c9l2-l');
+  const fmt=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  const GRANDE=1e15;
+  function correr(n,a,lim){
+    const t=[n],visto=new Map([[n,0]]);let max=n;
+    while(true){
+      if(n===1)return {est:'uno',t,max};
+      if(t.length-1>=lim)return {est:'limite',t,max};
+      n=n%2===0?n/2:a*n+1;
+      if(n>max)max=n;
+      if(n>GRANDE){t.push(n);return {est:'grande',t,max};}
+      if(visto.has(n)){t.push(n);return {est:'ciclo',t,max,rep:n,desde:visto.get(n)};}
+      visto.set(n,t.length);t.push(n);
+    }
+  }
+  function dibujar(r,lim){
+    const W=640,H=230,l=52,rr=14,top=14,b=30,pw=W-l-rr,ph=H-top-b;
+    const pasos=r.t.length-1,xmax=Math.max(pasos,Math.min(lim,pasos+0)||1,10);
+    const lmax=Math.max(1,Math.ceil(Math.log10(Math.max(r.max,10))));
+    const X=i=>l+pw*i/xmax,Y=v=>top+ph-ph*Math.log10(Math.max(v,1))/lmax;
+    let s='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">';
+    for(let k=0;k<=lmax;k+=Math.max(1,Math.ceil(lmax/6))){
+      s+='<line class="gr" x1="'+l+'" x2="'+(W-rr)+'" y1="'+Y(Math.pow(10,k))+'" y2="'+Y(Math.pow(10,k))+'"/><text class="tx" x="'+(l-6)+'" y="'+(Y(Math.pow(10,k))+4)+'" text-anchor="end">10^'+k+'</text>';
+    }
+    s+='<line class="eje" x1="'+l+'" x2="'+l+'" y1="'+top+'" y2="'+(top+ph)+'"/><line class="eje" x1="'+l+'" x2="'+(W-rr)+'" y1="'+(top+ph)+'" y2="'+(top+ph)+'"/>';
+    const st=Math.max(1,Math.ceil(xmax/6/5)*5);
+    for(let i=0;i<=xmax;i+=st)s+='<text class="tx" x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle">'+i+'</text>';
+    s+='<polyline class="cur" points="'+r.t.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/>';
+    const fin=r.t[r.t.length-1],cls=r.est==='uno'?'ptoS':r.est==='ciclo'?'ptoM':'ptoC';
+    s+='<circle class="'+cls+'" cx="'+X(r.t.length-1)+'" cy="'+Y(fin)+'" r="5"/>';
+    if(r.est==='limite'||r.est==='grande')s+='<line class="lim" x1="'+X(Math.min(lim,pasos))+'" x2="'+X(Math.min(lim,pasos))+'" y1="'+top+'" y2="'+(top+ph)+'"/>';
+    s+='</svg>';
+    $('#c9l2-fig').innerHTML=s;
+  }
+  function ir(){
+    let n=Math.floor(+$('#c9l2-n').value),a=+$('#c9l2-r').value,lim=+$('#c9l2-l').value;
+    if(!(n>=1)||n>1e9){$('#c9l2-out').innerHTML='<span class="warn">Escribe un entero entre 1 y 1.000.000.000.</span>';return;}
+    const r=correr(n,a,lim),regla=a===3?'3n + 1':'5n + 1',p=r.t.length-1;
+    dibujar(r,lim);
+    let m;
+    if(r.est==='uno'&&p===0)m='<span class="ok">Con la regla '+regla+', '+fmt(n)+' ya es 1: llega en 0 pasos.</span> Es el caso trivial: no hay nada que simular ni límite que bajar. Prueba con 27, 97 o 871.';
+    else if(r.est==='uno')m='<span class="ok">Con la regla '+regla+', '+fmt(n)+' llega a 1 en '+p+' pasos, con máximo '+fmt(r.max)+'.</span> Un «sí» confirmado, con evidencia finita. '+(p<lim?'Baja el límite por debajo de '+p+' y mira cómo el veredicto cambia.':'');
+    else if(r.est==='ciclo')m='<span class="warn">La sucesión repite el valor '+fmt(r.rep)+' (primero en el paso '+r.desde+', otra vez en el paso '+p+'): entra en un ciclo y nunca llegará a 1.</span> Aquí el programa sí puede decir «no» de verdad, pero solo porque el ciclo se ve. Un programa que cicla sin repetir un valor no deja esa huella.';
+    else if(r.est==='grande')m='<span class="warn">El valor pasó de 10^15 en el paso '+p+' sin repetirse ni llegar a 1.</span> El programa no puede decir «no»: tal vez diverja, tal vez regrese; nadie tiene un criterio que sirva para todos los casos.';
+    else m='<span class="warn">No llegó a 1 en '+lim+' pasos (máximo visto '+fmt(r.max)+').</span> No lo sé: puede que falten pasos, que cicle más adelante o que crezca sin fin. Subir el límite solo confirma «sí», nunca «no».';
+    $('#c9l2-out').innerHTML='<span>'+m+'</span>';
+  }
+  $('#c9l2-n').addEventListener('input',ir);
+  $('#c9l2-r').addEventListener('change',ir);
+  $('#c9l2-l').addEventListener('input',ir);
+  document.querySelectorAll('[id="09-lab-2"] .c9l2-rap button').forEach(bt=>bt.addEventListener('click',()=>{
+    $('#c9l2-n').value=bt.dataset.n;$('#c9l2-r').value=bt.dataset.r;
+    $('#c9l2-l').value=bt.dataset.r==='5'?400:200;$('#c9l2-l-o').textContent=$('#c9l2-l').value;ir();
+  }));
+  $('#c9l2-top').addEventListener('click',()=>{
+    let mejor=1,mp=0,mx=1;
+    for(let k=1;k<1000;k++){const r=correr(k,3,100000);const p=r.t.length-1;if(p>mp){mp=p;mejor=k;mx=r.max;}}
+    $('#c9l2-n').value=mejor;$('#c9l2-r').value='3';$('#c9l2-l').value=200;$('#c9l2-l-o').textContent='200';ir();
+    $('#c9l2-out').innerHTML='<span><span class="ok">Entre 1 y 999, el que más tarda es '+mejor+': '+mp+' pasos, con máximo '+fmt(mx)+'.</span> Solo se puede saber probando todos; no hay fórmula. Y que cada uno termine no demuestra que todos terminen.</span>';
+  });
+  ir();
+})();
+</script>
+</body>
+</html>

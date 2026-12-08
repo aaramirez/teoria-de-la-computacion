@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NP-completitud · Teoría de la computación · Teoría de la computación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="np-completitud">
+<header class="topbar"><a class="brand" href="index.html">Teoría de la <b>computación</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 12 DE 13</span><h1>NP-completitud y el teorema de Cook-Levin</h1><p class="lede">NP es una nube enorme de problemas muy distintos: rutas, horarios, acertijos, fórmulas lógicas. En 1971 Stephen Cook descubrió que no son tan distintos. Hay problemas en NP tan difíciles como todos los demás de la clase a la vez: si uno solo de ellos se resolviera en tiempo polinomial, todos los de NP se resolverían. En este capítulo se demuestra el primero, el de las fórmulas lógicas, escribiendo la ejecución completa de una máquina de Turing como una fórmula; y de ahí se baja por una cadena de reducciones hasta la clique, la cobertura de vértices, la suma de subconjuntos y el ciclo de Hamilton.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Reducciones en tiempo polinomial</h2><div class="analogia"><b>Imagínalo así</b><p>Necesitas un contrato en un idioma que no hablas. Tienes un traductor rápido y, en otro país, alguien que sabe responder esa pregunta, aunque tarde. Una <b>reducción</b> es ese traductor: convierte instancias de un problema <span class="math">A</span> en instancias de otro, <span class="math">B</span>, con la misma respuesta. Lo que importa aquí es que el traductor tenga plazo: tiempo polinomial.</p></div><div class="prose"><p>En el capítulo 10 vimos las reducciones por mapeo, <span class="math">A \le_m B</span>, para transferir indecidibilidad: la función de traducción solo tenía que ser computable. Ahora la pedimos eficiente, porque lo que se transfiere es dificultad en tiempo, la de las clases <b>P</b> (<i>polynomial time</i>, tiempo polinomial) y <b>NP</b> (<i>nondeterministic polynomial time</i>, tiempo polinomial no determinista) del capítulo 11.</p></div><div class="enunciado enunciado-definicion" id="c12-def-reduccion"><p class="enunciado-t"><b>Definición 12.1</b> <span class="nombre">(reducción polinomial)</span></p><p>Una función <span class="math">f : \Sigma^* \to \Sigma^*</span> es <b>computable en tiempo polinomial</b> (<i>polynomial-time computable</i>) si alguna máquina de Turing determinista, con la entrada <span class="math">w</span>, se detiene en un número de pasos polinomial en <span class="math">|w|</span> con <span class="math">f(w)</span> en su cinta. El lenguaje <span class="math">A</span> es <b>reducible en tiempo polinomial</b> (<i>polynomial-time reducible</i>) al lenguaje <span class="math">B</span>, y se escribe <span class="math">A \le_p B</span>, si existe una <span class="math">f</span> así tal que</p><div class="math-display">w \in A \iff f(w) \in B \quad \text{para todo } w.</div><p>La función <span class="math">f</span> es la <b>reducción</b> de <span class="math">A</span> a <span class="math">B</span>.</p></div><div class="prose"><p>Como una máquina que da <span class="math">p(n)</span> pasos escribe a lo sumo <span class="math">p(n)</span> símbolos, <span class="math">|f(w)| \le p(|w|)</span>: la instancia traducida no puede ser más que polinomialmente más grande. La figura muestra la idea con el ejemplo del capítulo: la fórmula del acertijo de Mirador se traduce en un grafo y se le pregunta a un decisor de clique.</p></div><figure class="fig fig-flujo" id="12-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 316" style="min-width:760px" role="img" aria-label="Una reducción polinomial de A a B. Una instancia x de A pasa por la función f, que se calcula en tiempo polinomial, y produce f(x), una instancia de B. Un decisor de B responde sí o no sobre f(x), y esa misma respuesta vale para x. En el ejemplo, la fórmula de Mirador se convierte en un grafo de 18 nodos y 106 aristas con k igual a 6 y se pregunta por una clique. El tiempo total es polinomial si el de B lo es.">
+<defs><marker id="c12d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">A ≤ₚ B: PARA DECIDIR A, TRADUCE Y PREGUNTA A QUIEN SABE B</text>
+<rect x="20" y="40" width="840" height="190" rx="16" class="caja" style="stroke-dasharray:6 5;fill:none"/>
+<text x="36" y="62" class="t t-xs t-b k-apl">decisor de A (tiempo polinomial si el de B lo es)</text>
+<rect x="40" y="90" width="170" height="80" rx="10" class="c-apl"/>
+<text x="125" y="116" class="t t-b t-mono" text-anchor="middle">x</text>
+<text x="125" y="134" class="t t-s" text-anchor="middle">una instancia de A</text>
+<text x="125" y="152" class="t t-xs t-m" text-anchor="middle">(fórmula de Mirador)</text>
+<path d="M210 130L262 130" class="ln" marker-end="url(#c12d1-m)"/>
+<rect x="264" y="90" width="190" height="80" rx="10" class="c-tra"/>
+<text x="359" y="116" class="t t-b t-mono" text-anchor="middle">f</text>
+<text x="359" y="134" class="t t-s" text-anchor="middle">reducción: tiempo p(n)</text>
+<text x="359" y="152" class="t t-xs t-m" text-anchor="middle">w ∈ A ⇔ f(w) ∈ B</text>
+<path d="M454 130L506 130" class="ln" marker-end="url(#c12d1-m)"/>
+<rect x="508" y="90" width="170" height="80" rx="10" class="c-enl"/>
+<text x="593" y="116" class="t t-b t-mono" text-anchor="middle">f(x)</text>
+<text x="593" y="134" class="t t-s" text-anchor="middle">una instancia de B</text>
+<text x="593" y="152" class="t t-xs t-m" text-anchor="middle">(18 nodos, 106 aristas, k = 6)</text>
+<path d="M678 130L718 130" class="ln" marker-end="url(#c12d1-m)"/>
+<rect x="720" y="90" width="120" height="80" rx="10" class="c-red"/>
+<text x="780" y="116" class="t t-b" text-anchor="middle">decisor de B</text>
+<text x="780" y="134" class="t t-s" text-anchor="middle">tiempo q(m)</text>
+<text x="780" y="152" class="t t-xs t-m" text-anchor="middle">(CLIQUE)</text>
+<path d="M780 172L780 200L125 200L125 174" class="ln ln-d" marker-end="url(#c12d1-m)"/>
+<text x="450" y="194" class="t t-s t-b" text-anchor="middle">sí o no: la misma respuesta vale para x</text>
+<text x="40" y="258" class="t t-s">Tiempo total: p(n) para traducir, más q(p(n)) para decidir B sobre f(x), que mide a lo sumo p(n).</text>
+<text x="40" y="276" class="t t-s t-b">Un polinomio de un polinomio es un polinomio: si B ∈ P, entonces A ∈ P.</text>
+<text x="40" y="300" class="t t-s t-m">Al revés, si A es difícil, B también: un decisor rápido de B daría uno rápido de A.</text>
+
+</svg></div><figcaption><b>Una reducción polinomial.</b> Cuatro cajas de izquierda a derecha, dentro de un marco punteado que es el decisor de <span class="math">A</span>: la instancia <span class="math">x</span> de <span class="math">A</span> (la fórmula de Mirador), la reducción <span class="math">f</span>, que corre en tiempo polinomial, la instancia <span class="math">f(x)</span> de <span class="math">B</span> (un grafo de 18 nodos y 106 aristas con <span class="math">k = 6</span>) y el decisor de <span class="math">B</span> (CLIQUE). Una flecha de regreso lleva el «sí» o el «no» a <span class="math">x</span>: es la misma respuesta. Abajo, la cuenta del tiempo.</figcaption></figure><div class="enunciado enunciado-teorema" id="c12-red-p"><p class="enunciado-t"><b>Teorema 12.2</b> <span class="nombre">(reducir transfiere facilidad)</span></p><p>Si <span class="math">A \le_p B</span> y <span class="math">B \in \text{P}</span>, entonces <span class="math">A \in \text{P}</span>. Si <span class="math">A \le_p B</span> y <span class="math">B \in \text{NP}</span>, entonces <span class="math">A \in \text{NP}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-red-p">Teorema 12.2</a></summary><p>Sea <span class="math">f</span> la reducción, calculada en tiempo <span class="math">p(n)</span>. Si <span class="math">B</span> es decidido en tiempo <span class="math">q(m)</span>, el decisor de <span class="math">A</span> con entrada <span class="math">w</span> calcula <span class="math">f(w)</span>, de largo a lo sumo <span class="math">p(n)</span>, y corre el decisor de <span class="math">B</span> sobre <span class="math">f(w)</span>. Responde lo que este responda, que es correcto porque <span class="math">w \in A \iff f(w) \in B</span>. Su tiempo es <span class="math">p(n) + q(p(n))</span>, un polinomio. Para NP, si <span class="math">V</span> es un verificador polinomial de <span class="math">B</span>, el verificador de <span class="math">A</span> con <span class="math">\langle w, c \rangle</span> calcula <span class="math">f(w)</span> y corre <span class="math">V</span> sobre <span class="math">\langle f(w), c \rangle</span>; el certificado de <span class="math">w</span> es el de <span class="math">f(w)</span>, de largo polinomial en <span class="math">|w|</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-lema" id="c12-transitiva"><p class="enunciado-t"><b>Lema 12.3</b> <span class="nombre">(la reducción compone)</span></p><p>Si <span class="math">A \le_p B</span> y <span class="math">B \le_p C</span>, entonces <span class="math">A \le_p C</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-transitiva">Lema 12.3</a></summary><p>Sean <span class="math">f</span> y <span class="math">g</span> las reducciones, en tiempos <span class="math">p</span> y <span class="math">q</span>. La composición <span class="math">g \circ f</span> se calcula con <span class="math">p(n) + q(p(n))</span> pasos, un polinomio, y <span class="math">w \in A \iff f(w) \in B \iff g(f(w)) \in C</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Un ejemplo de oficio. El <b>ciclo hamiltoniano</b> (HAMCICLO, <i>Hamiltonian cycle</i>) pregunta si un grafo tiene un ciclo que pasa por cada nodo una vez; el <b>agente viajero</b> (<i>traveling salesman</i>) pregunta si, con costos en cada par de nodos y un límite <span class="math">k</span>, hay un ciclo por todos con costo a lo sumo <span class="math">k</span>. Dado <span class="math">G</span> con <span class="math">n</span> nodos, se arma el grafo completo con costo 1 para las avenidas de <span class="math">G</span> y 2 para los demás pares, y <span class="math">k = n</span>: un ciclo cuesta <span class="math">n</span> exactamente cuando todos sus pasos son avenidas de <span class="math">G</span>. En Ciudad Ejemplo son 28 pares, 14 de costo 1 y 14 de costo 2, y <span class="math">k = 8</span>; C–P–B–R–E–D–V–M–C cuesta 8. La reducción es una pasada sobre los pares, <span class="math">O(n^2)</span>.</p></div></section>
+<section><h2>NP-difícil y NP-completo</h2><div class="prose"><p>La reducción ordena los problemas por dificultad: si <span class="math">A \le_p B</span>, <span class="math">B</span> es al menos tan difícil como <span class="math">A</span>. Los más difíciles de NP son los que están en la cima de ese orden.</p></div><div class="enunciado enunciado-definicion" id="c12-def-npc"><p class="enunciado-t"><b>Definición 12.4</b> <span class="nombre">(NP-difícil y NP-completo)</span></p><p>Un lenguaje <span class="math">B</span> es <b>NP-difícil</b> (<i>NP-hard</i>) si todo <span class="math">A \in \text{NP}</span> cumple <span class="math">A \le_p B</span>. Es <b>NP-completo</b> (<i>NP-complete</i>) si, además, <span class="math">B \in \text{NP}</span>.</p></div><div class="prose"><p>NP-difícil no implica estar en NP: la parada, del capítulo 9, es NP-difícil (el ejercicio 3 lo muestra) y es indecidible. Dos teoremas dicen por qué importan los completos.</p></div><div class="enunciado enunciado-teorema" id="c12-npc-p"><p class="enunciado-t"><b>Teorema 12.5</b> <span class="nombre">(un completo en P hace P = NP)</span></p><p>Si algún problema NP-completo está en P, entonces <span class="math">\text{P} = \text{NP}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-npc-p">Teorema 12.5</a></summary><p>Sea <span class="math">B</span> NP-completo con <span class="math">B \in \text{P}</span>. Para cualquier <span class="math">A \in \text{NP}</span> se tiene <span class="math">A \le_p B</span>, y por el teorema <a class="ref" href="#c12-red-p">Teorema 12.2</a>, <span class="math">A \in \text{P}</span>. Entonces <span class="math">\text{NP} \subseteq \text{P}</span>; y <span class="math">\text{P} \subseteq \text{NP}</span> ya se sabía. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="enunciado enunciado-teorema" id="c12-npc-cadena"><p class="enunciado-t"><b>Teorema 12.6</b> <span class="nombre">(cómo se demuestra que algo es NP-completo)</span></p><p>Si <span class="math">B</span> es NP-completo, <span class="math">C \in \text{NP}</span> y <span class="math">B \le_p C</span>, entonces <span class="math">C</span> es NP-completo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-npc-cadena">Teorema 12.6</a></summary><p>Sea <span class="math">A \in \text{NP}</span>. Como <span class="math">B</span> es NP-difícil, <span class="math">A \le_p B</span>; y como <span class="math">B \le_p C</span>, el lema <a class="ref" href="#c12-transitiva">Lema 12.3</a> da <span class="math">A \le_p C</span>. Con <span class="math">C \in \text{NP}</span> por hipótesis, <span class="math">C</span> es NP-completo. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Esos dos resultados son el método de todo el capítulo: para mostrar que un problema es difícil, se reduce a él uno que ya se sabe difícil. Falta el primero, sin el cual la cadena no empieza.</p></div></section>
+<section><h2>El teorema de Cook-Levin, demostrado: una computación entera escrita como fórmula</h2><div class="prose"><p>Las fórmulas del problema <b>SAT</b> (<i>satisfiability</i>, satisfacibilidad) son conjunciones de cláusulas, cada cláusula una disyunción de literales: lo que Lógica simbólica llama <a href="https://aaramirez.github.io/logica-simbolica/09-sat.html" target="_blank" rel="noopener">forma normal conjuntiva</a> (aquí escrita completa, para no confundirla con la forma normal de Chomsky de gramáticas). SAT es el conjunto de las fórmulas de ese tipo que tienen una valuación que las hace verdaderas.</p></div><div class="enunciado enunciado-teorema" id="c12-cook-levin"><p class="enunciado-t"><b>Teorema 12.7</b> <span class="nombre">(Cook-Levin (1971 y 1973))</span></p><p>SAT es NP-completo.</p></div><div class="prose"><p>Stephen Cook lo publicó en 1971, en «The complexity of theorem-proving procedures», y Leonid Levin llegó por su cuenta a un resultado equivalente, publicado en 1973. La idea es sencilla. Una computación es una película de configuraciones (la cinta, el estado y la cabeza en cada cuadro), y cada cuadro sale del anterior por reglas <b>locales</b>: en un paso, la cabeza solo cambia lo que tiene debajo, su estado y su posición. Escritas como cláusulas, «existe una película que acepta» se vuelve «existe una valuación que cumple las cláusulas».</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-cook-levin">Teorema 12.7</a></summary><p><b>SAT está en NP.</b> El certificado es una valuación; el verificador revisa que cada cláusula tenga un literal verdadero, en tiempo lineal.</p><p><b>SAT es NP-difícil.</b> Sea <span class="math">A \in \text{NP}</span>. Por el teorema <a class="ref" href="11-p-y-np.html.html#c11-ntm">Teorema 11.9</a> hay una máquina no determinista <span class="math">N</span> que decide <span class="math">A</span> en tiempo <span class="math">t = n^k</span>, con alfabeto de cinta <span class="math">\Gamma</span>, estados <span class="math">Q</span> y, para cada par <span class="math">(q, a)</span>, un conjunto finito <span class="math">\delta(q, a)</span> de opciones <span class="math">(r, b, d)</span>. Si un par no tiene opciones, se manda a <span class="math">q_{\text{rechaza}}</span> como en el capítulo 8. Podemos suponer <span class="math">t \ge n</span>, y que la cinta usada cabe en las posiciones <span class="math">1, \ldots, t + 1</span> (en <span class="math">t</span> pasos la cabeza avanza a lo sumo <span class="math">t</span> celdas), y que si la cabeza está en la celda 1 e intenta ir a la izquierda, se queda. Dada una entrada <span class="math">w = w_1 \cdots w_n</span>, vamos a construir una fórmula <span class="math">\varphi_w</span> tal que <span class="math">w \in A \iff \varphi_w</span> es satisfacible.</p><p><i>Las variables.</i> Una por cada hecho posible del tablero, con <span class="math">i \in \{0, \ldots, t\}</span> (el tiempo) y <span class="math">j \in \{1, \ldots, t + 1\}</span> (la celda):</p><ul><li><span class="math">C_{i,j,a}</span>, para cada <span class="math">a \in \Gamma</span>: «en el instante <span class="math">i</span>, la celda <span class="math">j</span> contiene <span class="math">a</span>»;</li><li><span class="math">H_{i,j}</span>: «en el instante <span class="math">i</span>, la cabeza está en la celda <span class="math">j</span>»;</li><li><span class="math">E_{i,q}</span>, para cada <span class="math">q \in Q</span>: «en el instante <span class="math">i</span>, el estado es <span class="math">q</span>».</li></ul><p>Son <span class="math">(t+1)^2|\Gamma| + (t+1)^2 + (t+1)|Q| = O(t^2)</span> variables.</p><p><i>Las cláusulas.</i> Seis familias.</p><ol class="steps"><li><span><b>Una sola cosa por casilla.</b> Para cada <span class="math">(i, j)</span>: <span class="math">\bigvee_a C_{i,j,a}</span> y <span class="math">\neg C_{i,j,a} \vee \neg C_{i,j,b}</span> para <span class="math">a \ne b</span>. Lo mismo para la cabeza (<span class="math">\bigvee_j H_{i,j}</span> y pares de posiciones distintas) y para el estado, en cada <span class="math">i</span>.</span></li><li><span><b>El inicio.</b> <span class="math">E_{0,q_0}</span>, <span class="math">H_{0,1}</span>, <span class="math">C_{0,j,w_j}</span> para <span class="math">j \le n</span> y <span class="math">C_{0,j,\sqcup}</span> para <span class="math">j &gt; n</span>: cláusulas de un solo literal.</span></li><li><span><b>Lejos de la cabeza, todo se copia.</b> Para cada <span class="math">i &lt; t</span>, <span class="math">j</span> y <span class="math">a</span>: <span class="math">\neg C_{i,j,a} \vee H_{i,j} \vee C_{i+1,j,a}</span>.</span></li><li><span><b>Las reglas de <span class="math">N</span>.</b> Para cada <span class="math">i &lt; t</span>, <span class="math">j</span>, estado <span class="math">q</span> que no sea de parada y símbolo <span class="math">a</span>, con <span class="math">\delta(q, a) = \{(r_1, b_1, d_1), \ldots, (r_m, b_m, d_m)\}</span>:</span></li></ol><div class="math-display">\neg H_{i,j} \vee \neg E_{i,q} \vee \neg C_{i,j,a} \vee \bigvee_{l=1}^{m} \bigl( E_{i+1,r_l} \wedge C_{i+1,j,b_l} \wedge H_{i+1,j+d_l} \bigr),</div><p>con <span class="math">d_l = +1</span> para D y <span class="math">-1</span> para I (la celda 0 se lee como 1). Para ponerla en cláusulas se distribuye la disyunción sobre las conjunciones, lo que da <span class="math">3^m</span> cláusulas de <span class="math">m + 3</span> literales, una constante porque <span class="math">m</span> depende solo de <span class="math">N</span>. (Con una máquina determinista, <span class="math">m = 1</span> y salen 3 cláusulas.) Si <span class="math">j + d_l</span> sale del tablero, esa combinación se prohíbe: nunca ocurre en <span class="math">t</span> pasos. 5. <b>Las paradas se congelan.</b> Para <span class="math">q_h \in \{q_{\text{acepta}}, q_{\text{rechaza}}\}</span>: <span class="math">\neg E_{i,q_h} \vee E_{i+1,q_h}</span>, <span class="math">\neg E_{i,q_h} \vee \neg H_{i,j} \vee H_{i+1,j}</span> y <span class="math">\neg E_{i,q_h} \vee \neg H_{i,j} \vee \neg C_{i,j,a} \vee C_{i+1,j,a}</span>. 6. <b>Acepta.</b> <span class="math">E_{t,q_{\text{acepta}}}</span>.</p><p>Sea <span class="math">\varphi_w</span> la conjunción de todas. La familia 1 tiene <span class="math">O(t^3)</span> cláusulas (los pares de posiciones de la cabeza en cada instante) y las demás, <span class="math">O(t^2)</span>; todas son de largo constante salvo las <span class="math">t + 1</span> de la forma <span class="math">\bigvee_j H_{i,j}</span>, de largo <span class="math">O(t)</span>. Así <span class="math">\varphi_w</span> tiene tamaño <span class="math">O(t^3) = O(n^{3k})</span>, y se escribe con unos pocos ciclos anidados sobre <span class="math">i</span>, <span class="math">j</span>, <span class="math">a</span>, <span class="math">q</span>: tiempo polinomial en <span class="math">n</span>.</p><p><i>Si <span class="math">w \in A</span>, <span class="math">\varphi_w</span> es satisfacible.</i> Hay una rama de <span class="math">N</span> que acepta en a lo sumo <span class="math">t</span> pasos; sean <span class="math">c_0, c_1, \ldots, c_t</span> sus configuraciones, repitiendo la última si paró antes. Se da a cada variable el valor que dice la configuración correspondiente. La familia 1 se cumple porque cada configuración tiene un solo estado, una sola cabeza y un símbolo por celda; la 2, porque <span class="math">c_0</span> es inicial; la 3, porque un paso solo cambia la celda de la cabeza; la 4, porque el paso de la rama es una de las opciones <span class="math">(r_l, b_l, d_l)</span> de <span class="math">\delta</span>; la 5, por construcción de la repetición; la 6, porque la rama acepta.</p><p><i>Si <span class="math">\varphi_w</span> es satisfacible, <span class="math">w \in A</span>.</i> Sea <span class="math">v</span> una valuación que la cumple. Por la familia 1, cada fila <span class="math">i</span> describe una única configuración <span class="math">c_i</span>. Por la 2, <span class="math">c_0</span> es la configuración inicial con <span class="math">w</span>. Para pasar de <span class="math">c_i</span> a <span class="math">c_{i+1}</span>: si <span class="math">c_i</span> está en un estado de parada, la familia 5 dice que <span class="math">c_{i+1} = c_i</span>; si no, sean <span class="math">q</span>, <span class="math">j</span> y <span class="math">a</span> el estado, la cabeza y el símbolo de <span class="math">c_i</span>. Para toda celda <span class="math">j' \ne j</span>, <span class="math">H_{i,j'}</span> es falsa y la familia 3 copia su símbolo. Para <span class="math">j</span>, la cláusula de la familia 4 con esos <span class="math">(q, a)</span> tiene los tres primeros literales falsos, así que su disyunción final es verdadera: para algún <span class="math">l</span>, la fila <span class="math">i+1</span> tiene estado <span class="math">r_l</span>, símbolo <span class="math">b_l</span> en la celda <span class="math">j</span> y cabeza en <span class="math">j + d_l</span>. Es decir, <span class="math">c_{i+1}</span> es un sucesor de <span class="math">c_i</span> según <span class="math">\delta</span>. Entonces <span class="math">c_0, \ldots, c_t</span> es una computación de <span class="math">N</span> sobre <span class="math">w</span> y, por la familia 6, <span class="math">c_t</span> está en <span class="math">q_{\text{acepta}}</span>. Luego <span class="math">N</span> acepta <span class="math">w</span>.</p><p>Así, <span class="math">w \mapsto \varphi_w</span> es una reducción polinomial de <span class="math">A</span> a SAT. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El no determinismo entra en la familia 4, como el «para algún <span class="math">l</span>», y por eso SAT, que pregunta «¿existe una valuación?», es el lenguaje natural de NP. La figura dibuja el tablero de una máquina diminuta.</p></div><figure class="fig fig-esquema" id="12-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 356" style="min-width:800px" role="img" aria-label="El tablero de Cook-Levin para la máquina que acepta si hay una cantidad impar de unos, con entrada 111 y cota de tiempo 4. Cinco filas de cinco casillas: la fila 0 es 1 1 1 vacío vacío con estado q0; la fila 1, X 1 1 con q1; la fila 2, X X 1 con q0; la fila 3, X X X con q1; la fila 4, X X X con estado qa. La casilla de la cabeza va en rosa. Un cuadro a trazos de tres casillas en una fila decide la casilla de abajo. Hay 145 variables y 1.041 cláusulas: 265 de una cosa por casilla, 7 de la fila inicial, 80 de copiar lejos de la cabeza, 480 de reglas, 208 de estados de parada y 1 de aceptación.">
+<text x="16" y="22" class="t t-xs t-b k-red">EL TABLERO DE COOK-LEVIN: LA MÁQUINA PAR CON ENTRADA 111 (t = 4)</text>
+<text x="141.0" y="54" class="t t-xs t-m" text-anchor="middle">j = 1</text>
+<text x="203.0" y="54" class="t t-xs t-m" text-anchor="middle">j = 2</text>
+<text x="265.0" y="54" class="t t-xs t-m" text-anchor="middle">j = 3</text>
+<text x="327.0" y="54" class="t t-xs t-m" text-anchor="middle">j = 4</text>
+<text x="389.0" y="54" class="t t-xs t-m" text-anchor="middle">j = 5</text>
+<text x="100" y="92.0" class="t t-xs t-m" text-anchor="end">i = 0</text>
+<rect x="112" y="68" width="58" height="40" rx="6" class="c-apl"/>
+<text x="141.0" y="94.0" class="t t-b t-mono k-apl" text-anchor="middle" style="font-size:18px">1</text>
+<rect x="174" y="68" width="58" height="40" rx="6" class="caja"/>
+<text x="203.0" y="94.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">1</text>
+<rect x="236" y="68" width="58" height="40" rx="6" class="caja"/>
+<text x="265.0" y="94.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">1</text>
+<rect x="298" y="68" width="58" height="40" rx="6" class="caja"/>
+<text x="327.0" y="94.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">⊔</text>
+<rect x="360" y="68" width="58" height="40" rx="6" class="caja"/>
+<text x="389.0" y="94.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">⊔</text>
+<text x="432" y="92.0" class="t t-s t-mono">estado q0</text>
+<text x="100" y="136.0" class="t t-xs t-m" text-anchor="end">i = 1</text>
+<rect x="112" y="112" width="58" height="40" rx="6" class="caja"/>
+<text x="141.0" y="138.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">X</text>
+<rect x="174" y="112" width="58" height="40" rx="6" class="c-apl"/>
+<text x="203.0" y="138.0" class="t t-b t-mono k-apl" text-anchor="middle" style="font-size:18px">1</text>
+<rect x="236" y="112" width="58" height="40" rx="6" class="caja"/>
+<text x="265.0" y="138.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">1</text>
+<rect x="298" y="112" width="58" height="40" rx="6" class="caja"/>
+<text x="327.0" y="138.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">⊔</text>
+<rect x="360" y="112" width="58" height="40" rx="6" class="caja"/>
+<text x="389.0" y="138.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">⊔</text>
+<text x="432" y="136.0" class="t t-s t-mono">estado q1</text>
+<text x="100" y="180.0" class="t t-xs t-m" text-anchor="end">i = 2</text>
+<rect x="112" y="156" width="58" height="40" rx="6" class="caja"/>
+<text x="141.0" y="182.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">X</text>
+<rect x="174" y="156" width="58" height="40" rx="6" class="caja"/>
+<text x="203.0" y="182.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">X</text>
+<rect x="236" y="156" width="58" height="40" rx="6" class="c-apl"/>
+<text x="265.0" y="182.0" class="t t-b t-mono k-apl" text-anchor="middle" style="font-size:18px">1</text>
+<rect x="298" y="156" width="58" height="40" rx="6" class="caja"/>
+<text x="327.0" y="182.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">⊔</text>
+<rect x="360" y="156" width="58" height="40" rx="6" class="caja"/>
+<text x="389.0" y="182.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">⊔</text>
+<text x="432" y="180.0" class="t t-s t-mono">estado q0</text>
+<text x="100" y="224.0" class="t t-xs t-m" text-anchor="end">i = 3</text>
+<rect x="112" y="200" width="58" height="40" rx="6" class="caja"/>
+<text x="141.0" y="226.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">X</text>
+<rect x="174" y="200" width="58" height="40" rx="6" class="caja"/>
+<text x="203.0" y="226.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">X</text>
+<rect x="236" y="200" width="58" height="40" rx="6" class="caja"/>
+<text x="265.0" y="226.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">X</text>
+<rect x="298" y="200" width="58" height="40" rx="6" class="c-apl"/>
+<text x="327.0" y="226.0" class="t t-b t-mono k-apl" text-anchor="middle" style="font-size:18px">⊔</text>
+<rect x="360" y="200" width="58" height="40" rx="6" class="caja"/>
+<text x="389.0" y="226.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">⊔</text>
+<text x="432" y="224.0" class="t t-s t-mono">estado q1</text>
+<text x="100" y="268.0" class="t t-xs t-m" text-anchor="end">i = 4</text>
+<rect x="112" y="244" width="58" height="40" rx="6" class="caja"/>
+<text x="141.0" y="270.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">X</text>
+<rect x="174" y="244" width="58" height="40" rx="6" class="caja"/>
+<text x="203.0" y="270.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">X</text>
+<rect x="236" y="244" width="58" height="40" rx="6" class="caja"/>
+<text x="265.0" y="270.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">X</text>
+<rect x="298" y="244" width="58" height="40" rx="6" class="caja"/>
+<text x="327.0" y="270.0" class="t t-b t-mono" text-anchor="middle" style="font-size:18px">⊔</text>
+<rect x="360" y="244" width="58" height="40" rx="6" class="c-apl"/>
+<text x="389.0" y="270.0" class="t t-b t-mono k-apl" text-anchor="middle" style="font-size:18px">⊔</text>
+<text x="432" y="268.0" class="t t-s t-mono t-b k-enl">estado qa</text>
+<rect x="110" y="66" width="186" height="44" rx="8" fill="none" stroke="var(--c-red)" stroke-width="2.4" stroke-dasharray="6 4"/>
+<rect x="172" y="110" width="62" height="44" rx="8" fill="none" stroke="var(--c-red)" stroke-width="2.4"/>
+<text x="530" y="80" class="t t-s t-b k-red">El cuadro dibujado a trazos</text>
+<text x="530" y="96" class="t t-s">(tres casillas de la fila i) decide</text>
+<text x="530" y="112" class="t t-s">la casilla de abajo (fila i + 1):</text>
+<text x="530" y="128" class="t t-s">la cabeza solo toca lo que tiene</text>
+<text x="530" y="144" class="t t-s">a su lado, y todo lo demás se copia.</text>
+<text x="530" y="176" class="t t-s t-b t-mono">Variables: C(i,j,a), H(i,j), E(i,q)</text>
+<text x="530" y="194" class="t t-s t-m">145 variables</text>
+<text x="530" y="218" class="t t-s t-b">Cláusulas, por familia:</text>
+<text x="530" y="236" class="t t-xs t-mono"> 265  una cosa por casilla, cabeza y estado</text>
+<text x="530" y="253" class="t t-xs t-mono">   7  fila 0: la entrada 111</text>
+<text x="530" y="270" class="t t-xs t-mono">  80  la cabeza lejos copia</text>
+<text x="530" y="287" class="t t-xs t-mono"> 480  reglas de la máquina</text>
+<text x="530" y="304" class="t t-xs t-mono"> 208  qa y qr se congelan</text>
+<text x="530" y="321" class="t t-xs t-mono">   1  acepta: E(4, qa)</text>
+<text x="530" y="344" class="t t-s t-b k-apl">1.041 en total: del orden de t³ (la familia 1)</text>
+<text x="16" y="332" class="t t-s t-m">Acepta: la última fila tiene el estado qa.</text>
+<text x="16" y="348" class="t t-s t-m">Si la máquina rechazara, esa cláusula unitaria no se cumpliría.</text>
+
+</svg></div><figcaption><b>El tablero de Cook-Levin.</b> Cinco filas (el tiempo, <span class="math">i = 0, \ldots, 4</span>) por cinco columnas (las celdas) de la máquina «par», que acepta si hay una cantidad impar de unos, con la entrada 111: la cabeza, en rosa, recorre las celdas y deja una <span class="math">X</span> en cada 1; el estado alterna entre <span class="math">q_0</span> y <span class="math">q_1</span> y la última fila queda en <span class="math">q_a</span>. Un cuadro de tres celdas de la fila 1 decide la celda de abajo en la fila 2: lo que hay en el cuadro y la regla de la máquina fijan la casilla. A la derecha, las 145 variables y las 1.041 cláusulas por familia.</figcaption></figure><div class="lab" id="12-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El tablero de Cook-Levin: una máquina pequeña, su tabla de configuraciones y las cláusulas que la describen</h3></div><p class="hint">Elige la entrada de la máquina «par» (tres cifras, cada una 0, 1 o «?» si la dejas libre) y mira el tablero fila por fila. Pulsa una familia de cláusulas para ver cuáles son, cuántas hay y qué casillas tocan; pulsa una casilla para ver las cláusulas que la fijan. Con la entrada completa, si la máquina acepta, la valuación que sale de correr la máquina cumple las 1.041 cláusulas. Con «?», «Buscar certificado» prueba las posibilidades y te dice cuáles hacen aceptar.</p><style>
+[id="12-lab-1"] svg{width:100%;max-width:640px;height:auto;display:block;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+[id="12-lab-1"] .l121-reglas{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+[id="12-lab-1"] .l121-reglas span{font:500 .78rem var(--f-mono);padding:3px 7px;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+[id="12-lab-1"] .l121-fam{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+[id="12-lab-1"] .l121-fam button{font:600 .8rem var(--f-display);padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+[id="12-lab-1"] .l121-fam button.on{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="12-lab-1"] .l121-fam button small{font:500 .7rem var(--f-mono);color:var(--muted);margin-left:4px}
+[id="12-lab-1"] .l121-cls{display:grid;gap:3px;max-height:15em;overflow-y:auto;background:var(--paper);border-radius:8px;padding:8px}
+[id="12-lab-1"] .l121-cls span{font:500 .8rem var(--f-mono);overflow-wrap:anywhere}
+[id="12-lab-1"] .l121-cls .l121-n{color:var(--muted);font:600 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+[id="12-lab-1"] .l121-cell{cursor:pointer}
+[id="12-lab-1"] .l121-cell:hover rect{stroke:var(--accent);stroke-width:2.5}
+</style>
+<div class="opciones">
+  <label>Cifra 1<select id="l121-c0"><option>0</option><option selected>1</option><option>?</option></select></label>
+  <label>Cifra 2<select id="l121-c1"><option>0</option><option selected>1</option><option>?</option></select></label>
+  <label>Cifra 3<select id="l121-c2"><option>0</option><option selected>1</option><option>?</option></select></label>
+</div>
+<div class="l121-reglas" id="l121-reglas" aria-label="Reglas de la máquina par"></div>
+<div class="btns" style="margin:8px 0">
+  <button type="button" class="primary" id="l121-buscar">Buscar certificado (completar las «?»)</button>
+  <button type="button" id="l121-sig">Siguiente completación</button>
+</div>
+<svg id="l121-sv" viewBox="0 0 640 330" role="img" aria-label="Tablero de Cook-Levin: filas de tiempo y columnas de celdas de la cinta"></svg>
+<div class="l121-fam" id="l121-fam" role="group" aria-label="Familias de cláusulas"></div>
+<div class="l121-cls" id="l121-cls" aria-live="polite"></div>
+<div class="readout texto" id="l121-out" aria-live="polite" style="margin-top:10px"></div></div></section>
+<section><h2>De SAT a 3-SAT</h2><div class="prose"><p>Con cláusulas largas, el trabajo posterior se complica. Se pueden acotar sin perder nada: <b>3-SAT</b> es SAT restringido a fórmulas donde cada cláusula tiene exactamente tres literales (se permite repetir un literal).</p></div><div class="enunciado enunciado-teorema" id="c12-3sat"><p class="enunciado-t"><b>Teorema 12.8</b> <span class="nombre">(3-SAT es NP-completo)</span></p><p><span class="math">\text{SAT} \le_p \text{3-SAT}</span>, y por tanto 3-SAT es NP-completo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-3sat">Teorema 12.8</a></summary><p>3-SAT está en NP, como caso particular de SAT. Dada una fórmula <span class="math">\varphi</span>, se reemplaza cada cláusula <span class="math">C = (l_1 \vee \cdots \vee l_k)</span> así:</p><ul><li><span class="math">k = 1</span>: <span class="math">(l_1 \vee l_1 \vee l_1)</span>. <span class="math">k = 2</span>: <span class="math">(l_1 \vee l_2 \vee l_2)</span>. <span class="math">k = 3</span>: queda igual. Son equivalentes.</li><li><span class="math">k \ge 4</span>: con variables nuevas <span class="math">y_1, \ldots, y_{k-3}</span>, las <span class="math">k - 2</span> cláusulas</li></ul><div class="math-display">(l_1 \vee l_2 \vee y_1),\ (\neg y_1 \vee l_3 \vee y_2),\ \ldots,\ (\neg y_{k-4} \vee l_{k-2} \vee y_{k-3}),\ (\neg y_{k-3} \vee l_{k-1} \vee l_k).</div><p>Veamos que <span class="math">C</span> es satisfacible si y solo si las nuevas cláusulas, <span class="math">C'</span>, lo son. (<span class="math">\Rightarrow</span>) Sea <span class="math">l_i</span> verdadero en una valuación que cumple <span class="math">C</span>. Se da $y_j = $ V si <span class="math">j \le i - 2</span> y F si no. Cada cláusula <span class="math">j</span> de <span class="math">C'</span> se cumple: si contiene a <span class="math">l_i</span>, por <span class="math">l_i</span>; si no y <span class="math">j \le i - 2</span>, por <span class="math">y_j</span>; si no y <span class="math">j \ge i</span>, por <span class="math">\neg y_{j-1}</span>, que es verdadera porque <span class="math">j - 1 \ge i - 1</span>. (<span class="math">\Leftarrow</span>) Si todas las <span class="math">l_i</span> fueran falsas, la primera cláusula obliga a <span class="math">y_1</span>, la segunda a <span class="math">y_2</span>, y así hasta <span class="math">y_{k-3}</span>; la última cláusula queda con sus tres literales falsos: contradicción. Entonces alguna <span class="math">l_i</span> es verdadera, y <span class="math">C</span> se cumple. Como las variables nuevas de cada cláusula son distintas, <span class="math">\varphi</span> es satisfacible si y solo si la fórmula nueva lo es. El tamaño crece de <span class="math">k</span> literales a <span class="math">3(k-2)</span>: lineal. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="12-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 368" style="min-width:760px" role="img" aria-label="De SAT a 3-SAT. Una cláusula de cinco literales l1 a l5 se parte en tres cláusulas de tres literales, usando dos variables nuevas: (l1 o l2 o y1), (no y1 o l3 o y2) y (no y2 o l4 o l5). La variable yj significa que la literal verdadera está más a la derecha. Si todas las literales son falsas, las tres cláusulas no pueden cumplirse a la vez. Las cláusulas de una o dos literales se completan repitiendo una: {a} pasa a (a o a o a) y {no a, no b} pasa a (no a o no b o no a).">
+<defs><marker id="c12d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">UNA CLÁUSULA LARGA SE PARTE EN CLÁUSULAS DE TRES CON VARIABLES NUEVAS</text>
+<rect x="20" y="40" width="840" height="60" rx="10" class="c-red"/>
+<text x="40" y="66" class="t t-b t-mono" style="font-size:20px">( l₁  ∨  l₂  ∨  l₃  ∨  l₄  ∨  l₅ )</text>
+<text x="560" y="62" class="t t-s">una cláusula de k = 5 literales</text>
+<text x="560" y="80" class="t t-s">se vuelve k − 2 = 3 cláusulas</text>
+<rect x="40" y="140" width="240" height="50" rx="10" class="c-tra"/>
+<text x="160" y="171" class="t t-b t-mono" text-anchor="middle" style="font-size:16px">( l₁ ∨ l₂ ∨ y₁ )</text>
+<rect x="320" y="140" width="240" height="50" rx="10" class="c-tra"/>
+<text x="440" y="171" class="t t-b t-mono" text-anchor="middle" style="font-size:16px">( ¬y₁ ∨ l₃ ∨ y₂ )</text>
+<rect x="600" y="140" width="240" height="50" rx="10" class="c-tra"/>
+<text x="720" y="171" class="t t-b t-mono" text-anchor="middle" style="font-size:16px">( ¬y₂ ∨ l₄ ∨ l₅ )</text>
+<path d="M280 165L318 165" class="ln" marker-end="url(#c12d3-m)"/><text x="299" y="156" class="t t-xs t-mono k-apl" text-anchor="middle">y₁</text>
+<path d="M560 165L598 165" class="ln" marker-end="url(#c12d3-m)"/><text x="579" y="156" class="t t-xs t-mono k-apl" text-anchor="middle">y₂</text>
+<path d="M450 102L450 118L160 118L160 138" class="ln" marker-end="url(#c12d3-m)"/>
+<path d="M450 118L440 118L440 138" class="ln" marker-end="url(#c12d3-m)"/>
+<text x="40" y="222" class="t t-s">Cómo se lee yⱼ: «la literal verdadera está más a la derecha». Si l₃ es la verdadera, y₁ = V y y₂ = F: las tres cláusulas se cumplen.</text>
+<text x="40" y="240" class="t t-s">Si todas las lᵢ son falsas, la primera cláusula obliga y₁, la segunda obliga y₂, y la tercera queda toda falsa: no hay manera.</text>
+<text x="40" y="276" class="t t-s t-b k-enl">Cláusulas de menos de tres literales: se repite una literal</text>
+<rect x="40" y="288" width="100" height="36" rx="10" class="caja"/>
+<text x="90" y="311" class="t t-mono t-b" text-anchor="middle">{a}</text>
+<path d="M140 306L168 306" class="ln" marker-end="url(#c12d3-m)"/><rect x="170" y="288" width="130" height="36" rx="10" class="c-enl"/>
+<text x="235" y="311" class="t t-mono t-s" text-anchor="middle">( a ∨ a ∨ a )</text>
+<rect x="320" y="288" width="100" height="36" rx="10" class="caja"/>
+<text x="370" y="311" class="t t-mono t-b" text-anchor="middle">{¬a, ¬b}</text>
+<path d="M420 306L448 306" class="ln" marker-end="url(#c12d3-m)"/><rect x="450" y="288" width="130" height="36" rx="10" class="c-enl"/>
+<text x="515" y="311" class="t t-mono t-s" text-anchor="middle">( ¬a ∨ ¬b ∨ ¬a )</text>
+<rect x="600" y="288" width="100" height="36" rx="10" class="caja"/>
+<text x="650" y="311" class="t t-mono t-b" text-anchor="middle">{a, b}</text>
+<path d="M700 306L728 306" class="ln" marker-end="url(#c12d3-m)"/><rect x="730" y="288" width="130" height="36" rx="10" class="c-enl"/>
+<text x="795" y="311" class="t t-mono t-s" text-anchor="middle">( a ∨ b ∨ a )</text>
+<text x="40" y="352" class="t t-s t-m">Mirador: sus seis cláusulas (1, 3, 2, 2, 2 y 2 literales) quedan en seis cláusulas de exactamente tres.</text>
+
+</svg></div><figcaption><b>De SAT a 3-SAT.</b> Arriba, una cláusula de cinco literales <span class="math">l_1 \ldots l_5</span>. Debajo, las tres cláusulas en que se parte, unidas por las variables nuevas <span class="math">y_1</span> y <span class="math">y_2</span>: <span class="math">(l_1 \vee l_2 \vee y_1)</span>, <span class="math">(\neg y_1 \vee l_3 \vee y_2)</span> y <span class="math">(\neg y_2 \vee l_4 \vee l_5)</span>. Una explicación de <span class="math">y_j</span>: «la literal verdadera está más a la derecha». Abajo, la regla para cláusulas cortas: se repite una literal, así <span class="math">\{a\}</span> da <span class="math">(a \vee a \vee a)</span> y <span class="math">\{\neg a, \neg b\}</span> da <span class="math">(\neg a \vee \neg b \vee \neg a)</span>.</figcaption></figure><div class="prose"><p>Con esta regla, las seis cláusulas de Mirador quedan en 3-SAT con literales repetidas, como <span class="math">\{a\} \mapsto (a \vee a \vee a)</span>. Contrasta con 2-SAT, de cláusulas de a lo sumo dos literales, que se decide en tiempo polinomial (<a href="https://aaramirez.github.io/logica-simbolica/09-sat.html" target="_blank" rel="noopener">Lógica simbólica</a>, ejercicio 3): el salto de dos a tres literales es el salto de P (si <span class="math">\text{P} \neq \text{NP}</span>) a NP-completo.</p></div></section>
+<section><h2>La cadena de Karp (1972): clique, cobertura de vértices, ciclo hamiltoniano y suma de subconjuntos</h2><div class="prose"><p>Un año después de Cook, Richard Karp, en «Reducibility among combinatorial problems», mostró que 21 problemas clásicos son NP-completos, cada uno por reducción desde otro. Aquí van cuatro, con su demostración, siguiendo la cadena de la figura.</p></div><figure class="fig fig-mapa" id="12-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 364" style="min-width:780px" role="img" aria-label="La cadena de reducciones polinomiales. Todo problema de NP se reduce a SAT por el teorema de Cook-Levin; SAT se reduce a 3-SAT; 3-SAT se reduce a CLIQUE y a suma de subconjuntos; CLIQUE se reduce a cobertura de vértices pasando al grafo complemento; y la cobertura de vértices se reduce a ciclo hamiltoniano con piezas de doce nodos por arista. Por tanto, todos son NP-completos.">
+<defs><marker id="c12d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LA CADENA DE REDUCCIONES: DE CUALQUIER PROBLEMA DE NP A CADA UNO</text>
+<rect x="35.0" y="133.0" width="110" height="54" rx="10" class="c-fis"/>
+<text x="90" y="164" class="t t-s t-b" text-anchor="middle" style="font-size:13px">NP</text>
+<rect x="205.0" y="133.0" width="110" height="54" rx="10" class="c-apl"/>
+<text x="260" y="164" class="t t-s t-b" text-anchor="middle" style="font-size:13px">SAT</text>
+<rect x="375.0" y="133.0" width="110" height="54" rx="10" class="c-apl"/>
+<text x="430" y="164" class="t t-s t-b" text-anchor="middle" style="font-size:13px">3SAT</text>
+<rect x="545.0" y="55.0" width="130" height="50" rx="10" class="c-tra"/>
+<text x="610" y="84" class="t t-s t-b" text-anchor="middle" style="font-size:13px">CLIQUE</text>
+<rect x="535.0" y="165.0" width="150" height="50" rx="10" class="c-tra"/>
+<text x="610" y="194" class="t t-s t-b" text-anchor="middle" style="font-size:13px">COBERTURA</text>
+<rect x="520.0" y="245.0" width="180" height="50" rx="10" class="c-tra"/>
+<text x="610" y="274" class="t t-s t-b" text-anchor="middle" style="font-size:11px">SUMA DE SUBCONJUNTOS</text>
+<rect x="715.0" y="165.0" width="150" height="50" rx="10" class="c-tra"/>
+<text x="790" y="194" class="t t-s t-b" text-anchor="middle" style="font-size:11px">HAMCICLO</text>
+<path d="M145.0 160L205.0 160" class="ln" marker-end="url(#c12d5-m)"/>
+<text x="175.0" y="154.0" class="t t-xs t-m" text-anchor="middle">Cook-Levin</text>
+<path d="M315.0 160L375.0 160" class="ln" marker-end="url(#c12d5-m)"/>
+<text x="345.0" y="154.0" class="t t-xs t-m" text-anchor="middle">cláusulas de 3</text>
+<path d="M485.0 160L545.0 80" class="ln" marker-end="url(#c12d5-m)"/>
+<text x="515.0" y="108.0" class="t t-xs t-m" text-anchor="middle">Sipser</text>
+<path d="M485.0 160L520.0 270" class="ln" marker-end="url(#c12d5-m)"/>
+<text x="502.5" y="223.0" class="t t-xs t-m" text-anchor="middle">dígitos</text>
+<path d="M610 105L610 165" class="ln" marker-end="url(#c12d5-m)"/><text x="572" y="134" class="t t-xs t-m" text-anchor="end">grafo</text>
+<text x="572" y="146" class="t t-xs t-m" text-anchor="end">complemento</text>
+<path d="M685 190L715 190" class="ln" marker-end="url(#c12d5-m)"/><text x="700" y="178" class="t t-xs t-m" text-anchor="middle">widgets</text>
+<text x="16" y="330" class="t t-s">Una flecha A → B es una reducción A ≤ₚ B. Todos son NP-completos: están en NP y reciben una flecha de otro NP-completo.</text>
+<text x="16" y="348" class="t t-s t-m">Karp (1972) demostró estos resultados y otros 17, con rutas a veces distintas; Cook (1971) y Levin (1973) abrieron la cadena.</text>
+
+</svg></div><figcaption><b>La cadena de reducciones.</b> De izquierda a derecha: NP se reduce a SAT (Cook-Levin), SAT a 3-SAT (cláusulas de tres), 3-SAT a CLIQUE y a suma de subconjuntos. CLIQUE se reduce a COBERTURA pasando al grafo complemento, y COBERTURA a HAMCICLO con piezas de doce nodos por arista. Cada flecha es una reducción <span class="math">A \le_p B</span>; todos los problemas del dibujo están en NP, así que son NP-completos.</figcaption></figure><div class="prose"><h3>De 3-SAT a clique</h3><p>Una <b>clique</b> (<i>clique</i>) de <span class="math">G</span> es un conjunto de nodos unidos todos de a dos. CLIQUE pregunta si <span class="math">G</span> tiene una de tamaño <span class="math">k</span>.</p></div><div class="enunciado enunciado-teorema" id="c12-3sat-clique"><p class="enunciado-t"><b>Teorema 12.9</b> <span class="nombre">(3-SAT se reduce a CLIQUE)</span></p><p><span class="math">\text{3-SAT} \le_p \text{CLIQUE}</span>. En consecuencia, CLIQUE es NP-completo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-3sat-clique">Teorema 12.9</a></summary><p>CLIQUE está en NP (capítulo 11). Sea <span class="math">\varphi</span> con <span class="math">k</span> cláusulas de tres literales. El grafo <span class="math">G</span> tiene un nodo por cada literal de cada cláusula (incluidos los repetidos): <span class="math">3k</span> nodos, en <span class="math">k</span> grupos de tres. Se une cada par de nodos de <b>grupos distintos</b>, salvo si son literales contrarias (<span class="math">x</span> y <span class="math">\neg x</span>). La instancia es <span class="math">\langle G, k \rangle</span>, que se construye en tiempo <span class="math">O(k^2)</span>.</p><p>(<span class="math">\Rightarrow</span>) Si <span class="math">v</span> cumple <span class="math">\varphi</span>, se toma en cada cláusula un nodo cuyo literal sea verdadero bajo <span class="math">v</span>. Son <span class="math">k</span> nodos de grupos distintos; dos de ellos no pueden ser contrarios, porque ambos son verdaderos; luego están unidos, y forman una clique de tamaño <span class="math">k</span>. (<span class="math">\Leftarrow</span>) Una clique de tamaño <span class="math">k</span> no puede tener dos nodos del mismo grupo (no hay aristas dentro de un grupo), así que tiene exactamente uno por grupo; sus literales no incluyen contrarias, así que se les puede dar valor verdadero a todos a la vez; las demás variables, se dan cualquier valor. Cada cláusula tiene un literal verdadero. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con Mirador, el grafo tiene 18 nodos, <span class="math">\binom{18}{2} - 18 = 135</span> pares de grupos distintos, de los que 29 son literales contrarias: quedan 106 aristas, y <span class="math">k = 6</span>. El único modelo, <span class="math">a = \text{V}</span>, <span class="math">b = \text{F}</span>, <span class="math">c = \text{V}</span>, da cliques como la de la figura: <span class="math">a</span> en la cláusula 1, <span class="math">\neg b</span> en la 2 y la 3, <span class="math">a</span> en la 4, <span class="math">\neg b</span> en la 5 y <span class="math">c</span> en la 6. Hay 12 cliques de tamaño 6, porque algunos literales verdaderos se repiten, y todas leen el mismo modelo.</p></div><figure class="fig fig-esquema" id="12-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 388" style="min-width:800px" role="img" aria-label="La reducción de 3-SAT a CLIQUE con el acertijo de Mirador. Seis cláusulas de tres literales, cada una un grupo de tres nodos: a a a; no a, no b, no c; no a, no b, no a; a b a; no b, no c, no b; b c b. Hay 18 nodos y 106 aristas entre grupos distintos, que unen todo par salvo una literal con su contraria. Una clique de seis nodos marcada en rosa elige un literal por cláusula: a, no b, no b, a, no b, c, que corresponde al modelo a verdadero, b falso, c verdadero.">
+<text x="16" y="22" class="t t-xs t-b k-red">3-SAT → CLIQUE: MIRADOR (18 NODOS, 106 ARISTAS, k = 6)</text>
+<rect x="50" y="56" width="80" height="214" rx="12" class="caja"/>
+<text x="90" y="48" class="t t-xs t-m" text-anchor="middle">cláusula 1</text>
+<rect x="190" y="56" width="80" height="214" rx="12" class="caja"/>
+<text x="230" y="48" class="t t-xs t-m" text-anchor="middle">cláusula 2</text>
+<rect x="330" y="56" width="80" height="214" rx="12" class="caja"/>
+<text x="370" y="48" class="t t-xs t-m" text-anchor="middle">cláusula 3</text>
+<rect x="470" y="56" width="80" height="214" rx="12" class="caja"/>
+<text x="510" y="48" class="t t-xs t-m" text-anchor="middle">cláusula 4</text>
+<rect x="610" y="56" width="80" height="214" rx="12" class="caja"/>
+<text x="650" y="48" class="t t-xs t-m" text-anchor="middle">cláusula 5</text>
+<rect x="750" y="56" width="80" height="214" rx="12" class="caja"/>
+<text x="790" y="48" class="t t-xs t-m" text-anchor="middle">cláusula 6</text>
+<path d="M106 90L214 160" style="stroke:var(--c-apl);stroke-width:2.2;opacity:.9" fill="none"/>
+<path d="M90 106Q230.0 206 370 176" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M90 106Q300.0 236 510 246" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M90 106Q370.0 266 650 246" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M90 106Q440.0 296 790 176" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M246 160L354 160" style="stroke:var(--c-apl);stroke-width:2.2;opacity:.9" fill="none"/>
+<path d="M230 176Q370.0 276 510 246" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M230 176Q440.0 306 650 246" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M230 176Q510.0 336 790 176" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M386 160L494 230" style="stroke:var(--c-apl);stroke-width:2.2;opacity:.9" fill="none"/>
+<path d="M370 176Q510.0 276 650 246" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M370 176Q580.0 306 790 176" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M526 230L634 230" style="stroke:var(--c-apl);stroke-width:2.2;opacity:.9" fill="none"/>
+<path d="M510 246Q650.0 346 790 176" style="stroke:var(--c-apl);stroke-width:1.4;opacity:.55" fill="none"/>
+<path d="M666 230L774 160" style="stroke:var(--c-apl);stroke-width:2.2;opacity:.9" fill="none"/>
+<circle cx="90" cy="90" r="17" class="c-apl" stroke-width="2.6"/><text x="90" y="95" class="t t-b t-mono k-apl" text-anchor="middle">a</text>
+<circle cx="90" cy="160" r="17" class="caja" stroke-width="1.2"/><text x="90" y="165" class="t t-b t-mono t-m" text-anchor="middle">a</text>
+<circle cx="90" cy="230" r="17" class="caja" stroke-width="1.2"/><text x="90" y="235" class="t t-b t-mono t-m" text-anchor="middle">a</text>
+<circle cx="230" cy="90" r="17" class="caja" stroke-width="1.2"/><text x="230" y="95" class="t t-b t-mono t-m" text-anchor="middle">¬a</text>
+<circle cx="230" cy="160" r="17" class="c-apl" stroke-width="2.6"/><text x="230" y="165" class="t t-b t-mono k-apl" text-anchor="middle">¬b</text>
+<circle cx="230" cy="230" r="17" class="caja" stroke-width="1.2"/><text x="230" y="235" class="t t-b t-mono t-m" text-anchor="middle">¬c</text>
+<circle cx="370" cy="90" r="17" class="caja" stroke-width="1.2"/><text x="370" y="95" class="t t-b t-mono t-m" text-anchor="middle">¬a</text>
+<circle cx="370" cy="160" r="17" class="c-apl" stroke-width="2.6"/><text x="370" y="165" class="t t-b t-mono k-apl" text-anchor="middle">¬b</text>
+<circle cx="370" cy="230" r="17" class="caja" stroke-width="1.2"/><text x="370" y="235" class="t t-b t-mono t-m" text-anchor="middle">¬a</text>
+<circle cx="510" cy="90" r="17" class="caja" stroke-width="1.2"/><text x="510" y="95" class="t t-b t-mono t-m" text-anchor="middle">a</text>
+<circle cx="510" cy="160" r="17" class="caja" stroke-width="1.2"/><text x="510" y="165" class="t t-b t-mono t-m" text-anchor="middle">b</text>
+<circle cx="510" cy="230" r="17" class="c-apl" stroke-width="2.6"/><text x="510" y="235" class="t t-b t-mono k-apl" text-anchor="middle">a</text>
+<circle cx="650" cy="90" r="17" class="caja" stroke-width="1.2"/><text x="650" y="95" class="t t-b t-mono t-m" text-anchor="middle">¬b</text>
+<circle cx="650" cy="160" r="17" class="caja" stroke-width="1.2"/><text x="650" y="165" class="t t-b t-mono t-m" text-anchor="middle">¬c</text>
+<circle cx="650" cy="230" r="17" class="c-apl" stroke-width="2.6"/><text x="650" y="235" class="t t-b t-mono k-apl" text-anchor="middle">¬b</text>
+<circle cx="790" cy="90" r="17" class="caja" stroke-width="1.2"/><text x="790" y="95" class="t t-b t-mono t-m" text-anchor="middle">b</text>
+<circle cx="790" cy="160" r="17" class="c-apl" stroke-width="2.6"/><text x="790" y="165" class="t t-b t-mono k-apl" text-anchor="middle">c</text>
+<circle cx="790" cy="230" r="17" class="caja" stroke-width="1.2"/><text x="790" y="235" class="t t-b t-mono t-m" text-anchor="middle">b</text>
+<text x="16" y="330" class="t t-s t-b">En rosa, una clique de 6 nodos: un literal por cláusula, y entre ellos ninguna pareja de literales contrarias.</text>
+<text x="16" y="350" class="t t-s t-m">Por cada par de columnas distintas se traza una arista salvo entre una literal y su contraria (29 de las 135 posibles se quitan: quedan 106).</text>
+<text x="16" y="372" class="t t-s t-m">Esa clique elige a, ¬b, ¬b, a, ¬b, c: lee el modelo a = V, b = F, c = V. Las cláusulas de menos de tres literales repiten una.</text>
+
+</svg></div><figcaption><b>3-SAT a CLIQUE con Mirador.</b> Seis grupos de tres nodos, uno por cláusula, rotulados con sus literales. Se unen todos los pares de grupos distintos menos las literales contrarias: 106 aristas. En rosa, una clique de seis nodos, un literal por grupo: <span class="math">a</span>, <span class="math">\neg b</span>, <span class="math">\neg b</span>, <span class="math">a</span>, <span class="math">\neg b</span>, <span class="math">c</span>, que se lee <span class="math">a = \text{V}</span>, <span class="math">b = \text{F}</span>, <span class="math">c = \text{V}</span>.</figcaption></figure><div class="lab" id="12-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Reducción en vivo: de una fórmula a un grafo y de vuelta, o de un grafo de la ciudad a su cobertura</h3></div><p class="hint">En el modo «Fórmula», escribe o cambia las cláusulas (Mirador viene cargada), mira el grafo que se arma, y pulsa «Buscar clique» para resolver el problema de clique y leer de ahí el modelo de la fórmula. En el modo «Ciudad», pulsa barrios del mapa para elegir un conjunto y mira si es una clique, un conjunto independiente (<i>independent set</i>) o una cobertura de vértices, y cómo cada uno corresponde al complemento.</p><style>
+[id="12-lab-2"] svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px}
+[id="12-lab-2"] textarea{font:500 .92rem var(--f-mono);width:100%;min-height:4.6em;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);box-sizing:border-box;resize:vertical}
+[id="12-lab-2"] .l122-modo{display:flex;gap:6px;margin-bottom:10px}
+[id="12-lab-2"] .l122-modo button{font:600 .85rem var(--f-display);padding:7px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+[id="12-lab-2"] .l122-modo button.on{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="12-lab-2"] .l122-nodo{cursor:pointer}
+[id="12-lab-2"] .l122-nodo:hover circle{stroke:var(--accent);stroke-width:3}
+[id="12-lab-2"] [hidden]{display:none!important}
+</style>
+<div class="l122-modo" role="group" aria-label="Modo">
+  <button type="button" id="l122-ma" class="on">Fórmula → clique</button>
+  <button type="button" id="l122-mb">Ciudad: clique, independiente y cobertura</button>
+</div>
+<div id="l122-pa">
+  <div class="opciones">
+    <label>Ejemplo
+      <select id="l122-pre">
+        <option value="mir">Mirador (6 cláusulas, un modelo)</option>
+        <option value="bc">Mirador sin el dicho de Alma (4 cláusulas, dos modelos)</option>
+        <option value="ronda">La ronda de 3 vecinos (insatisfacible)</option>
+        <option value="r3">Una fórmula 3-SAT de 4 variables</option>
+        <option value="mia">Escribir la mía</option>
+      </select>
+    </label>
+  </div>
+  <label style="display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted);margin-top:8px">Cláusulas, separadas por «;». Letras a–e; «-» o «¬» es la negación; a lo sumo 3 literales por cláusula
+    <textarea id="l122-txt" spellcheck="false"></textarea>
+  </label>
+  <div class="btns" style="margin:8px 0">
+    <button type="button" class="primary" id="l122-conv">Convertir en un grafo</button>
+    <button type="button" id="l122-bus">Buscar clique de tamaño k</button>
+  </div>
+  <svg id="l122-sa" viewBox="0 0 700 300" role="img" aria-label="Grafo de la reducción de 3-SAT a clique: un grupo de tres nodos por cláusula"></svg>
+</div>
+<div id="l122-pb" hidden>
+  <div class="btns" style="margin:0 0 8px">
+    <button type="button" id="l122-cl">Poner la clique {B, E, R}</button>
+    <button type="button" id="l122-cb">Poner la cobertura mínima {B, C, D, M, R}</button>
+    <button type="button" id="l122-lim">Limpiar</button>
+    <label style="display:flex;gap:6px;align-items:center;font:600 .85rem var(--f-display)"><input type="checkbox" id="l122-comp"> Ver el complemento</label>
+  </div>
+  <svg id="l122-sb" viewBox="0 0 700 440" role="img" aria-label="Mapa de Ciudad Ejemplo: pulsa barrios para elegir un conjunto"></svg>
+</div>
+<div class="readout texto" id="l122-out" aria-live="polite" style="margin-top:10px"></div></div><div class="prose"><h3>De clique a cobertura de vértices</h3><p>Una <b>cobertura de vértices</b> (<i>vertex cover</i>) de <span class="math">G</span> es un conjunto de nodos que toca todas las aristas. COBERTURA pregunta si hay una de tamaño a lo sumo <span class="math">k</span>. Un <b>conjunto independiente</b> es el opuesto de una clique: nodos sin ninguna arista entre ellos.</p></div><div class="enunciado enunciado-teorema" id="c12-clique-cob"><p class="enunciado-t"><b>Teorema 12.10</b> <span class="nombre">(CLIQUE se reduce a COBERTURA)</span></p><p>Sea <span class="math">\overline{G}</span> el grafo complemento de <span class="math">G</span> (los mismos nodos; unidos exactamente los pares que no lo están en <span class="math">G</span>). <span class="math">G</span> tiene una clique de tamaño <span class="math">k</span> si y solo si <span class="math">\overline{G}</span> tiene una cobertura de vértices de tamaño <span class="math">n - k</span>. Por tanto <span class="math">\text{CLIQUE} \le_p \text{COBERTURA}</span> y COBERTURA es NP-completo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-clique-cob">Teorema 12.10</a></summary><p>COBERTURA está en NP: el certificado es el conjunto, y se comprueba arista por arista. Sea <span class="math">S \subseteq V</span> con <span class="math">|S| = k</span>. <span class="math">S</span> es una clique de <span class="math">G</span> <span class="math">\iff</span> todo par de <span class="math">S</span> es arista de <span class="math">G</span> <span class="math">\iff</span> ningún par de <span class="math">S</span> es arista de <span class="math">\overline{G}</span> <span class="math">\iff</span> toda arista de <span class="math">\overline{G}</span> tiene algún extremo fuera de <span class="math">S</span> <span class="math">\iff</span> <span class="math">V \setminus S</span> toca toda arista de <span class="math">\overline{G}</span>, es decir, es una cobertura de tamaño <span class="math">n - k</span>. El complemento se arma con una pasada sobre los pares: <span class="math">O(n^2)</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La demostración trae un resultado más: <span class="math">S</span> es independiente en un grafo si y solo si <span class="math">V \setminus S</span> es una cobertura de ese mismo grafo. En Ciudad Ejemplo, la cobertura mínima es <span class="math">\{B, C, D, M, R\}</span>, de tamaño 5, y su resto <span class="math">\{E, P, V\}</span> es un conjunto independiente de tamaño 3, el máximo. Y la clique <span class="math">\{B, E, R\}</span> de <span class="math">G</span> da, en el complemento, la cobertura <span class="math">\{C, D, M, P, V\}</span>.</p><h3>De 3-SAT a suma de subconjuntos</h3><p>Las cifras hacen el trabajo de las cláusulas. La instancia de <b>suma de subconjuntos</b> es una lista (multiconjunto) de números, que pueden repetirse, y una meta <span class="math">t</span>, escritos en decimal.</p></div><div class="enunciado enunciado-teorema" id="c12-3sat-suma"><p class="enunciado-t"><b>Teorema 12.11</b> <span class="nombre">(3-SAT se reduce a la suma de subconjuntos)</span></p><p><span class="math">\text{3-SAT} \le_p \text{SUBSET-SUM}</span>, así que la suma de subconjuntos es NP-completa.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-3sat-suma">Teorema 12.11</a></summary><p>Está en NP (capítulo 11). Sea <span class="math">\varphi</span> con variables <span class="math">x_1, \ldots, x_n</span> y cláusulas <span class="math">c_1, \ldots, c_k</span>. Los números tienen <span class="math">n + k</span> cifras: una columna por variable y una por cláusula. Se crean:</p><ul><li>por cada variable <span class="math">x_i</span>, dos números <span class="math">y_i</span> y <span class="math">z_i</span> con un 1 en la columna de <span class="math">x_i</span>; además, <span class="math">y_i</span> tiene un 1 en la columna de cada cláusula que contiene a <span class="math">x_i</span>, y <span class="math">z_i</span>, en la de cada cláusula que contiene a <span class="math">\neg x_i</span>;</li><li>por cada cláusula <span class="math">c_j</span>, dos números de holgura iguales, <span class="math">g_j</span> y <span class="math">h_j</span>, con un 1 solo en la columna de <span class="math">c_j</span>.</li></ul><p>La meta tiene un 1 en cada columna de variable y un 3 en cada columna de cláusula. Son <span class="math">2(n + k)</span> números de <span class="math">n + k</span> cifras: tamaño polinomial. Ninguna columna suma más de 5 (a lo sumo tres literales y dos holguras), así que al sumar no hay acarreo y una suma es la meta si y solo si cada columna coincide.</p><p>(<span class="math">\Rightarrow</span>) Dada <span class="math">v</span> que cumple <span class="math">\varphi</span>, se toma <span class="math">y_i</span> si <span class="math">v(x_i)</span> es verdadero y <span class="math">z_i</span> si no. Cada columna de variable suma 1. En la columna de <span class="math">c_j</span> suman <span class="math">s \in \{1, 2, 3\}</span> (los literales verdaderos de <span class="math">c_j</span>), y se agregan <span class="math">3 - s</span> holguras. (<span class="math">\Leftarrow</span>) Si un subconjunto suma la meta, cada columna de variable obliga a elegir exactamente uno de <span class="math">y_i</span> y <span class="math">z_i</span>, lo que define una valuación. En la columna de <span class="math">c_j</span> las holguras aportan a lo sumo 2 y la meta pide 3: algún número elegido aporta un 1 que viene de un literal, y ese literal es verdadero en la valuación. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con Mirador hay 18 números de 9 cifras y la meta es <span class="math">111333333</span>. Los números <span class="math">y_a = 100100100</span>, <span class="math">z_b = 010011010</span> y <span class="math">y_c = 001000001</span> suman <span class="math">111111111</span>, y las holguras <span class="math">g_1, h_1, \ldots, g_6, h_6</span> completan <span class="math">111333333</span>: la solución <span class="math">a = \text{V}, b = \text{F}, c = \text{V}</span> en otro idioma.</p></div><figure class="fig fig-esquema" id="12-diagrama-7"><div class="lienzo"><svg viewBox="0 0 880 452" style="min-width:760px" role="img" aria-label="La reducción de 3-SAT a suma de subconjuntos con el acertijo de Mirador, a = V, b = F, c = V. Cada número tiene nueve cifras: una columna por variable (a, b, c) y una por cláusula (c1 a c6). Los números y_a, z_a, y_b, z_b, y_c, z_c llevan un 1 en la columna de su variable y un 1 en cada cláusula donde aparece el literal: y_a es 100100100, z_a 100011000, y_b 010000101, z_b 010011010, y_c 001000001 y z_c 001010010. Cada cláusula aporta dos números de holgura, g y h, iguales, con un 1 solo en su columna. La meta es 111333333. Se resaltan y_a, z_b e y_c, que suman 111111111; las doce holguras suman 222 en las columnas de cláusula y completan la meta.">
+<text x="16" y="22" class="t t-xs t-b k-red">3-SAT → SUMA DE SUBCONJUNTOS: LOS 18 NÚMEROS DE MIRADOR (COLUMNAS DE 9 CIFRAS)</text>
+<text x="250" y="50" class="t t-s t-b k-apl" text-anchor="middle">variables</text>
+<text x="444" y="50" class="t t-s t-b k-apl" text-anchor="middle">cláusulas</text>
+<text x="210" y="70" class="t t-s t-mono t-m" text-anchor="middle">a</text>
+<text x="250" y="70" class="t t-s t-mono t-m" text-anchor="middle">b</text>
+<text x="290" y="70" class="t t-s t-mono t-m" text-anchor="middle">c</text>
+<text x="344" y="70" class="t t-s t-mono t-m" text-anchor="middle">c1</text>
+<text x="384" y="70" class="t t-s t-mono t-m" text-anchor="middle">c2</text>
+<text x="424" y="70" class="t t-s t-mono t-m" text-anchor="middle">c3</text>
+<text x="464" y="70" class="t t-s t-mono t-m" text-anchor="middle">c4</text>
+<text x="504" y="70" class="t t-s t-mono t-m" text-anchor="middle">c5</text>
+<text x="544" y="70" class="t t-s t-mono t-m" text-anchor="middle">c6</text>
+<rect x="20" y="80" width="550" height="20" rx="5" class="c-red"/>
+<text x="40" y="96" class="t t-s t-mono t-b">y_a</text>
+<text x="210" y="96" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="250" y="96" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="96" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="96" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="384" y="96" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="424" y="96" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="464" y="96" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="504" y="96" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="544" y="96" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="40" y="118" class="t t-s t-mono">z_a</text>
+<text x="210" y="118" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="250" y="118" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="118" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="118" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="118" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="424" y="118" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="464" y="118" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="504" y="118" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="544" y="118" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="40" y="140" class="t t-s t-mono">y_b</text>
+<text x="210" y="140" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="140" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="290" y="140" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="140" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="140" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="424" y="140" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="464" y="140" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="504" y="140" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="544" y="140" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<rect x="20" y="146" width="550" height="20" rx="5" class="c-red"/>
+<text x="40" y="162" class="t t-s t-mono t-b">z_b</text>
+<text x="210" y="162" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="162" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="290" y="162" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="162" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="162" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="424" y="162" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="464" y="162" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="504" y="162" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="544" y="162" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<rect x="20" y="168" width="550" height="20" rx="5" class="c-red"/>
+<text x="40" y="184" class="t t-s t-mono t-b">y_c</text>
+<text x="210" y="184" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="184" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="184" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="344" y="184" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="184" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="424" y="184" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="464" y="184" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="504" y="184" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="544" y="184" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="40" y="206" class="t t-s t-mono">z_c</text>
+<text x="210" y="206" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="206" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="206" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="344" y="206" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="206" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="424" y="206" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="464" y="206" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="504" y="206" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="544" y="206" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="40" y="234" class="t t-s t-mono">g1 = h1</text>
+<text x="210" y="234" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="234" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="234" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="234" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="384" y="234" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="424" y="234" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="464" y="234" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="504" y="234" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="544" y="234" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="40" y="256" class="t t-s t-mono">g2 = h2</text>
+<text x="210" y="256" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="256" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="256" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="256" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="256" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="424" y="256" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="464" y="256" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="504" y="256" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="544" y="256" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="40" y="278" class="t t-s t-mono">g3 = h3</text>
+<text x="210" y="278" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="278" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="278" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="278" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="278" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="424" y="278" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="464" y="278" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="504" y="278" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="544" y="278" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="40" y="300" class="t t-s t-mono">g4 = h4</text>
+<text x="210" y="300" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="300" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="300" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="300" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="300" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="424" y="300" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="464" y="300" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="504" y="300" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="544" y="300" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="40" y="322" class="t t-s t-mono">g5 = h5</text>
+<text x="210" y="322" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="322" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="322" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="322" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="322" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="424" y="322" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="464" y="322" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="504" y="322" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="544" y="322" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="40" y="344" class="t t-s t-mono">g6 = h6</text>
+<text x="210" y="344" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="250" y="344" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="290" y="344" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="344" y="344" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="384" y="344" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="424" y="344" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="464" y="344" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="504" y="344" class="t t-mono t-m" text-anchor="middle" style="font-size:15px">0</text>
+<text x="544" y="344" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<path d="M30 352L570 352" class="ln"/>
+<rect x="20" y="354" width="550" height="20" rx="5" class="c-apl"/>
+<text x="40" y="370" class="t t-s t-mono t-b">meta t</text>
+<text x="210" y="370" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="250" y="370" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="290" y="370" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="344" y="370" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">3</text>
+<text x="384" y="370" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">3</text>
+<text x="424" y="370" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">3</text>
+<text x="464" y="370" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">3</text>
+<text x="504" y="370" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">3</text>
+<text x="544" y="370" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">3</text>
+<text x="40" y="400" class="t t-s t-mono">y_a+z_b+y_c</text>
+<text x="210" y="400" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="250" y="400" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="290" y="400" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="344" y="400" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="384" y="400" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="424" y="400" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="464" y="400" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="504" y="400" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="544" y="400" class="t t-mono t-b" text-anchor="middle" style="font-size:15px">1</text>
+<text x="30" y="420" class="t t-s">más g y h de cada cláusula: 2 en cada columna de cláusula, y se llega a la meta.</text>
+<text x="600" y="70" class="t t-s t-b">Cómo se arma</text>
+<text x="600" y="87" class="t t-s">Una columna por variable y</text>
+<text x="600" y="104" class="t t-s">una por cláusula.</text>
+<text x="600" y="138" class="t t-s t-b">y_i y z_i</text>
+<text x="600" y="155" class="t t-s">El 1 de x_i, y un 1 en cada</text>
+<text x="600" y="172" class="t t-s">cláusula donde aparece x_i (y_i)</text>
+<text x="600" y="189" class="t t-s">o ¬x_i (z_i).</text>
+<text x="600" y="223" class="t t-s t-b">g_j y h_j</text>
+<text x="600" y="240" class="t t-s">Dos holguras iguales, con un 1</text>
+<text x="600" y="257" class="t t-s">solo en la columna de c_j.</text>
+<text x="600" y="291" class="t t-s t-b">La meta</text>
+<text x="600" y="308" class="t t-s">1 por variable: elegir y_i o z_i.</text>
+<text x="600" y="325" class="t t-s">3 por cláusula: algún literal</text>
+<text x="600" y="342" class="t t-s">verdadero, y las holguras llenan</text>
+<text x="600" y="359" class="t t-s">lo que falte.</text>
+<text x="600" y="393" class="t t-s t-b k-red">Resaltadas: a = V, b = F, c = V.</text>
+</svg></div><figcaption><b>La tabla de la reducción con Mirador.</b> Una fila por número, una columna por cifra: <span class="math">a</span>, <span class="math">b</span>, <span class="math">c</span> (variables) y <span class="math">c_1</span> a <span class="math">c_6</span> (cláusulas). Arriba los <span class="math">y_i</span> y <span class="math">z_i</span>; luego las holguras <span class="math">g_j = h_j</span>, con un solo 1; abajo la meta <span class="math">111333333</span>. Resaltadas, <span class="math">y_a</span>, <span class="math">z_b</span> e <span class="math">y_c</span>, que suman <span class="math">111111111</span>.</figcaption></figure><div class="prose"><h3>De cobertura de vértices a ciclo hamiltoniano</h3><p>El último eslabón es el más ingenioso: hay que fabricar, con aristas, un grafo donde elegir una cobertura sea lo mismo que decidir un recorrido.</p></div><div class="enunciado enunciado-teorema" id="c12-cob-ham"><p class="enunciado-t"><b>Teorema 12.12</b> <span class="nombre">(COBERTURA se reduce a HAMCICLO)</span></p><p><span class="math">\text{COBERTURA} \le_p \text{HAMCICLO}</span> (con <span class="math">k \le n</span>), así que HAMCICLO es NP-completo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c12-cob-ham">Teorema 12.12</a></summary><p>HAMCICLO está en NP, como HAMPATH. Dados <span class="math">G = (V, E)</span> y <span class="math">k \le |V|</span>, se construye <span class="math">H</span> así. Por cada arista <span class="math">e = \{u, v\}</span> se pone una <b>pieza</b> de 12 nodos: <span class="math">(u, e, 1), \ldots, (u, e, 6)</span> unidos en camino, <span class="math">(v, e, 1), \ldots, (v, e, 6)</span> unidos en camino, y cuatro aristas cruzadas: <span class="math">(u,e,3)</span>–<span class="math">(v,e,1)</span>, <span class="math">(v,e,3)</span>–<span class="math">(u,e,1)</span>, <span class="math">(u,e,6)</span>–<span class="math">(v,e,4)</span> y <span class="math">(v,e,6)</span>–<span class="math">(u,e,4)</span>. Para cada nodo <span class="math">u</span> de <span class="math">G</span> se ordenan sus aristas incidentes <span class="math">e_1, \ldots, e_d</span> y se encadenan sus piezas con las aristas <span class="math">(u, e_j, 6)</span>–<span class="math">(u, e_{j+1}, 1)</span>: la <b>cadena de <span class="math">u</span></b>. Por último, <span class="math">k</span> nodos selectores <span class="math">a_1, \ldots, a_k</span>, cada uno unido a <span class="math">(u, e_1, 1)</span> y a <span class="math">(u, e_d, 6)</span>, los dos extremos de la cadena, para todo <span class="math">u</span>. <span class="math">H</span> tiene <span class="math">12|E| + k</span> nodos: tamaño polinomial.</p><p><i>Lema de la pieza.</i> En un ciclo de Hamilton de <span class="math">H</span>, cada pieza se recorre de una de tres maneras: (a) un camino de <span class="math">(u,e,1)</span> a <span class="math">(u,e,6)</span> que pasa por los doce nodos; (b) uno de <span class="math">(v,e,1)</span> a <span class="math">(v,e,6)</span> por los doce; (c) dos caminos, uno por todo el lado <span class="math">u</span> y otro por todo el lado <span class="math">v</span>. Solo las cuatro esquinas tienen vecinos fuera de la pieza, así que el ciclo entra y sale por ellas; los nodos 2 y 5 de cada lado tienen grado 2, así que el ciclo usa sus dos aristas; y una revisión de casos, que es el ejercicio 4, deja solo esas tres.</p><p>(<span class="math">\Rightarrow</span>) Sea <span class="math">C</span> una cobertura con <span class="math">|C| \le k</span>, completada con nodos cualesquiera hasta tener exactamente <span class="math">k</span> nodos <span class="math">u_1, \ldots, u_k</span>. El ciclo sale de <span class="math">a_1</span>, recorre la cadena de <span class="math">u_1</span> y llega a <span class="math">a_2</span>, recorre la cadena de <span class="math">u_2</span>, y así hasta volver a <span class="math">a_1</span> desde la cadena de <span class="math">u_k</span>. Dentro de la cadena de <span class="math">u</span>, cada pieza de una arista <span class="math">\{u, v\}</span> se recorre completa, por los doce nodos, si <span class="math">v \notin C</span> (caso a), y solo por el lado <span class="math">u</span> si <span class="math">v \in C</span> (caso c; el lado <span class="math">v</span> lo recorre la cadena de <span class="math">v</span>). Como <span class="math">C</span> es cobertura, toda pieza queda cubierta por alguna de sus dos cadenas. (<span class="math">\Leftarrow</span>) Por el lema, si una pieza se recorre por el lado <span class="math">u</span> (casos a y c), sus esquinas <span class="math">u_1</span> y <span class="math">u_6</span> usan sus aristas externas, que llevan a la pieza vecina de la cadena de <span class="math">u</span> o a un selector. Así, la cadena de <span class="math">u</span> se recorre entera de un selector a otro, o no se usa. Los selectores se alternan con cadenas, así que se recorren exactamente <span class="math">k</span> cadenas: <span class="math">k</span> nodos de <span class="math">G</span>, el conjunto <span class="math">C</span>. Cada pieza se recorre de las maneras (a), (b) o (c), y en cada una, algún lado se recorre dentro de la cadena de su dueño: toda arista <span class="math">\{u, v\}</span> tiene <span class="math">u \in C</span> o <span class="math">v \in C</span>. <span class="math">C</span> es una cobertura de tamaño <span class="math">k</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="12-diagrama-6"><div class="lienzo"><svg viewBox="0 0 880 384" style="min-width:780px" role="img" aria-label="La pieza de la reducción de cobertura de vértices a ciclo hamiltoniano. Para cada arista (u, v) del grafo se construyen dos filas de seis nodos, la de u y la de v, con cuatro aristas cruzadas. Solo las cuatro esquinas se conectan con el resto. Un ciclo de Hamilton recorre la pieza de exactamente tres maneras: un solo camino de u1 a u6 que pasa por los doce nodos, y significa que solo u está en la cobertura; uno de v1 a v6, para solo v; o dos caminos, uno por cada lado, cuando u y v están en la cobertura.">
+<text x="16" y="22" class="t t-xs t-b k-red">COBERTURA → HAMCICLO: LA PIEZA DE UNA ARISTA (u, v)</text>
+<text x="16" y="44" class="t t-s">La pieza: dos filas de seis nodos y cuatro aristas cruzadas. Solo las esquinas (u1, u6, v1, v6) se unen con el resto del grafo.</text>
+<path d="M40 90L74 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M40 160L74 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M74 90L108 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M74 160L108 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M108 90L142 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M108 160L142 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M142 90L176 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M142 160L176 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M176 90L210 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M176 160L210 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M108 90L40 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M108 160L40 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M210 90L142 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M210 160L142 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<circle cx="40" cy="90" r="8" class="c-red" stroke-width="1.4"/><text x="40" y="77" class="t t-xs t-mono t-m" text-anchor="middle">u1</text>
+<circle cx="74" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="108" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="142" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="176" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="210" cy="90" r="8" class="c-red" stroke-width="1.4"/><text x="210" y="77" class="t t-xs t-mono t-m" text-anchor="middle">u6</text>
+<circle cx="40" cy="160" r="8" class="c-red" stroke-width="1.4"/><text x="40" y="180" class="t t-xs t-mono t-m" text-anchor="middle">v1</text>
+<circle cx="74" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="108" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="142" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="176" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="210" cy="160" r="8" class="c-red" stroke-width="1.4"/><text x="210" y="180" class="t t-xs t-mono t-m" text-anchor="middle">v6</text>
+<text x="125" y="202" class="t t-s t-b" text-anchor="middle">la pieza sola</text>
+<text x="125" y="218" class="t t-xs t-m" text-anchor="middle">12 nodos, 14 aristas</text>
+<path d="M300 90L334 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M300 160L334 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M334 90L368 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M334 160L368 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M368 90L402 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M368 160L402 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M402 90L436 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M402 160L436 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M436 90L470 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M436 160L470 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M368 90L300 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M368 160L300 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M470 90L402 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M470 160L402 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<circle cx="300" cy="90" r="8" class="c-red" stroke-width="1.4"/><text x="300" y="77" class="t t-xs t-mono t-m" text-anchor="middle">u1</text>
+<circle cx="334" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="368" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="402" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="436" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="470" cy="90" r="8" class="c-red" stroke-width="1.4"/><text x="470" y="77" class="t t-xs t-mono t-m" text-anchor="middle">u6</text>
+<circle cx="300" cy="160" r="8" class="c-red" stroke-width="1.4"/><text x="300" y="180" class="t t-xs t-mono t-m" text-anchor="middle">v1</text>
+<circle cx="334" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="368" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="402" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="436" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="470" cy="160" r="8" class="c-red" stroke-width="1.4"/><text x="470" y="180" class="t t-xs t-mono t-m" text-anchor="middle">v6</text>
+<text x="385" y="202" class="t t-s t-b" text-anchor="middle">solo u está en la cobertura</text>
+<text x="385" y="218" class="t t-xs t-m" text-anchor="middle">un camino de u1 a u6 por los 12</text>
+<path d="M560 90L594 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M560 160L594 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M594 90L628 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M594 160L628 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M628 90L662 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M628 160L662 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M662 90L696 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M662 160L696 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M696 90L730 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M696 160L730 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M628 90L560 160" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M628 160L560 90" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M730 90L662 160" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M730 160L662 90" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<circle cx="560" cy="90" r="8" class="c-red" stroke-width="1.4"/><text x="560" y="77" class="t t-xs t-mono t-m" text-anchor="middle">u1</text>
+<circle cx="594" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="628" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="662" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="696" cy="90" r="6" class="caja" stroke-width="1.4"/><circle cx="730" cy="90" r="8" class="c-red" stroke-width="1.4"/><text x="730" y="77" class="t t-xs t-mono t-m" text-anchor="middle">u6</text>
+<circle cx="560" cy="160" r="8" class="c-red" stroke-width="1.4"/><text x="560" y="180" class="t t-xs t-mono t-m" text-anchor="middle">v1</text>
+<circle cx="594" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="628" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="662" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="696" cy="160" r="6" class="caja" stroke-width="1.4"/><circle cx="730" cy="160" r="8" class="c-red" stroke-width="1.4"/><text x="730" y="180" class="t t-xs t-mono t-m" text-anchor="middle">v6</text>
+<text x="645" y="202" class="t t-s t-b" text-anchor="middle">solo v está en la cobertura</text>
+<text x="645" y="218" class="t t-xs t-m" text-anchor="middle">un camino de v1 a v6 por los 12</text>
+<path d="M300 250L334 250" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M300 320L334 320" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M334 250L368 250" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M334 320L368 320" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M368 250L402 250" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M368 320L402 320" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M402 250L436 250" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M402 320L436 320" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M436 250L470 250" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M436 320L470 320" fill="none" style="stroke:var(--c-apl);stroke-width:4"/>
+<path d="M368 250L300 320" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M368 320L300 250" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M470 250L402 320" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<path d="M470 320L402 250" fill="none" style="stroke:var(--line);stroke-width:1.6"/>
+<circle cx="300" cy="250" r="8" class="c-red" stroke-width="1.4"/><text x="300" y="237" class="t t-xs t-mono t-m" text-anchor="middle">u1</text>
+<circle cx="334" cy="250" r="6" class="caja" stroke-width="1.4"/><circle cx="368" cy="250" r="6" class="caja" stroke-width="1.4"/><circle cx="402" cy="250" r="6" class="caja" stroke-width="1.4"/><circle cx="436" cy="250" r="6" class="caja" stroke-width="1.4"/><circle cx="470" cy="250" r="8" class="c-red" stroke-width="1.4"/><text x="470" y="237" class="t t-xs t-mono t-m" text-anchor="middle">u6</text>
+<circle cx="300" cy="320" r="8" class="c-red" stroke-width="1.4"/><text x="300" y="340" class="t t-xs t-mono t-m" text-anchor="middle">v1</text>
+<circle cx="334" cy="320" r="6" class="caja" stroke-width="1.4"/><circle cx="368" cy="320" r="6" class="caja" stroke-width="1.4"/><circle cx="402" cy="320" r="6" class="caja" stroke-width="1.4"/><circle cx="436" cy="320" r="6" class="caja" stroke-width="1.4"/><circle cx="470" cy="320" r="8" class="c-red" stroke-width="1.4"/><text x="470" y="340" class="t t-xs t-mono t-m" text-anchor="middle">v6</text>
+<text x="385" y="362" class="t t-s t-b" text-anchor="middle">u y v están en la cobertura</text>
+<text x="385" y="378" class="t t-xs t-m" text-anchor="middle">dos caminos: uno por lado</text>
+<text x="40" y="262" class="t t-s t-b">Un ciclo de Hamilton recorre cada</text>
+<text x="40" y="280" class="t t-s t-b">pieza de una de estas tres maneras,</text>
+<text x="40" y="298" class="t t-s">y de ninguna otra (se comprueba</text>
+<text x="40" y="316" class="t t-s">con los 12 nodos, ejercicio 4).</text>
+<text x="560" y="262" class="t t-s">Si el ciclo recorre la pieza por el</text>
+<text x="560" y="280" class="t t-s">lado u, es que u está en la cobertura:</text>
+<text x="560" y="298" class="t t-s">toda arista queda cubierta por alguno</text>
+<text x="560" y="316" class="t t-s">de sus extremos.</text>
+
+</svg></div><figcaption><b>La pieza de una arista.</b> Arriba a la izquierda, la pieza sola: dos filas de seis nodos y cuatro aristas cruzadas, con las esquinas <span class="math">u_1</span>, <span class="math">u_6</span>, <span class="math">v_1</span> y <span class="math">v_6</span> en azul. Las otras tres figuras son las tres maneras de recorrerla con un ciclo de Hamilton, en rosa: un camino de <span class="math">u_1</span> a <span class="math">u_6</span> por los doce nodos (solo <span class="math">u</span> está en la cobertura), uno de <span class="math">v_1</span> a <span class="math">v_6</span> (solo <span class="math">v</span>) y dos caminos, uno por lado (<span class="math">u</span> y <span class="math">v</span> están en la cobertura).</figcaption></figure><div class="prose"><p>Con esto quedan demostrados los cuatro. HAMPATH, la ruta hamiltoniana del capítulo 11, también es NP-completa; Sipser la demuestra desde 3-SAT con una cadena de rombos.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Una reducción en Python: de Mirador a 3-SAT, clique y suma de subconjuntos</h3></div><p>Vas a construir el grafo de la reducción de 3-SAT a clique con Mirador, resolver la clique con <code>networkx</code> y leer de ahí el modelo, y a armar los números de la reducción a la suma de subconjuntos. Usa la carpeta <code>teoria</code> y su entorno virtual del capítulo 8.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install networkx python-sat</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>pip install networkx python-sat</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>c12_reduccion.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Mirador, de 3-SAT a clique y a suma de subconjuntos, con comprobaciones.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c12_reduccion.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">from itertools import combinations</span>
+<span class="ln"></span>
+<span class="ln">import networkx as nx</span>
+<span class="ln">from pysat.solvers import Solver</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln"># Mirador: 1, 2, 3 = a, b, c, con a, b, c = «Alma/Benito/Celia es caballero»; un entero negativo es la negación</span>
+<span class="ln">MIRADOR = [[1], [-1, -2, -3], [-1, -2], [1, 2], [-2, -3], [2, 3]]</span>
+<span class="ln">N_VARS = 3</span>
+<span class="ln">NOMBRE = {1: "a", 2: "b", 3: "c"}</span>
+<span class="ln">lit = lambda x: ("¬" if x &lt; 0 else "") + NOMBRE[abs(x)]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def a_3sat(clausulas):</span>
+<span class="ln">    """Repite literales hasta tener exactamente 3 por cláusula (el método de Sipser)."""</span>
+<span class="ln">    return [(c * 3)[:3] for c in clausulas]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def a_clique(clausulas3):</span>
+<span class="ln">    """Un nodo por literal de cada cláusula; aristas entre grupos distintos, salvo literales contrarias."""</span>
+<span class="ln">    nodos = [(i, p, l) for i, c in enumerate(clausulas3) for p, l in enumerate(c)]</span>
+<span class="ln">    G = nx.Graph()</span>
+<span class="ln">    G.add_nodes_from(nodos)</span>
+<span class="ln">    G.add_edges_from((u, v) for u, v in combinations(nodos, 2) if u[0] != v[0] and u[2] != -v[2])</span>
+<span class="ln">    return G, len(clausulas3)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def a_suma(clausulas, n_vars):</span>
+<span class="ln">    """Los números y la meta de la reducción a suma de subconjuntos."""</span>
+<span class="ln">    k = len(clausulas)</span>
+<span class="ln"></span>
+<span class="ln">    def numero(col_var, clausulas_con):</span>
+<span class="ln">        d = [0] * (n_vars + k)</span>
+<span class="ln">        if col_var is not None:</span>
+<span class="ln">            d[col_var] = 1</span>
+<span class="ln">        for j in clausulas_con:</span>
+<span class="ln">            d[n_vars + j] = 1</span>
+<span class="ln">        return "".join(map(str, d))</span>
+<span class="ln"></span>
+<span class="ln">    nums = {}</span>
+<span class="ln">    for i in range(1, n_vars + 1):</span>
+<span class="ln">        nums[f"y{NOMBRE[i]}"] = numero(i - 1, [j for j, c in enumerate(clausulas) if i in c])</span>
+<span class="ln">        nums[f"z{NOMBRE[i]}"] = numero(i - 1, [j for j, c in enumerate(clausulas) if -i in c])</span>
+<span class="ln">    for j in range(k):</span>
+<span class="ln">        nums[f"g{j + 1}"] = nums[f"h{j + 1}"] = numero(None, [j])</span>
+<span class="ln">    return nums, "1" * n_vars + "3" * k</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">c3 = a_3sat(MIRADOR)</span>
+<span class="ln">print("La fórmula en 3-SAT:", " ".join("(" + " ∨ ".join(lit(x) for x in c) + ")" for c in c3))</span>
+<span class="ln"></span>
+<span class="ln">G, k = a_clique(c3)</span>
+<span class="ln">print(f"\nGrafo de la reducción: {G.number_of_nodes()} nodos, {G.number_of_edges()} aristas, k = {k}")</span>
+<span class="ln">cliques = [c for c in nx.find_cliques(G) if len(c) == k]</span>
+<span class="ln">print(f"Cliques de tamaño {k}: {len(cliques)}")</span>
+<span class="ln">with Solver(name="cadical195", bootstrap_with=MIRADOR) as s:       # el mismo problema, directo en SAT</span>
+<span class="ln">    if not s.solve():</span>
+<span class="ln">        print("Un solucionador SAT dice: insatisfacible, y el grafo no tiene ninguna clique de tamaño k.")</span>
+<span class="ln">        sys.exit()</span>
+<span class="ln">    print("Modelo de un solucionador SAT:    ", ", ".join(f"{NOMBRE[abs(l)]} = {'V' if l &gt; 0 else 'F'}" for l in s.get_model()))</span>
+<span class="ln">modelo = {abs(l): l &gt; 0 for _, _, l in cliques[0]}</span>
+<span class="ln">print("Modelo leído de la primera clique:", ", ".join(f"{NOMBRE[v]} = {'V' if modelo[v] else 'F'}" for v in sorted(modelo)))</span>
+<span class="ln"></span>
+<span class="ln">nums, meta = a_suma(MIRADOR, N_VARS)</span>
+<span class="ln">print(f"\nSuma de subconjuntos: {len(nums)} números de {len(meta)} cifras, meta {meta}")</span>
+<span class="ln">for nombre, valor in nums.items():</span>
+<span class="ln">    print(f"  {nombre:3s} {valor}")</span>
+<span class="ln">elegidos = [f"{'y' if modelo[i] else 'z'}{NOMBRE[i]}" for i in range(1, N_VARS + 1)]</span>
+<span class="ln">suma = sum(int(nums[e]) for e in elegidos)</span>
+<span class="ln">print("Con el modelo elijo", elegidos, "y suman", f"{suma:0{len(meta)}d}")</span>
+<span class="ln">for j in range(1, len(MIRADOR) + 1):</span>
+<span class="ln">    falta = 3 - int(f"{suma:0{len(meta)}d}"[N_VARS + j - 1])</span>
+<span class="ln">    elegidos += [f"g{j}", f"h{j}"][:falta]</span>
+<span class="ln">total = sum(int(nums[e]) for e in elegidos)</span>
+<span class="ln">print("Con las holguras:", total, "==", int(meta), total == int(meta))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 81 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c12_reduccion.py</code>.</span></li><li><span>Agrega la cláusula <code>[-1]</code> al final de <code>MIRADOR</code> («Alma no es caballero», que contradice su dicho) y vuelve a correr.</span></li><li><span>Deja <code>MIRADOR = [[-1, -2], [1, 2], [-2, -3], [2, 3]]</code>, que es el acertijo sin el dicho de Alma, y corre de nuevo.</span></li></ol><p><b>Qué observar:</b> Mirador queda en seis cláusulas de tres literales; el grafo tiene 18 nodos y 106 aristas con <span class="math">k = 6</span>, y 12 cliques de tamaño 6, todas con la lectura <span class="math">a = \text{V}</span>, <span class="math">b = \text{F}</span>, <span class="math">c = \text{V}</span>, igual que el solucionador SAT. La suma de subconjuntos tiene 18 números de 9 cifras y la meta <span class="math">111333333</span>, y elegir <span class="math">y_a</span>, <span class="math">z_b</span>, <span class="math">y_c</span> más las holguras la alcanza. Con <span class="math">\{\neg a\}</span> de más, el grafo tiene 21 nodos y 145 aristas, <span class="math">k = 7</span> y ninguna clique de tamaño 7, y el solucionador responde insatisfacible. Sin el dicho de Alma, el grafo baja a 12 nodos y 40 aristas, con <span class="math">k = 4</span>.</p></div></section>
+<section><h2>NP-completo en la práctica: horarios, rutas, empaquetado y videojuegos</h2><div class="prose"><p>Con la cadena en la mano, los problemas NP-completos aparecen por todas partes; Garey y Johnson reunieron unos trescientos en 1979. Algunos:</p><ul><li><b>Horarios.</b> Asignar clases a franjas y salas sin choques es NP-completo (Even, Itai y Shamir, 1976): variables <span class="math">x_{m,h}</span> y cláusulas de choque.</li><li><b>Rutas.</b> El agente viajero y su generalización, las rutas de vehículos, son NP-difíciles. Conectar solo algunos barrios con fibra, pudiendo pasar por otros, es el <b>árbol de Steiner</b>; conectarlos todos es el árbol generador mínimo (19 km en Ciudad Ejemplo), que está en P.</li><li><b>Empaquetado.</b> Cargar objetos en el menor número de cajas (<i>bin packing</i>) es NP-difícil.</li><li><b>Coloreo.</b> Asignar frecuencias a antenas vecinas sin choques es colorear un grafo; saber si bastan 3 colores ya es NP-completo.</li><li><b>Juegos.</b> El sudoku de <span class="math">n^2 \times n^2</span> es NP-completo (Yato y Seta, 2003), como el buscaminas (Kaye, 2000); son NP-difíciles el Tetris (Demaine y otros, 2003) y Super Mario Bros. (Aloupis y otros, 2012).</li></ul><p>NP-completo no quiere decir «imposible»: quiere decir que no se conoce un algoritmo polinomial para <b>todas</b> las instancias. Las instancias reales casi siempre tienen una estructura que se aprovecha.</p></div><div class="ml"><b>En la práctica</b><p><b>Dónde se esconde cada reducción.</b> Los solucionadores de restricciones y de teorías (OR-Tools, la biblioteca de optimización de Google, y Z3, de Microsoft) y las competencias de SAT trabajan con codificaciones: se traduce el problema (horarios, dependencias de paquetes, verificación de chips) a SAT y se deja el resto a un solucionador CDCL (<i>conflict-driven clause learning</i>, aprendizaje de cláusulas guiado por conflictos). Y el agente viajero tiene solucionadores exactos, como Concorde (véase <a href="https://aaramirez.github.io/algoritmos/14-problemas-dificiles.html" target="_blank" rel="noopener">Algoritmos, capítulo 14</a>), que en 2006 resolvió una instancia de 85.900 ciudades, tomada de un diseño de chips: con estructura, lo «imposible» se vuelve rutina.</p></div></section>
+<section><h2>Qué hacer frente a un NP-difícil</h2><div class="prose"><p>Saber que un problema es NP-completo orienta, no rinde. Hay cuatro caminos.</p><ol class="steps"><li><span><b>Un solucionador.</b> Se codifica el problema como SAT (o como programación entera o restricciones) y un solucionador de tipo CDCL, con las codificaciones de sudokus, horarios y la cebra de <a href="https://aaramirez.github.io/logica-simbolica/09-sat.html" target="_blank" rel="noopener">Lógica simbólica, capítulo 9</a>, suele terminar con las instancias reales.</span></li><li><span><b>Aproximar con garantía.</b> Para la cobertura de vértices: mientras quede una arista sin cubrir, se toman sus dos extremos. Esas aristas no comparten nodos y toda cobertura necesita un extremo de cada una, así que el resultado mide a lo sumo el doble del óptimo. Para el agente viajero con la desigualdad triangular, el algoritmo de Christofides (1976) da un ciclo a lo sumo 1,5 veces más largo que el mejor. Esa teoría está en <a href="https://aaramirez.github.io/algoritmos-avanzados/temario.html" target="_blank" rel="noopener">Algoritmos avanzados</a>.</span></li><li><span><b>Heurísticas.</b> Sin garantía, pero buenas: el vecino más cercano y la búsqueda local para el agente viajero (<a href="https://aaramirez.github.io/algoritmos/14-problemas-dificiles.html" target="_blank" rel="noopener">Algoritmos, capítulo 14</a>).</span></li><li><span><b>La estructura de la entrada.</b> Muchas variantes están en P: 2-SAT, las cláusulas de Horn, la cobertura con <span class="math">k</span> fijo.</span></li></ol></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c12-ejr-1"><p class="enunciado-t"><b>Ejercicio 12.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Escribe en 3-SAT la cláusula <span class="math">(x_1 \vee \neg x_2 \vee x_3 \vee \neg x_4 \vee x_5)</span> y la cláusula <span class="math">\{\neg a\}</span>. ¿Cuántas cláusulas y variables nuevas salen?</p></div><details class="pista"><summary>Pista</summary><p>Con <span class="math">k = 5</span> hay <span class="math">k - 2</span> cláusulas y <span class="math">k - 3</span> variables nuevas. Con una sola literal, se repite.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">(x_1 \vee \neg x_2 \vee y_1)</span>, <span class="math">(\neg y_1 \vee x_3 \vee y_2)</span>, <span class="math">(\neg y_2 \vee \neg x_4 \vee x_5)</span>: 3 cláusulas y 2 variables nuevas. La otra: <span class="math">(\neg a \vee \neg a \vee \neg a)</span>, sin variables nuevas.</p></details><div class="ejercicio" id="c12-ejr-2"><p class="enunciado-t"><b>Ejercicio 12.2</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que <span class="math">\le_p</span> es <b>reflexiva</b> y <b>transitiva</b>, y que si <span class="math">A \le_p B</span> entonces <span class="math">\overline{A} \le_p \overline{B}</span>. ¿Es simétrica?</p></div><details class="pista"><summary>Pista</summary><p>Para el complemento, usa la misma función <span class="math">f</span>. Para la simetría, mira SAT y un lenguaje trivial de P.</p></details><details class="solucion"><summary>Solución</summary><p>Reflexiva: la función identidad. Transitiva: el lema <a class="ref" href="#c12-transitiva">Lema 12.3</a>. Complemento: <span class="math">w \in A \iff f(w) \in B</span> equivale a <span class="math">w \notin A \iff f(w) \notin B</span>, es decir, <span class="math">w \in \overline{A} \iff f(w) \in \overline{B}</span>: la misma <span class="math">f</span> sirve. No es simétrica: <span class="math">\emptyset \le_p \text{SAT}</span> (se manda toda cadena a la fórmula insatisfacible <span class="math">x \wedge \neg x</span>), pero si <span class="math">\text{SAT} \le_p \emptyset</span> entonces SAT sería vacío, y no lo es.</p></details><div class="ejercicio" id="c12-ejr-3"><p class="enunciado-t"><b>Ejercicio 12.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que <span class="math">\text{PARADA}_{\text{MT}}</span> es NP-difícil pero no está en NP. Para lo primero, reduce SAT a la parada.</p></div><details class="pista"><summary>Pista</summary><p>Dada <span class="math">\varphi</span>, escribe un programa que pruebe todas las valuaciones y se detenga solo si encuentra una que cumpla <span class="math">\varphi</span>. Para lo segundo, recuerda el capítulo 9.</p></details><details class="solucion"><summary>Solución</summary><p>Dada <span class="math">\varphi</span>, se construye la máquina <span class="math">M_\varphi</span> que prueba, una por una, las <span class="math">2^n</span> valuaciones y se detiene si alguna cumple <span class="math">\varphi</span>, y si ninguna, entra en un ciclo infinito. La máquina se escribe en tiempo polinomial en <span class="math">|\varphi|</span> (es un programa fijo con <span class="math">\varphi</span> pegada). Entonces <span class="math">\varphi \in \text{SAT} \iff \langle M_\varphi, \varepsilon \rangle \in \text{PARADA}_{\text{MT}}</span>. Como SAT es NP-difícil, la parada también lo es (por transitividad). Pero la parada es indecidible (capítulo 9), mientras que todo lenguaje de NP es decidible (por el teorema <a class="ref" href="11-p-y-np.html.html#c11-np-exp">Teorema 11.10</a>); luego la parada no está en NP.</p></details><div class="ejercicio" id="c12-ejr-4"><p class="enunciado-t"><b>Ejercicio 12.4</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Completa la demostración del lema de la pieza. Escribe <span class="math">u_i</span> por <span class="math">(u,e,i)</span> y <span class="math">v_i</span> por <span class="math">(v,e,i)</span>. Prueba que un ciclo de Hamilton usa las aristas <span class="math">u_1u_2</span>, <span class="math">u_2u_3</span>, <span class="math">u_4u_5</span>, <span class="math">u_5u_6</span> y las equivalentes de <span class="math">v</span>; y que, según use <span class="math">u_3u_4</span> o <span class="math">u_3v_1</span>, la pieza se recorre de una de las tres maneras (a), (b) o (c).</p></div><details class="pista"><summary>Pista</summary><p>Los nodos <span class="math">u_2</span>, <span class="math">u_5</span>, <span class="math">v_2</span> y <span class="math">v_5</span> tienen grado 2. Cada extremo de un tramo <span class="math">u_1u_2u_3</span> necesita exactamente una arista más; las únicas aristas hacia afuera salen de <span class="math">u_1</span>, <span class="math">u_6</span>, <span class="math">v_1</span> y <span class="math">v_6</span>. Analiza qué usa <span class="math">u_3</span>.</p></details><details class="solucion"><summary>Solución</summary><p>Los nodos <span class="math">u_2</span>, <span class="math">u_5</span>, <span class="math">v_2</span> y <span class="math">v_5</span> no tienen vecinos fuera de su lado, y el ciclo da dos aristas a cada nodo: usa <span class="math">u_1u_2</span>, <span class="math">u_2u_3</span>, <span class="math">u_4u_5</span>, <span class="math">u_5u_6</span> y las de <span class="math">v</span>. Cada extremo de esos tramos recibe exactamente una arista más: <span class="math">u_3</span> elige entre <span class="math">u_4</span> y <span class="math">v_1</span>; <span class="math">u_1</span>, entre <span class="math">v_3</span> y el exterior; <span class="math">v_3</span>, entre <span class="math">u_1</span> y <span class="math">v_4</span>; y así los demás. <i>Caso <span class="math">u_3u_4</span>:</i> <span class="math">u_4</span> queda completo, así que <span class="math">v_1</span> y <span class="math">v_6</span> salen hacia afuera. Si <span class="math">u_1v_3</span>, forzosamente <span class="math">v_4u_6</span>, y el camino es <span class="math">v_1 v_2 v_3 u_1 u_2 u_3 u_4 u_5 u_6 v_4 v_5 v_6</span> (patrón b). Si <span class="math">u_1</span> sale, <span class="math">v_3</span> solo puede ir a <span class="math">v_4</span> y <span class="math">u_6</span> sale: dos caminos, uno por lado (patrón c). <i>Caso <span class="math">u_3v_1</span>:</i> <span class="math">u_4</span> solo puede unirse con <span class="math">v_6</span>. Si además <span class="math">u_1v_3</span>, se cierra el ciclo <span class="math">u_1u_2u_3v_1v_2v_3</span> de seis nodos, imposible. Entonces <span class="math">u_1</span> sale, <span class="math">v_3</span> va a <span class="math">v_4</span>, <span class="math">u_6</span> sale, y el camino es <span class="math">u_1 u_2 u_3 v_1 v_2 v_3 v_4 v_5 v_6 u_4 u_5 u_6</span> (patrón a).</p></details><div class="ejercicio" id="c12-ejr-5"><p class="enunciado-t"><b>Ejercicio 12.5</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Demuestra que si algún problema NP-completo está en coNP, entonces <span class="math">\text{NP} = \text{coNP}</span>.</p></div><details class="pista"><summary>Pista</summary><p>Si <span class="math">A</span> es NP-completo y <span class="math">A \in \text{coNP}</span>, entonces <span class="math">\overline{A} \in \text{NP}</span>. Usa el ejercicio 2 para llevar cualquier <span class="math">L \in \text{NP}</span> a <span class="math">\overline{A}</span>.</p></details><details class="solucion"><summary>Solución</summary><p>Sea <span class="math">A</span> NP-completo con <span class="math">A \in \text{coNP}</span>, es decir, <span class="math">\overline{A} \in \text{NP}</span>. Sea <span class="math">L \in \text{NP}</span>: <span class="math">L \le_p A</span>, y por el ejercicio 2, <span class="math">\overline{L} \le_p \overline{A}</span>. Como <span class="math">\overline{A} \in \text{NP}</span>, el teorema <a class="ref" href="#c12-red-p">Teorema 12.2</a> da <span class="math">\overline{L} \in \text{NP}</span>, es decir, <span class="math">L \in \text{coNP}</span>. Así, <span class="math">\text{NP} \subseteq \text{coNP}</span>. Para la inclusión inversa, si <span class="math">L \in \text{coNP}</span>, entonces <span class="math">\overline{L} \in \text{NP} \subseteq \text{coNP}</span>, es decir, <span class="math">L \in \text{NP}</span>. Entonces <span class="math">\text{NP} = \text{coNP}</span>.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una reducción polinomial traduce un problema en otro sin cambiar la respuesta, y por eso transfiere facilidad hacia atrás y dificultad hacia adelante. Un problema NP-completo está en NP y recibe una reducción de todos los demás de la clase; si uno solo tuviera un algoritmo polinomial, todos lo tendrían. El teorema de Cook-Levin muestra que existe el primero: toda computación polinomial de una máquina no determinista cabe en un tablero de <span class="math">t \times t</span> casillas cuyas reglas locales son cláusulas, y SAT pregunta si esas cláusulas se pueden cumplir. De SAT se baja a 3-SAT partiendo cláusulas, y de ahí a la clique, la cobertura de vértices, la suma de subconjuntos y el ciclo hamiltoniano, y a los horarios, las rutas y los juegos. Frente a ellos se usa un solucionador, una aproximación, una heurística o la estructura de la entrada. Si un solo problema NP-completo se resuelve en tiempo polinomial, se resuelven todos.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué significa <span class="math">A \le_p B</span> y qué se transfiere con ella?</summary><p>Hay una <span class="math">f</span> computable en tiempo polinomial con <span class="math">w \in A \iff f(w) \in B</span>. Si <span class="math">B</span> es fácil, <span class="math">A</span> también; si <span class="math">A</span> es difícil, <span class="math">B</span> también.</p></details><details><summary>¿Cuál es la diferencia entre NP-difícil y NP-completo?</summary><p>Los dos exigen que todo problema de NP se reduzca a él, pero el NP-completo además está en NP. La parada es NP-difícil y no está en NP.</p></details><details><summary>¿Qué hay que demostrar para probar que <span class="math">C</span> es NP-completo?</summary><p>Que <span class="math">C \in \text{NP}</span> y que algún NP-completo conocido se reduce a <span class="math">C</span> en tiempo polinomial.</p></details><details><summary>¿Cuál es la idea de Cook-Levin?</summary><p>Escribir la computación aceptadora como un tablero tiempo por cinta y expresar con cláusulas locales que cada fila es una configuración, que la primera es la inicial, que cada paso respeta las reglas y que la última acepta.</p></details><details><summary>¿Por qué una cláusula larga se parte con variables nuevas?</summary><p>Porque <span class="math">(l_1 \vee l_2 \vee y) \wedge (\neg y \vee l_3 \vee l_4)</span> es satisfacible exactamente cuando lo es <span class="math">(l_1 \vee l_2 \vee l_3 \vee l_4)</span>: <span class="math">y</span> dice de qué lado está la literal verdadera.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es CIRCUIT-SAT (satisfacibilidad de circuitos) y cómo se demuestra su NP-completitud, la forma de Cook-Levin que usan muchos libros?<small>Pista: busca «circuit satisfiability NP-complete Cook-Levin».</small></li><li>¿Qué es un problema fuertemente NP-completo (<i>strongly NP-complete</i>) y por qué la suma de subconjuntos no lo es?<small>Pista: busca «strongly NP-complete pseudo-polynomial».</small></li><li>¿Cómo se demuestra que 3-COLOREO es NP-completo a partir de 3-SAT?<small>Pista: busca «3-coloring NP-complete reduction from 3-SAT gadget».</small></li><li>¿Qué dice el teorema PCP (<i>probabilistically checkable proofs</i>) sobre cuánto se puede aproximar un problema NP-difícil?<small>Pista: busca «PCP theorem hardness of approximation».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.cs.toronto.edu/~sacook/homepage/1971.pdf" target="_blank" rel="noopener">The Complexity of Theorem-Proving Procedures <small>el artículo de Stephen Cook de 1971, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Karp%27s_21_NP-complete_problems" target="_blank" rel="noopener">Los 21 problemas NP-completos de Karp <small>la lista del artículo de 1972 y cómo se reducen entre sí, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/List_of_NP-complete_problems" target="_blank" rel="noopener">Lista de problemas NP-completos <small>un catálogo con la clasificación por áreas, en inglés</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Teorema_de_Cook" target="_blank" rel="noopener">Teorema de Cook-Levin <small>el artículo en castellano</small></a><a class="vid" href="https://arxiv.org/abs/cs/0210020" target="_blank" rel="noopener">Tetris is Hard, Even to Approximate <small>el artículo sobre Tetris, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="12-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const T=4,W=T+1,GAMMA=['0','1','X','_'],Q=['q0','q1','qa','qr'];
+  const REGLAS={'q0,0':['q0','0',1],'q0,1':['q1','X',1],'q0,_':['qr','_',1],'q0,X':['qr','X',1],
+                'q1,0':['q1','0',1],'q1,1':['q0','X',1],'q1,_':['qa','_',1],'q1,X':['qr','X',1]};
+  const sym=a=>a==='_'?'⊔':a;
+  const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  q('#l121-reglas').innerHTML=Object.keys(REGLAS).map(k=>{const [s,a]=k.split(',');const [r,b,d]=REGLAS[k];return '<span>δ('+s+', '+sym(a)+') = ('+r+', '+sym(b)+', '+(d>0?'D':'I')+')</span>';}).join('')+'<span>qa y qr: se quedan quietos</span>';
+  // variables y cláusulas: literal = {n:bool negada, k:'C'|'H'|'E', i, j, a}
+  const C=(i,j,a)=>({k:'C',i,j,a}),H=(i,j)=>({k:'H',i,j}),E=(i,s)=>({k:'E',i,a:s});
+  const neg=v=>Object.assign({n:true},v),pos=v=>Object.assign({n:false},v);
+  function nombre(l){const v=(l.n?'¬':'');if(l.k==='C')return v+'C('+l.i+','+l.j+','+sym(l.a)+')';if(l.k==='H')return v+'H('+l.i+','+l.j+')';return v+'E('+l.i+','+l.a+')';}
+  function clausulas(entrada){ // entrada: array de 3 con '0','1' o '?'
+    const F={una:[],inicio:[],copia:[],reglas:[],paradas:[],acepta:[]};
+    for(let i=0;i<=T;i++){
+      for(let j=1;j<=W;j++){
+        F.una.push(GAMMA.map(a=>pos(C(i,j,a))));
+        for(let x=0;x<4;x++)for(let y=x+1;y<4;y++)F.una.push([neg(C(i,j,GAMMA[x])),neg(C(i,j,GAMMA[y]))]);}
+      F.una.push(Array.from({length:W},(_,j)=>pos(H(i,j+1))));
+      for(let x=1;x<=W;x++)for(let y=x+1;y<=W;y++)F.una.push([neg(H(i,x)),neg(H(i,y))]);
+      F.una.push(Q.map(s=>pos(E(i,s))));
+      for(let x=0;x<4;x++)for(let y=x+1;y<4;y++)F.una.push([neg(E(i,Q[x])),neg(E(i,Q[y]))]);}
+    F.inicio.push([pos(E(0,'q0'))]);F.inicio.push([pos(H(0,1))]);
+    for(let j=1;j<=W;j++){
+      if(j<=3){const c=entrada[j-1];F.inicio.push(c==='?'?[pos(C(0,j,'0')),pos(C(0,j,'1'))]:[pos(C(0,j,c))]);}
+      else F.inicio.push([pos(C(0,j,'_'))]);}
+    F.acepta.push([pos(E(T,'qa'))]);
+    for(let i=0;i<T;i++){
+      for(let j=1;j<=W;j++){
+        GAMMA.forEach(a=>F.copia.push([neg(C(i,j,a)),pos(H(i,j)),pos(C(i+1,j,a))]));
+        Object.keys(REGLAS).forEach(k=>{const [s,a]=k.split(',');const [r,b,d]=REGLAS[k];const jj=Math.max(1,j+d);
+          const pre=[neg(H(i,j)),neg(E(i,s)),neg(C(i,j,a))];
+          F.reglas.push(pre.concat([pos(E(i+1,r))]));F.reglas.push(pre.concat([pos(C(i+1,j,b))]));
+          F.reglas.push(jj<=W?pre.concat([pos(H(i+1,jj))]):pre);});}
+      ['qa','qr'].forEach(h=>{F.paradas.push([neg(E(i,h)),pos(E(i+1,h))]);
+        for(let j=1;j<=W;j++){F.paradas.push([neg(E(i,h)),neg(H(i,j)),pos(H(i+1,j))]);
+          GAMMA.forEach(a=>F.paradas.push([neg(E(i,h)),neg(H(i,j)),neg(C(i,j,a)),pos(C(i+1,j,a))]));}});}
+    return F;}
+  function simular(w){
+    const tape=w.split('').concat(Array(W+2).fill('_')).slice(0,W);let p=0,s='q0';const f=[];
+    for(let i=0;i<=T;i++){f.push({s,p,t:tape.slice()});
+      if(s==='qa'||s==='qr')continue;
+      const [r,b,d]=REGLAS[s+','+tape[p]];tape[p]=b;p=Math.max(0,p+d);s=r;}
+    return f;}
+  const NOM={una:['1','una cosa por casilla'],inicio:['2','el inicio'],copia:['3','lejos, se copia'],reglas:['4','las reglas'],paradas:['5','las paradas'],acepta:['6','acepta']};
+  let fam='todas',sel=null,compl=[],ci=0,F=null,filas=null,entrada=[];
+  function leer(){return [0,1,2].map(k=>q('#l121-c'+k).value);}
+  function completaciones(e){let r=[''];e.forEach(c=>{const n=[];r.forEach(x=>{if(c==='?'){n.push(x+'0');n.push(x+'1');}else n.push(x+c);});r=n.length?n:r;});return r;}
+  function acepta(w){return simular(w)[T].s==='qa';}
+  function evalLit(l,f){let v;if(l.k==='C')v=f[l.i].t[l.j-1]===l.a;else if(l.k==='H')v=f[l.i].p===l.j-1;else v=f[l.i].s===l.a;return l.n?!v:v;}
+  function tocan(l,i,j){return (l.k==='C'&&l.i===i&&l.j===j)||(l.k==='H'&&l.i===i&&l.j===j);}
+  function recompletar(){entrada=leer();F=clausulas(entrada);compl=completaciones(entrada);ci=0;
+    const ac=compl.filter(acepta);if(ac.length)ci=compl.indexOf(ac[0]);dibujar();}
+  function dibujar(){
+    const w=compl[ci];filas=simular(w);
+    const x0=70,y0=44,cw=82,ch=46;let h='';
+    for(let j=0;j<W;j++)h+='<text x="'+(x0+j*cw+cw/2)+'" y="32" text-anchor="middle" style="fill:var(--muted);font:600 11px var(--f-display)">j = '+(j+1)+'</text>';
+    filas.forEach((f,i)=>{
+      h+='<text x="'+(x0-8)+'" y="'+(y0+i*ch+ch/2+4)+'" text-anchor="end" style="fill:var(--muted);font:600 11px var(--f-display)">i = '+i+'</text>';
+      for(let j=0;j<W;j++){
+        const cab=f.p===j;const lit=sel&&sel.i===i&&sel.j===j+1;
+        let on=false;
+        if(fam==='inicio'&&i===0)on=true;
+        if(fam==='acepta'&&i===T)on=true;
+        if(fam==='copia'&&i<T)on=true;
+        if(fam==='reglas'&&i<T)on=true;
+        if(fam==='paradas'&&i<T&&(f.s==='qa'||f.s==='qr'))on=true;
+        if(fam==='una')on=true;
+        const libre=i===0&&j<3&&entrada[j]==='?';
+        h+='<g class="l121-cell" data-i="'+i+'" data-j="'+(j+1)+'"><rect x="'+(x0+j*cw+2)+'" y="'+(y0+i*ch+2)+'" width="'+(cw-4)+'" height="'+(ch-4)+'" rx="7" style="fill:'+(cab?'var(--c-apl-s)':on?'var(--accent-soft)':'var(--card)')+';stroke:'+(lit?'var(--accent)':cab?'var(--c-apl)':'var(--line)')+';stroke-width:'+(lit?3:1.4)+'"/>'
+          +'<text x="'+(x0+j*cw+cw/2)+'" y="'+(y0+i*ch+ch/2+7)+'" text-anchor="middle" style="fill:'+(cab?'var(--c-apl)':libre?'var(--warm)':'var(--ink)')+';font:700 20px var(--f-mono)">'+sym(f.t[j])+'</text></g>';}
+      h+='<text x="'+(x0+W*cw+10)+'" y="'+(y0+i*ch+ch/2+4)+'" style="fill:'+(f.s==='qa'?'var(--good)':f.s==='qr'?'var(--warm)':'var(--ink)')+';font:600 13px var(--f-mono)">'+f.s+'</text>';});
+    h+='<text x="'+(x0+W*cw+10)+'" y="32" style="fill:var(--muted);font:600 11px var(--f-display)">estado E(i,·)</text>';
+    q('#l121-sv').innerHTML=h;
+    // familias
+    const tot=Object.values(F).reduce((a,c)=>a+c.length,0);
+    const bs=[['todas','Todas',tot]].concat(Object.keys(NOM).map(k=>[k,NOM[k][0]+'. '+NOM[k][1],F[k].length]));
+    q('#l121-fam').innerHTML=bs.map(([k,t,n])=>'<button type="button" data-f="'+k+'" class="'+(fam===k?'on':'')+'">'+t+'<small>'+fmt(n)+'</small></button>').join('');
+    // lista
+    let lista=[];(fam==='todas'?Object.keys(F):[fam]).forEach(k=>F[k].forEach(c=>lista.push([k,c])));
+    let tit;
+    if(sel){lista=lista.filter(([k,c])=>c.some(l=>tocan(l,sel.i,sel.j)));tit=fmt(lista.length)+' cláusulas mencionan la casilla (i = '+sel.i+', j = '+sel.j+')';}
+    else tit=fmt(lista.length)+' cláusulas'+(fam==='todas'?' en total':' en esta familia');
+    q('#l121-cls').innerHTML='<span class="l121-n">'+tit+(lista.length>8?' · primeras 8':'')+'</span>'+lista.slice(0,8).map(([k,c])=>'<span>'+c.map(nombre).join(' ∨ ')+'</span>').join('');
+    // lectura
+    let ok=0,mal=[];Object.values(F).forEach(a=>a.forEach(c=>{if(c.some(l=>evalLit(l,filas)))ok++;else mal.push(c);}));
+    const acc=filas[T].s==='qa';
+    let msg='<div>Entrada <b>'+w+'</b>'+(compl.length>1?' (completación '+(ci+1)+' de '+compl.length+')':'')+': la máquina '+(acc?'<span class="ok">acepta</span>':'<span class="warn">rechaza</span>')+' en '+filas.findIndex(f=>f.s==='qa'||f.s==='qr')+' pasos.</div>';
+    msg+='<div>El tablero tiene 145 variables y <b>'+fmt(tot)+'</b> cláusulas. La valuación que sale de correr la máquina cumple <b>'+fmt(ok)+' de '+fmt(tot)+'</b>'+(mal.length?'; la que falla es '+mal.map(c=>c.map(nombre).join(' ∨ ')).join(', ')+', que dice que la máquina acepta.':', incluida la de «acepta».')+'</div>';
+    if(compl.length>1){const a=compl.filter(acepta);msg+='<div>De las '+compl.length+' completaciones de las «?», aceptan <b>'+a.length+'</b>'+(a.length?': '+a.join(', '):'')+'. Un solucionador SAT haría esta búsqueda sobre las variables C(0,j,0) y C(0,j,1) de las casillas libres.</div>';}
+    else msg+='<div>Con la entrada fija la fila 0 está determinada y la fórmula tiene exactamente una valuación que la cumple si la máquina acepta, y ninguna si rechaza.</div>';
+    q('#l121-out').innerHTML=msg;}
+  q('#l121-fam').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fam=b.dataset.f;dibujar();});
+  q('#l121-sv').addEventListener('click',e=>{const g=e.target.closest('.l121-cell');if(!g)return;const i=+g.dataset.i,j=+g.dataset.j;sel=(sel&&sel.i===i&&sel.j===j)?null:{i,j};dibujar();});
+  ['c0','c1','c2'].forEach(k=>q('#l121-'+k).addEventListener('change',recompletar));
+  q('#l121-buscar').addEventListener('click',()=>{const ac=compl.filter(acepta);if(ac.length)ci=compl.indexOf(ac[0]);dibujar();});
+  q('#l121-sig').addEventListener('click',()=>{ci=(ci+1)%compl.length;dibujar();});
+  recompletar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="12-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  // ---------- modo A ----------
+  const PRE={mir:'a; -a -b -c; -a -b; a b; -b -c; b c',bc:'-a -b; a b; -b -c; b c',ronda:'-a -b; a b; -b -c; b c; -c -a; c a',r3:'a b c; -a b -d; a -b d; -a -b -c; b -c d; -a c -d'};
+  let G=null,sol=null;
+  function parsear(t){
+    const cls=t.split(/[;\n]/).map(x=>x.trim()).filter(x=>x);
+    const out=[];
+    for(const c of cls){const lits=c.split(/[\s,|]+/).filter(x=>x).map(x=>{const n=/^[-¬!]/.test(x);const v=x.replace(/^[-¬!]/,'').toLowerCase();return {v,n};});
+      if(lits.some(l=>!/^[a-e]$/.test(l.v)))return {err:'Solo se admiten las variables a, b, c, d y e.'};
+      if(lits.length>3)return {err:'La cláusula «'+c+'» tiene más de 3 literales. Esta reducción las pide de a lo sumo 3; la de SAT a 3-SAT las parte con variables nuevas.'};
+      out.push(lits);}
+    if(!out.length)return {err:'Escribe al menos una cláusula.'};
+    if(out.length>8)return {err:'Usa a lo sumo 8 cláusulas para que el grafo se vea.'};
+    return {cls:out};}
+  const txt=l=>(l.n?'¬':'')+l.v;
+  function armar(cls){
+    const c3=cls.map(c=>{const r=[];for(let i=0;i<3;i++)r.push(c[i%c.length]);return r;});
+    const nodos=[];c3.forEach((c,i)=>c.forEach((l,p)=>nodos.push({i,p,l,id:nodos.length})));
+    const ar=[];
+    for(let a=0;a<nodos.length;a++)for(let b=a+1;b<nodos.length;b++){const x=nodos[a],y=nodos[b];
+      if(x.i!==y.i&&!(x.l.v===y.l.v&&x.l.n!==y.l.n))ar.push([a,b]);}
+    return {c3,nodos,ar,k:cls.length};}
+  function dibujarA(clique){
+    const g=G;const W=Math.max(700,g.k*110+60);const sx=g.k>1?(W-120)/(g.k-1):0;
+    const P=nd=>({x:(g.k>1?60+nd.i*sx:W/2),y:70+nd.p*70});
+    let h='';
+    for(let i=0;i<g.k;i++){const x=(g.k>1?60+i*sx:W/2);h+='<rect x="'+(x-38)+'" y="30" width="76" height="215" rx="12" style="fill:none;stroke:var(--line);stroke-width:1.2"/><text x="'+x+'" y="22" text-anchor="middle" style="fill:var(--muted);font:600 11px var(--f-display)">cláusula '+(i+1)+'</text>';}
+    const enC=new Set(clique?clique.map(n=>n.id):[]);
+    g.ar.forEach(([a,b])=>{const A=P(g.nodos[a]),B=P(g.nodos[b]);const on=enC.has(a)&&enC.has(b);
+      h+='<path d="M'+A.x+' '+A.y+'L'+B.x+' '+B.y+'" style="stroke:'+(on?'var(--c-apl)':'var(--muted)')+';stroke-width:'+(on?3:1)+';opacity:'+(on?.95:.12)+'" fill="none"/>';});
+    g.nodos.forEach(n=>{const p=P(n),on=enC.has(n.id);
+      h+='<circle cx="'+p.x+'" cy="'+p.y+'" r="18" style="fill:'+(on?'var(--c-apl-s)':'var(--card)')+';stroke:'+(on?'var(--c-apl)':'var(--line)')+';stroke-width:'+(on?3:1.4)+'"/><text x="'+p.x+'" y="'+(p.y+5)+'" text-anchor="middle" style="fill:'+(on?'var(--c-apl)':'var(--ink)')+';font:700 14px var(--f-mono)">'+txt(n.l)+'</text>';});
+    const el=q('#l122-sa');el.setAttribute('viewBox','0 0 '+W+' 260');el.innerHTML=h;}
+  function convertir(){
+    const r=parsear(q('#l122-txt').value);sol=null;
+    if(r.err){G=null;q('#l122-sa').innerHTML='';q('#l122-out').innerHTML='<div><span class="warn">'+r.err+'</span></div>';return;}
+    G=armar(r.cls);G.cls=r.cls;dibujarA(null);
+    const pares=(3*G.k)*(3*G.k-1)/2-3*G.k;
+    q('#l122-out').innerHTML='<div>La fórmula tiene <b>'+G.k+'</b> cláusulas; en 3-SAT: '+G.c3.map(c=>'('+c.map(txt).join(' ∨ ')+')').join(' ')+'.</div><div>El grafo tiene <b>'+G.nodos.length+'</b> nodos, un grupo de tres por cláusula. De los '+pares+' pares de grupos distintos, '+(pares-G.ar.length)+' son literales contrarias y no llevan arista: quedan <b>'+G.ar.length+'</b> aristas. Se busca una clique de tamaño <b>k = '+G.k+'</b>.</div>';}
+  function buscar(){
+    if(!G){convertir();if(!G)return;}
+    const g=G;let pasos=0;const adj=g.nodos.map(()=>new Set());g.ar.forEach(([a,b])=>{adj[a].add(b);adj[b].add(a);});
+    const porGrupo=Array.from({length:g.k},(_,i)=>g.nodos.filter(n=>n.i===i));
+    let res=null;
+    (function rec(i,ch){if(res)return;if(i===g.k){res=ch.slice();return;}
+      for(const n of porGrupo[i]){pasos++;if(ch.every(m=>adj[m.id].has(n.id))){ch.push(n);rec(i+1,ch);ch.pop();if(res)return;}}})(0,[]);
+    // fuerza bruta sobre valuaciones
+    const vars=[...new Set(g.cls.flat().map(l=>l.v))].sort();let modelos=0;
+    for(let m=0;m<(1<<vars.length);m++){const val={};vars.forEach((v,j)=>val[v]=!!(m>>j&1));if(g.cls.every(c=>c.some(l=>val[l.v]!==l.n)))modelos++;}
+    dibujarA(res);
+    if(res){const val={};res.forEach(n=>val[n.l.v]=!n.l.n);vars.forEach(v=>{if(!(v in val))val[v]=false;});
+      const ok=g.cls.every(c=>c.some(l=>val[l.v]!==l.n));
+      q('#l122-out').innerHTML='<div>La búsqueda encontró una <span class="ok">clique de tamaño '+g.k+'</span> en '+pasos+' pasos: '+res.map(n=>txt(n.l)).join(', ')+' (un literal por cláusula, sin contrarias).</div><div>De ahí se lee el modelo: '+vars.map(v=>v+' = '+(val[v]?'V':'F')).join(', ')+'. Comprobado contra la fórmula: '+(ok?'<span class="ok">cumple las '+g.k+' cláusulas</span>':'<span class="warn">falla</span>')+'. Por fuerza bruta sobre las '+(1<<vars.length)+' valuaciones, la fórmula tiene '+modelos+' modelo'+(modelos===1?'':'s')+'.</div>';}
+    else q('#l122-out').innerHTML='<div>La búsqueda no encontró ninguna <span class="warn">clique de tamaño '+g.k+'</span> (revisó '+pasos+' pasos): ningún grupo de '+g.k+' literales, uno por cláusula, evita las contrarias. Por la reducción, la fórmula es insatisfacible, y la fuerza bruta sobre las '+(1<<vars.length)+' valuaciones lo confirma: '+modelos+' modelos.</div>';}
+  q('#l122-pre').addEventListener('change',()=>{const v=q('#l122-pre').value;if(v!=='mia'){q('#l122-txt').value=PRE[v];convertir();}});
+  q('#l122-txt').addEventListener('input',()=>{q('#l122-pre').value='mia';});
+  q('#l122-conv').addEventListener('click',convertir);
+  q('#l122-bus').addEventListener('click',buscar);
+  // ---------- modo B ----------
+  const PT={P:[90,70],M:[290,130],B:[610,70],R:[470,210],C:[130,230],V:[290,290],D:[170,390],E:[490,390]};
+  const NOM={C:'Centro',P:'Puerto',M:'Mirador',V:'La Vega',D:'El Prado',R:'San Rafael',E:'Los Cedros',B:'Bellavista'};
+  const AV=[['C','P',3],['C','M',2],['C','V',4],['C','D',5],['P','M',4],['P','B',6],['M','V',3],['V','D',2],['V','R',4],['D','E',3],['R','E',5],['R','B',2],['E','B',6],['M','R',7]];
+  const VS=Object.keys(PT).sort();
+  const es=new Set(AV.map(([a,b])=>a+b).concat(AV.map(([a,b])=>b+a)));
+  const adjB=(a,b)=>es.has(a+b);
+  const COMP=[];VS.forEach((a,i)=>VS.slice(i+1).forEach(b=>{if(!adjB(a,b))COMP.push([a,b]);}));
+  let S=new Set(['B','E','R']);
+  function dibujarB(){
+    const comp=q('#l122-comp').checked;const ar=comp?COMP.map(([a,b])=>[a,b,null]):AV;let h='';
+    ar.forEach(([a,b,w])=>{const A=PT[a],B=PT[b];const on=S.has(a)&&S.has(b);
+      h+='<path d="M'+(A[0]+40)+' '+(A[1]+10)+'L'+(B[0]+40)+' '+(B[1]+10)+'" style="stroke:'+(on?'var(--c-apl)':comp?'var(--c-tra)':'var(--muted)')+';stroke-width:'+(on?4:comp?1.6:2)+';opacity:'+(comp?.6:1)+(comp?';stroke-dasharray:5 4':'')+'" fill="none"/>';
+      if(w&&!comp)h+='<text x="'+((A[0]+B[0])/2+40)+'" y="'+((A[1]+B[1])/2+8)+'" text-anchor="middle" style="fill:var(--muted);font:500 11px var(--f-mono);paint-order:stroke;stroke:var(--card);stroke-width:4px">'+w+'</text>';});
+    VS.forEach(v=>{const p=PT[v],on=S.has(v);
+      h+='<g class="l122-nodo" data-v="'+v+'"><circle cx="'+(p[0]+40)+'" cy="'+(p[1]+10)+'" r="24" style="fill:'+(on?'var(--c-apl-s)':'var(--card)')+';stroke:'+(on?'var(--c-apl)':'var(--c-red)')+';stroke-width:'+(on?3.4:1.8)+'"/><text x="'+(p[0]+40)+'" y="'+(p[1]+16)+'" text-anchor="middle" style="fill:'+(on?'var(--c-apl)':'var(--c-red)')+';font:700 17px var(--f-mono);pointer-events:none">'+v+'</text><text x="'+(p[0]+40)+'" y="'+(p[1]+(v==='D'||v==='E'||v==='V'?52:-22))+'" text-anchor="middle" style="fill:var(--muted);font:500 11px var(--f-display);pointer-events:none">'+NOM[v]+'</text></g>';});
+    q('#l122-sb').innerHTML=h;lecturaB();}
+  function lecturaB(){
+    const s=[...S].sort(),r=VS.filter(v=>!S.has(v));
+    const pares=[];s.forEach((a,i)=>s.slice(i+1).forEach(b=>pares.push([a,b])));
+    const clique=pares.every(([a,b])=>adjB(a,b));
+    const indep=pares.every(([a,b])=>!adjB(a,b));
+    const cobG=AV.every(([a,b])=>S.has(a)||S.has(b));
+    const cobGr=AV.every(([a,b])=>r.includes(a)||r.includes(b));
+    const cobC=COMP.every(([a,b])=>r.includes(a)||r.includes(b));
+    const si=x=>x?'<span class="ok">sí</span>':'<span class="warn">no</span>';
+    q('#l122-out').innerHTML='<div>Conjunto elegido S = {'+(s.join(', ')||'∅')+'} ('+s.length+' barrios); el resto, V∖S = {'+(r.join(', ')||'∅')+'}.</div>'
+      +'<div>¿S es una clique de la ciudad? '+si(clique)+' ('+pares.length+' pares, todos avenidas). ¿Es un conjunto independiente (ninguna avenida entre ellos)? '+si(indep)+'.</div>'
+      +'<div>¿S es una cobertura de vértices (toda avenida toca a S)? '+si(cobG)+'. ¿V∖S lo es? '+si(cobGr)+'. Coinciden siempre: S es independiente si y solo si V∖S es cobertura.</div>'
+      +'<div>La reducción de clique a cobertura: S es clique de la ciudad ('+si(clique)+') si y solo si V∖S es cobertura del <b>complemento</b> ('+si(cobC)+'). El complemento tiene '+COMP.length+' de los 28 pares.</div>';}
+  q('#l122-sb').addEventListener('click',e=>{const g=e.target.closest('.l122-nodo');if(!g)return;const v=g.dataset.v;if(S.has(v))S.delete(v);else S.add(v);dibujarB();});
+  q('#l122-cl').addEventListener('click',()=>{S=new Set(['B','E','R']);dibujarB();});
+  q('#l122-cb').addEventListener('click',()=>{S=new Set(['B','C','D','M','R']);dibujarB();});
+  q('#l122-lim').addEventListener('click',()=>{S=new Set();dibujarB();});
+  q('#l122-comp').addEventListener('change',dibujarB);
+  function modo(m){q('#l122-pa').hidden=m!=='a';q('#l122-pb').hidden=m!=='b';q('#l122-ma').classList.toggle('on',m==='a');q('#l122-mb').classList.toggle('on',m==='b');
+    if(m==='a')convertir();else dibujarB();}
+  q('#l122-ma').addEventListener('click',()=>modo('a'));
+  q('#l122-mb').addEventListener('click',()=>modo('b'));
+  q('#l122-txt').value=PRE.mir;
+  modo('a');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Expresiones regulares · Teoría de la computación · Teoría de la computación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="expresiones-regulares">
+<header class="topbar"><a class="brand" href="index.html">Teoría de la <b>computación</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 04 DE 13</span><h1>Expresiones regulares y el teorema de Kleene</h1><p class="lede">Cualquiera que haya buscado «colour o color» en un editor, o escrito un filtro en una línea de comandos, ha usado una expresión regular. Detrás hay una teoría limpia: las expresiones regulares y los autómatas finitos describen exactamente los mismos lenguajes, y se pasa de una forma a la otra con dos algoritmos que se pueden dibujar y ejecutar. Este capítulo demuestra esa equivalencia, mira qué agregaron los lenguajes de programación y explica por qué una expresión inocente puede dejar un servidor sin responder.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Unión, concatenación y estrella</h2><div class="prose"><p>Para buscar en un texto «color» o «colour», no escribes dos búsquedas: escribes un <b>patrón</b> que describe las dos, <code>colou?r</code>. Un patrón así es una receta para fabricar cadenas con tres movimientos: elegir entre alternativas, pegar trozos uno tras otro y repetir. En 1968, <b>Ken Thompson</b> llevó la idea al editor QED (<i>Quick Editor</i>) y, en los años setenta, a <code>ed</code>, donde el comando <code>g/re/p</code> (<i>global / regular expression / print</i>, o «imprime todas las líneas que encajen») terminó convertido en el programa <code>grep</code>. Hoy están en casi todo lenguaje, editor y base de datos.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una <b>expresión regular</b> (<i>regular expression</i>, a veces <i>regex</i>) es una receta de tres verbos para fabricar cadenas: <b>elige</b> una de varias, <b>pega</b> una después de otra y <b>repite</b> tantas veces como quieras, incluso cero. «Un teléfono es uno de varios códigos de área seguido de siete dígitos» es una expresión regular escrita en castellano; el programador escribe esa receta con símbolos: <code>|</code> para elegir, yuxtaposición para pegar y <code>*</code> para repetir.</p></div><div class="enunciado enunciado-definicion" id="c4-def-regex"><p class="enunciado-t"><b>Definición 4.1</b> <span class="nombre">(expresión regular)</span></p><p>Sea <span class="math">\Sigma</span> un alfabeto. Las <b>expresiones regulares</b> sobre <span class="math">\Sigma</span> y los lenguajes que describen se definen por recursión:</p><ul><li><span class="math">\emptyset</span> es una expresión regular, y <span class="math">L(\emptyset) = \emptyset</span>;</li><li><span class="math">\varepsilon</span> es una expresión regular, y <span class="math">L(\varepsilon) = \{\varepsilon\}</span>;</li><li>cada <span class="math">a \in \Sigma</span> es una expresión regular, y <span class="math">L(a) = \{a\}</span>;</li><li>si <span class="math">R_1</span> y <span class="math">R_2</span> lo son, también <span class="math">(R_1 \cup R_2)</span>, con <span class="math">L(R_1 \cup R_2) = L(R_1) \cup L(R_2)</span> (<b>unión</b>, <i>union</i>);</li><li>también <span class="math">(R_1 R_2)</span>, con <span class="math">L(R_1 R_2) = L(R_1) \circ L(R_2)</span> (<b>concatenación</b>, <i>concatenation</i>);</li><li>también <span class="math">(R_1^*)</span>, con <span class="math">L(R_1^*) = L(R_1)^*</span> (<b>estrella de Kleene</b>, <i>Kleene star</i>).</li></ul></div><div class="prose"><p>Para no llenar de paréntesis, la estrella manda sobre la concatenación y esta sobre la unión: <span class="math">a \cup bc^*</span> es <span class="math">a \cup (b(c^*))</span>. En la teoría se escribe <span class="math">\cup</span> y en el código la barra <code>|</code>: <span class="math">(a \cup b)^*abb</span> y <code>(a|b)*abb</code> son la misma expresión. Dos abreviaturas aparecen en todas partes: <span class="math">R^+ = RR^*</span> (una o más veces) y <span class="math">R? = R \cup \varepsilon</span> (opcional).</p><p>Algunos ejemplos sobre <span class="math">\{a, b\}</span> y <span class="math">\{0, 1\}</span>:</p><div class="tbl"><table><thead><tr><th>Expresión</th><th>Lenguaje</th></tr></thead><tbody><tr><td><span class="math">(a \cup b)^*abb</span></td><td>las cadenas que terminan en <span class="math">abb</span> (la expresión que seguiremos en todo el capítulo)</td></tr><tr><td><span class="math">\varepsilon \cup (0 \cup 1)^*0</span></td><td>los binarios de valor par (terminan en 0, o son vacíos)</td></tr><tr><td><span class="math">(0 \cup 1)^*1(0 \cup 1)(0 \cup 1)</span></td><td>las cadenas cuyo tercer símbolo desde el final es 1: el lenguaje <span class="math">L_3</span> del <a href="03-no-determinismo.html">capítulo 3</a></td></tr><tr><td><span class="math">b^*(ab^*ab^*)^*</span></td><td>las cadenas con un número par de <span class="math">a</span></td></tr></tbody></table></div><p>Dos expresiones distintas pueden describir el mismo lenguaje, y se simplifican con leyes como <span class="math">R \cup \emptyset = R</span>, <span class="math">R\varepsilon = R</span>, <span class="math">R\emptyset = \emptyset</span>, <span class="math">(R^*)^* = R^*</span> y <span class="math">(R \cup S)^* = (R^*S^*)^*</span> (el ejercicio 4). Decidir si dos expresiones son equivalentes se hace pasando a autómatas, en el <a href="05-limites-de-lo-regular.html">capítulo 5</a>.</p></div></section>
+<section><h2>El teorema de Kleene: expresiones y autómatas son equivalentes</h2><div class="prose"><p>El nombre «regular» no es casual. <b>Stephen Kleene</b> introdujo en 1951, en un informe de la corporación RAND (<i>Research ANd Development</i>, un centro de investigación de Estados Unidos) publicado en 1956, los «eventos regulares» para describir qué podía reconocer una red de neuronas simplificadas, las de McCulloch y Pitts, y probó que eran justo los que reconoce un autómata finito. Dicho con nuestro vocabulario:</p></div><div class="enunciado enunciado-teorema" id="c4-teo-kleene"><p class="enunciado-t"><b>Teorema 4.2</b> <span class="nombre">(de Kleene)</span></p><p>Para un lenguaje <span class="math">L</span> sobre <span class="math">\Sigma</span> son equivalentes:</p><ol class="steps"><li><span><span class="math">L</span> lo reconoce un AFD (autómata finito determinista, <i>DFA</i>).</span></li><li><span><span class="math">L</span> lo reconoce un AFN (autómata finito no determinista, <i>NFA</i>, con transiciones <span class="math">\varepsilon</span>).</span></li><li><span><span class="math">L = L(R)</span> para alguna expresión regular <span class="math">R</span>.</span></li></ol></div><div class="prose"><p>La prueba es un ciclo de tres flechas, y ya tenemos una: (1) implica (2) porque un AFD es un AFN, y (2) implica (1) por la construcción de subconjuntos de Rabin y Scott (<a href="03-no-determinismo.html">capítulo 3</a>). Faltan las otras dos. De la expresión al autómata (3 implica 2), la <b>construcción de Thompson</b>; del autómata a la expresión (1 implica 3), la <b>eliminación de estados</b>. Las dos están en las secciones siguientes y la demostración se cierra al final de la cuarta.</p></div><figure class="fig fig-esquema" id="04-diagrama-1"><div class="lienzo"><svg viewBox="0 0 900 420" style="min-width:700px" role="img" aria-label="Triángulo del teorema de Kleene. Arriba, la expresión regular, con el ejemplo (a o b) estrella abb. Abajo a la izquierda, el AFN, que para ese ejemplo tiene once estados. Abajo a la derecha, el AFD, que tiene cinco estados y cuyo mínimo tiene cuatro. Tres flechas cierran el ciclo: de la expresión al AFN por la construcción de Thompson, del AFN al AFD por subconjuntos y del AFD a la expresión por eliminación de estados. Una cuarta flecha dice que todo AFD ya es un AFN. Los tres describen los mismos lenguajes: los regulares.">
+<defs><marker id="c4d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c4d1-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="c4d1-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c4d1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c4d1-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c4d1-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<rect x="310" y="30" width="280" height="100" rx="14" class="c-apl"/>
+<text x="450" y="62" class="t t-xs t-b k-apl" text-anchor="middle">EXPRESIÓN REGULAR</text>
+<text x="450" y="92" class="t t-b t-mono" text-anchor="middle">(a|b)*abb</text>
+<text x="450" y="114" class="t t-s t-m" text-anchor="middle">una descripción por escrito</text>
+<rect x="30" y="290" width="280" height="100" rx="14" class="c-red"/>
+<text x="170" y="322" class="t t-xs t-b k-red" text-anchor="middle">AFN</text>
+<text x="170" y="352" class="t t-b" text-anchor="middle">11 estados con ε</text>
+<text x="170" y="374" class="t t-s t-m" text-anchor="middle">una máquina que adivina</text>
+<rect x="590" y="290" width="280" height="100" rx="14" class="c-enl"/>
+<text x="730" y="322" class="t t-xs t-b k-enl" text-anchor="middle">AFD</text>
+<text x="730" y="352" class="t t-b" text-anchor="middle">5 estados (mínimo, 4)</text>
+<text x="730" y="374" class="t t-s t-m" text-anchor="middle">una máquina que decide</text>
+<path d="M350.0 130.0Q296.9 230.5 201.7 289.0" class="ln" style="stroke:var(--c-apl);stroke-width:2" marker-end="url(#c4d1-p)"/>
+<text x="190" y="190" class="t t-s t-b k-apl" text-anchor="end">Thompson (1968)</text>
+<text x="190" y="207" class="t t-s t-m" text-anchor="end">expresión → AFN</text>
+<path d="M310.0 340.0L588.0 340.0" class="ln" style="stroke:var(--c-red);stroke-width:2" marker-end="url(#c4d1-b)"/>
+<text x="450" y="326" class="t t-s t-b k-red" text-anchor="middle">subconjuntos</text>
+<text x="450" y="311" class="t t-xs t-m" text-anchor="middle">Rabin y Scott (1959)</text>
+<path d="M590.0 360.0L312.0 360.0" class="ln" style="stroke:var(--muted);stroke-width:1.2" marker-end="url(#c4d1-m)"/>
+<text x="450" y="378" class="t t-s t-m" text-anchor="middle">un AFD ya es un AFN</text>
+<path d="M730.0 290.0Q620.1 232.4 551.1 131.7" class="ln" style="stroke:var(--c-enl);stroke-width:2" marker-end="url(#c4d1-g)"/>
+<text x="710" y="190" class="t t-s t-b k-enl" text-anchor="start">eliminación de estados</text>
+<text x="710" y="207" class="t t-s t-m" text-anchor="start">AFD → expresión</text>
+<text x="450" y="242" class="t t-s t-b" text-anchor="middle">los mismos lenguajes:</text>
+<text x="450" y="260" class="t t-s t-b" text-anchor="middle">los regulares</text>
+</svg></div><figcaption><b>El triángulo de Kleene.</b> Tres descripciones del mismo lenguaje: la expresión regular de arriba, con <span class="math">(a|b)^*abb</span> de ejemplo; el AFN de abajo a la izquierda, que para ese ejemplo tiene 11 estados; y el AFD de abajo a la derecha, que tiene 5 (y su mínimo, 4). La flecha de la expresión al AFN es la construcción de Thompson; la del AFN al AFD, la de subconjuntos; y la del AFD a la expresión, la eliminación de estados. Una flecha más chica dice que todo AFD ya es un AFN.</figcaption></figure><div class="prose"><p>Una consecuencia práctica: los regulares se cierran bajo unión, concatenación y estrella (<a href="03-no-determinismo.html">capítulo 3</a>) y bajo intersección y complemento (<a href="02-automatas-finitos.html">capítulo 2</a>), así que <b>cualquier combinación de esas operaciones sigue siendo regular</b>, y se ejecuta con una tabla finita.</p></div></section>
+<section><h2>La construcción de Thompson: de la expresión al AFN</h2><div class="prose"><p>La construcción de <b>Ken Thompson</b> (1968, <i>Regular expression search algorithm</i>, en <i>Communications of the ACM</i>) es una receta de piezas de armar: una pieza para cada tipo de expresión, que se ensamblan siguiendo la estructura de la expresión. Cada pieza tiene un solo estado inicial y un solo estado final, y entre ellas se unen con transiciones <span class="math">\varepsilon</span>.</p></div><div class="enunciado enunciado-definicion" id="c4-def-thompson"><p class="enunciado-t"><b>Definición 4.3</b> <span class="nombre">(la construcción de Thompson)</span></p><p>Para una expresión <span class="math">R</span>, el AFN <span class="math">N(R)</span> se arma por recursión en <span class="math">R</span>, con un solo inicial <span class="math">i</span> y un solo final <span class="math">f</span>:</p><ul><li><b>símbolo <span class="math">a</span></b>: una flecha <span class="math">i \xrightarrow{a} f</span>; <b>cadena vacía <span class="math">\varepsilon</span></b>: una flecha <span class="math">i \xrightarrow{\varepsilon} f</span>; <b><span class="math">\emptyset</span></b>: dos estados sin flechas;</li><li><b>unión <span class="math">R \cup S</span></b>: un inicial nuevo con flechas <span class="math">\varepsilon</span> al inicial de <span class="math">N(R)</span> y al de <span class="math">N(S)</span>, y un final nuevo al que llegan por <span class="math">\varepsilon</span> los finales de ambos;</li><li><b>concatenación <span class="math">RS</span></b>: el final de <span class="math">N(R)</span> y el inicial de <span class="math">N(S)</span> se identifican: son un solo estado;</li><li><b>estrella <span class="math">R^*</span></b>: un inicial y un final nuevos, con flecha <span class="math">\varepsilon</span> del inicial nuevo al de <span class="math">N(R)</span> y del final de <span class="math">N(R)</span> al final nuevo, una flecha <span class="math">\varepsilon</span> de vuelta del final de <span class="math">N(R)</span> al inicial de <span class="math">N(R)</span> (repetir) y una flecha <span class="math">\varepsilon</span> directa del inicial nuevo al final nuevo (cero veces).</li></ul></div><figure class="fig fig-esquema" id="04-diagrama-2"><div class="lienzo"><svg viewBox="0 0 900 520" style="min-width:760px" role="img" aria-label="Las cinco piezas de la construcción de Thompson. Símbolo a: un estado inicial, una flecha con a y un estado final. Cadena vacía: lo mismo con una flecha épsilon. Unión R o S: un estado inicial nuevo con épsilon hacia el inicial de R y de S, y de los finales de R y de S épsilon hacia un final nuevo. Concatenación RS: el final de R es el inicial de S, un solo estado compartido. Estrella R estrella: un inicial y un final nuevos, épsilon hacia el inicial de R, épsilon de vuelta desde el final de R al inicial de R y al final nuevo, y épsilon directo del inicial nuevo al final nuevo.">
+<defs><marker id="c4d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c4d2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="c4d2-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c4d2-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c4d2-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c4d2-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<rect x="10" y="10" width="280" height="150" rx="10" class="caja" style="fill:none"/>
+<text x="26" y="34" class="t t-xs t-b k-red" text-anchor="start">SÍMBOLO a</text>
+<circle cx="70" cy="92" r="14" class="caja"/>
+<text x="70" y="96" class="t t-b t-mono" text-anchor="middle">i</text>
+<path d="M26 92L55 92" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c4d2-b)"/>
+<circle cx="220" cy="92" r="18" class="c-enl"/>
+<circle cx="220" cy="92" r="14" class="c-enl"/>
+<text x="220" y="96" class="t t-b t-mono" text-anchor="middle">f</text>
+<path d="M84.0 92.0L200.0 92.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d2-b)"/>
+<text x="143.5" y="84" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">a</text>
+<text x="150" y="135" class="t t-s t-m" text-anchor="middle">reconoce exactamente la cadena a</text>
+<rect x="310" y="10" width="280" height="150" rx="10" class="caja" style="fill:none"/>
+<text x="326" y="34" class="t t-xs t-b k-red" text-anchor="start">CADENA VACÍA ε</text>
+<circle cx="370" cy="92" r="14" class="caja"/>
+<text x="370" y="96" class="t t-b t-mono" text-anchor="middle">i</text>
+<path d="M326 92L355 92" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c4d2-b)"/>
+<circle cx="520" cy="92" r="18" class="c-enl"/>
+<circle cx="520" cy="92" r="14" class="c-enl"/>
+<text x="520" y="96" class="t t-b t-mono" text-anchor="middle">f</text>
+<path d="M384.0 92.0L500.0 92.0" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d2-p)"/>
+<text x="443.5" y="84" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<text x="450" y="135" class="t t-s t-m" text-anchor="middle">reconoce exactamente la cadena vacía</text>
+<rect x="610" y="10" width="280" height="250" rx="10" class="caja" style="fill:none"/>
+<text x="626" y="34" class="t t-xs t-b k-red" text-anchor="start">UNIÓN R | S</text>
+<circle cx="650" cy="135" r="14" class="caja"/>
+<text x="650" y="139" class="t t-b t-mono" text-anchor="middle">i</text>
+<path d="M606 135L635 135" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c4d2-b)"/>
+<rect x="715" y="62" width="70" height="40" rx="12" class="c-red"/>
+<text x="750" y="87" class="t t-b k-red" text-anchor="middle">R</text>
+<rect x="715" y="168" width="70" height="40" rx="12" class="c-red"/>
+<text x="750" y="193" class="t t-b k-red" text-anchor="middle">S</text>
+<circle cx="850" cy="135" r="18" class="c-enl"/>
+<circle cx="850" cy="135" r="14" class="c-enl"/>
+<text x="850" y="139" class="t t-b t-mono" text-anchor="middle">f</text>
+<path d="M660.9 126.2L713.4 83.3" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d2-p)"/>
+<text x="676.825" y="102.604" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M660.9 143.8L713.4 186.7" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d2-p)"/>
+<text x="676.825" y="177.396" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M785.0 82.0L834.5 122.4" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d2-p)"/>
+<text x="823.625" y="101.34" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M785.0 188.0L834.5 147.6" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d2-p)"/>
+<text x="823.625" y="178.66" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<rect x="10" y="280" width="430" height="230" rx="10" class="caja" style="fill:none"/>
+<text x="26" y="304" class="t t-xs t-b k-red" text-anchor="start">CONCATENACIÓN R S</text>
+<circle cx="60" cy="395" r="14" class="caja"/>
+<text x="60" y="399" class="t t-b t-mono" text-anchor="middle">i</text>
+<path d="M16 395L45 395" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c4d2-b)"/>
+<rect x="100" y="372" width="90" height="46" rx="12" class="c-red"/>
+<text x="145" y="400" class="t t-b k-red" text-anchor="middle">R</text>
+<circle cx="235" cy="395" r="14" class="c-tra"/>
+<text x="235" y="399" class="t t-b t-mono" text-anchor="middle">m</text>
+<rect x="280" y="372" width="90" height="46" rx="12" class="c-red"/>
+<text x="325" y="400" class="t t-b k-red" text-anchor="middle">S</text>
+<circle cx="400" cy="395" r="18" class="c-enl"/>
+<circle cx="400" cy="395" r="14" class="c-enl"/>
+<text x="400" y="399" class="t t-b t-mono" text-anchor="middle">f</text>
+<path d="M74.0 395.0L98.0 395.0" class="ln" style="stroke:var(--muted);stroke-width:1.5" marker-end="url(#c4d2-m)"/>
+<path d="M190.0 395.0L219.0 395.0" class="ln" style="stroke:var(--muted);stroke-width:1.5" marker-end="url(#c4d2-m)"/>
+<path d="M249.0 395.0L278.0 395.0" class="ln" style="stroke:var(--muted);stroke-width:1.5" marker-end="url(#c4d2-m)"/>
+<path d="M370.0 395.0L380.0 395.0" class="ln" style="stroke:var(--muted);stroke-width:1.5" marker-end="url(#c4d2-m)"/>
+<text x="235" y="450" class="t t-s t-m" text-anchor="middle">el final de R y el inicial de S son un solo estado, m</text>
+<text x="235" y="470" class="t t-s t-m" text-anchor="middle">(no se agrega ninguna transición ε)</text>
+<rect x="460" y="280" width="430" height="230" rx="10" class="caja" style="fill:none"/>
+<text x="476" y="304" class="t t-xs t-b k-red" text-anchor="start">ESTRELLA R*</text>
+<circle cx="500" cy="385" r="14" class="caja"/>
+<text x="500" y="389" class="t t-b t-mono" text-anchor="middle">i</text>
+<path d="M456 385L485 385" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c4d2-b)"/>
+<rect x="580" y="362" width="90" height="46" rx="12" class="c-red"/>
+<text x="625" y="390" class="t t-b k-red" text-anchor="middle">R</text>
+<circle cx="790" cy="385" r="18" class="c-enl"/>
+<circle cx="790" cy="385" r="14" class="c-enl"/>
+<text x="790" y="389" class="t t-b t-mono" text-anchor="middle">f</text>
+<path d="M514.0 385.0L578.0 385.0" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d2-p)"/>
+<text x="543" y="377" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M670.0 385.0L770.0 385.0" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d2-p)"/>
+<text x="725" y="377" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M655 362C660 318 590 318 595 360" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d2-p)"/>
+<text x="625" y="326" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M511.2 407.5Q645.0 509.0 774.1 411.1" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d2-p)"/>
+<text x="643.805" y="457.137" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<text x="675" y="500" class="t t-s t-m" text-anchor="middle">repetir R: la flecha de arriba vuelve; la de abajo permite cero veces</text>
+</svg></div><figcaption><b>Las cinco piezas de Thompson.</b> Símbolo <span class="math">a</span>: dos estados unidos por una flecha con <span class="math">a</span>. Cadena vacía: lo mismo con una flecha <span class="math">\varepsilon</span>. Unión <span class="math">R \mid S</span>: un inicial nuevo que se bifurca por <span class="math">\varepsilon</span> hacia <span class="math">R</span> y hacia <span class="math">S</span>, y un final nuevo adonde confluyen. Concatenación <span class="math">RS</span>: <span class="math">R</span> y <span class="math">S</span> comparten el estado de unión <span class="math">m</span>, sin flechas nuevas. Estrella <span class="math">R^*</span>: inicial y final nuevos, la flecha <span class="math">\varepsilon</span> de vuelta de <span class="math">R</span> a sí misma, y el atajo de cero repeticiones.</figcaption></figure><div class="enunciado enunciado-lema" id="c4-lema-thompson"><p class="enunciado-t"><b>Lema 4.4</b> <span class="nombre">(la construcción de Thompson es correcta)</span></p><p>Para toda expresión <span class="math">R</span>, <span class="math">N(R)</span> cumple: (a) <span class="math">L(N(R)) = L(R)</span>; (b) no entra ninguna flecha a su estado inicial ni sale ninguna de su estado final, en el propio <span class="math">N(R)</span>; (c) tiene a lo sumo <span class="math">2|R|</span> estados, donde <span class="math">|R|</span> es el número de símbolos, de <span class="math">\varepsilon</span> y de operadores de <span class="math">R</span>, y de cada estado salen a lo sumo dos flechas.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c4-lema-thompson">Lema 4.4</a></summary><p>Por inducción estructural. Las piezas del símbolo, de <span class="math">\varepsilon</span> y de <span class="math">\emptyset</span> cumplen (a), (b) y (c) a la vista (dos estados, <span class="math">|R| = 1</span>). Supongamos el lema para <span class="math">N(R)</span> y <span class="math">N(S)</span>.</p><p><b>Unión.</b> Un camino aceptado empieza en el inicial nuevo, que solo tiene salidas; elige <span class="math">N(R)</span> o <span class="math">N(S)</span> y, por (b), una vez dentro no puede salir salvo por el final de esa pieza, de donde salta al final nuevo. Lee entonces una cadena de <span class="math">L(R)</span> o de <span class="math">L(S)</span>; y cada cadena de esos lenguajes da un camino. <b>Concatenación.</b> El estado común <span class="math">m</span> es el final de <span class="math">N(R)</span>, que por (b) no tiene salidas dentro de <span class="math">N(R)</span>, y el inicial de <span class="math">N(S)</span>, que por (b) no tiene entradas dentro de <span class="math">N(S)</span>. Entonces todo camino de <span class="math">N(RS)</span> pasa por <span class="math">m</span> de un solo modo: primero un camino de <span class="math">N(R)</span> hasta <span class="math">m</span>, luego uno de <span class="math">N(S)</span> desde <span class="math">m</span>, y lee <span class="math">xy</span> con <span class="math">x \in L(R)</span> y <span class="math">y \in L(S)</span>. <b>Estrella.</b> Un camino aceptado, o salta directo al final nuevo (y lee <span class="math">\varepsilon</span>), o entra a <span class="math">N(R)</span>, lo recorre hasta su final (leyendo una cadena <span class="math">x_1 \in L(R)</span>) y ahí elige entre salir o volver al inicial de <span class="math">N(R)</span> para otra vuelta, que lee <span class="math">x_2</span>, y así. Lee <span class="math">x_1 \cdots x_k</span> con cada <span class="math">x_j \in L(R)</span>, y <span class="math">k \ge 0</span>; y cada cadena de <span class="math">L(R)^*</span> da un camino. Así vale (a). La propiedad (b) se ve en cada construcción: los estados nuevos tienen entradas solo desde fuera o salidas solo hacia fuera, y los demás no cambian.</p><p>Para (c), sea <span class="math">n(R)</span> el número de estados. Símbolo, <span class="math">\varepsilon</span> y <span class="math">\emptyset</span> tienen 2, con <span class="math">|R| = 1</span>. La unión tiene <span class="math">n(R) + n(S) + 2 \le 2|R| + 2|S| + 2 = 2(|R| + |S| + 1)</span>. La concatenación, <span class="math">n(R) + n(S) - 1 \le 2(|R| + |S| + 1)</span>. La estrella, <span class="math">n(R) + 2 \le 2(|R| + 1)</span>. Las salidas: un estado nuevo de la unión o de la estrella tiene a lo sumo dos, y los demás conservan las que tenían, salvo el final de <span class="math">N(R)</span> dentro de una estrella, que no tenía ninguna y recibe exactamente dos: la vuelta y la salida. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Así, el AFN de una expresión de tamaño <span class="math">|R|</span> se construye en tiempo lineal. Para <span class="math">(a \cup b)^*abb</span> la construcción da <b>11 estados</b>, numerados de 0 a 10 en el orden en que se crean. Se arma así: <span class="math">a</span> y <span class="math">b</span> (2 estados cada uno); su unión (6); la estrella (8); luego <span class="math">a</span>, <span class="math">b</span>, <span class="math">b</span> pegadas por concatenación, que suman un estado cada una (9, 10, 11). Las transiciones son las que listamos en el <a href="03-no-determinismo.html">capítulo 3</a>: las <span class="math">\varepsilon</span> de 0 a 1 y 7, de 1 a 2 y 4, de 3 y 5 a 6, y de 6 a 1 y 7; y con símbolo, <span class="math">2 \xrightarrow{a} 3</span>, <span class="math">4 \xrightarrow{b} 5</span>, <span class="math">7 \xrightarrow{a} 8</span>, <span class="math">8 \xrightarrow{b} 9</span> y <span class="math">9 \xrightarrow{b} 10</span>.</p></div><figure class="fig fig-esquema" id="04-diagrama-3"><div class="lienzo"><svg viewBox="0 0 900 340" style="min-width:760px" role="img" aria-label="El AFN de once estados, numerados de 0 a 10, que la construcción de Thompson da para (a o b) estrella abb. El estado 0 es el inicial y el 10 el final. Las transiciones épsilon van de 0 a 1 y a 7, de 1 a 2 y a 4, de 3 y de 5 a 6, y de 6 a 1 y a 7. Con símbolo: de 2 a 3 con a, de 4 a 5 con b, de 7 a 8 con a, de 8 a 9 con b y de 9 a 10 con b. Los estados de 1 a 6 forman la unión de a y b; los de 0 a 7, la estrella; los de 7 a 10 son las letras a, b, b.">
+<defs><marker id="c4d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c4d3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="c4d3-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c4d3-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c4d3-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c4d3-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<path d="M66.0 150.0L132.0 150.0" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d3-p)"/>
+<text x="99.5" y="144" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M163.4 141.3L234.9 94.8" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d3-p)"/>
+<text x="199.581" y="111.772" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M266.0 85.0L322.0 85.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d3-b)"/>
+<text x="294.5" y="79" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">a</text>
+<path d="M163.4 158.7L234.9 205.2" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d3-p)"/>
+<text x="199.581" y="176.228" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M266.0 215.0L322.0 215.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d3-b)"/>
+<text x="294.5" y="209" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">b</text>
+<path d="M353.0 94.4L415.4 139.5" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d3-p)"/>
+<text x="384.595" y="111.207" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M353.0 205.6L415.4 160.5" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d3-p)"/>
+<text x="384.595" y="176.793" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M446.0 150.0L512.0 150.0" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d3-p)"/>
+<text x="479.5" y="144" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M421.7 136.3Q290.0 -80.0 159.4 134.6" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d3-p)"/>
+<text x="290.26" y="27.7393" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M61.1 161.5Q290.0 400.0 517.5 163.0" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d3-p)"/>
+<text x="289.654" y="281.132" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M546.0 150.0L612.0 150.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d3-b)"/>
+<text x="579.5" y="144" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">a</text>
+<path d="M646.0 150.0L712.0 150.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d3-b)"/>
+<text x="679.5" y="144" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">b</text>
+<path d="M746.0 150.0L812.0 150.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d3-b)"/>
+<text x="779.5" y="144" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">b</text>
+<circle cx="50" cy="150" r="16" class="c-red"/>
+<text x="50" y="154" class="t t-b t-mono" text-anchor="middle">0</text>
+<path d="M4 150L33 150" class="ln s-red" style="stroke-width:1.6" marker-end="url(#c4d3-b)"/>
+<circle cx="150" cy="150" r="16" class="caja"/>
+<text x="150" y="154" class="t t-b t-mono" text-anchor="middle">1</text>
+<circle cx="250" cy="85" r="16" class="caja"/>
+<text x="250" y="89" class="t t-b t-mono" text-anchor="middle">2</text>
+<circle cx="340" cy="85" r="16" class="caja"/>
+<text x="340" y="89" class="t t-b t-mono" text-anchor="middle">3</text>
+<circle cx="250" cy="215" r="16" class="caja"/>
+<text x="250" y="219" class="t t-b t-mono" text-anchor="middle">4</text>
+<circle cx="340" cy="215" r="16" class="caja"/>
+<text x="340" y="219" class="t t-b t-mono" text-anchor="middle">5</text>
+<circle cx="430" cy="150" r="16" class="caja"/>
+<text x="430" y="154" class="t t-b t-mono" text-anchor="middle">6</text>
+<circle cx="530" cy="150" r="16" class="caja"/>
+<text x="530" y="154" class="t t-b t-mono" text-anchor="middle">7</text>
+<circle cx="630" cy="150" r="16" class="caja"/>
+<text x="630" y="154" class="t t-b t-mono" text-anchor="middle">8</text>
+<circle cx="730" cy="150" r="16" class="caja"/>
+<text x="730" y="154" class="t t-b t-mono" text-anchor="middle">9</text>
+<circle cx="830" cy="150" r="20" class="c-enl"/>
+<circle cx="830" cy="150" r="16" class="c-enl"/>
+<text x="830" y="154" class="t t-b t-mono" text-anchor="middle">10</text>
+<rect x="130" y="30" width="320" height="215" rx="12" class="caja" style="fill:none;stroke-dasharray:4 4;opacity:.0"/>
+<text x="290" y="326" class="t t-s t-b t-mono k-apl" text-anchor="middle">(a|b)*</text>
+<path d="M40 306L520 306" class="ln s-apl" style="stroke-width:2"/>
+<path d="M540 306L620 306" class="ln s-red" style="stroke-width:2"/>
+<text x="580" y="326" class="t t-s t-b t-mono k-red" text-anchor="middle">a</text>
+<path d="M640 306L720 306" class="ln s-red" style="stroke-width:2"/>
+<text x="680" y="326" class="t t-s t-b t-mono k-red" text-anchor="middle">b</text>
+<path d="M740 306L820 306" class="ln s-red" style="stroke-width:2"/>
+<text x="780" y="326" class="t t-s t-b t-mono k-red" text-anchor="middle">b</text>
+</svg></div><figcaption><b>El AFN de <span class="math">(a \cup b)^*abb</span>.</b> Once estados, numerados de 0 a 10; el 0 es el inicial y el 10, de doble círculo, el final. Las flechas punteadas son transiciones <span class="math">\varepsilon</span>. Los estados 1 a 6 son la unión de <span class="math">a</span> (rama de arriba, 2 a 3) y <span class="math">b</span> (rama de abajo, 4 a 5); el arco de 6 a 1 repite la unión y el arco de 0 a 7 permite cero repeticiones: juntos forman la estrella de <span class="math">(a \cup b)</span>, del 0 al 7. Los estados 7, 8, 9 y 10 son las letras <span class="math">a</span>, <span class="math">b</span>, <span class="math">b</span>, y el 7 pertenece a la vez a la estrella y a la primera <span class="math">a</span>.</figcaption></figure><div class="lab" id="04-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Thompson animado: escribe una expresión regular y mira armarse el AFN pieza por pieza</h3></div><p class="hint">Escribe una expresión (con <code>|</code>, <code>*</code>, <code>+</code>, <code>?</code> y paréntesis; <code>ε</code> es la cadena vacía) y pulsa «Paso siguiente», «Reproducir» o mueve el deslizador: cada paso agrega las flechas de una pieza, en azul, en el orden en que se construye. Al final, el laboratorio prueba una cadena y muestra los conjuntos de estados activos. Verifica que <code>(a|b)*abb</code> da 11 estados y 13 flechas.</p><style>
+[id="04-lab-1"] .l41-lienzo{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;min-height:120px}
+[id="04-lab-1"] .l41-lienzo svg{display:block;width:100%;height:auto}
+[id="04-lab-1"] .l41-w{font:500 .95rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;min-width:0;box-sizing:border-box}
+[id="04-lab-1"] .l41-w.mal{border-color:var(--warm);box-shadow:0 0 0 2px var(--warm-soft)}
+[id="04-lab-1"] .l41-pasos{display:flex;flex-wrap:wrap;gap:6px}
+[id="04-lab-1"] .l41-pasos span{font:500 .78rem var(--f-display);padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);opacity:.5;cursor:pointer;max-width:100%}
+[id="04-lab-1"] .l41-pasos span.hecho{opacity:1}
+[id="04-lab-1"] .l41-pasos span.ahora{opacity:1;border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+[id="04-lab-1"] .l41-rango{display:flex;align-items:center;gap:10px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="04-lab-1"] .l41-rango input{flex:1;min-width:0}
+[id="04-lab-1"] .l41-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font:500 .8rem var(--f-display);color:var(--muted)}
+[id="04-lab-1"] .l41-ley i{display:inline-block;width:18px;height:0;margin-right:5px;vertical-align:3px;border-top:3px solid}
+</style>
+<div class="opciones">
+  <label>Expresión regular (| unión, * + ? y paréntesis; ε para la cadena vacía)
+    <input class="l41-w" id="l41-r" type="text" value="(a|b)*abb" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Expresión regular">
+  </label>
+  <label>Cadena para probar el AFN
+    <input class="l41-w" id="l41-w" type="text" value="babb" autocomplete="off" spellcheck="false" aria-label="Cadena a probar">
+  </label>
+</div>
+<div class="btns" id="l41-ej">
+  <button type="button" data-r="(a|b)*abb">(a|b)*abb</button>
+  <button type="button" data-r="a*b*">a*b*</button>
+  <button type="button" data-r="(ab|c)+">(ab|c)+</button>
+  <button type="button" data-r="a(b|ε)c?">a(b|ε)c?</button>
+</div>
+<div class="btns">
+  <button type="button" id="l41-ant">Paso anterior</button>
+  <button type="button" id="l41-sig">Paso siguiente</button>
+  <button type="button" id="l41-play">Reproducir</button>
+  <button type="button" id="l41-todo">Hasta el final</button>
+</div>
+<div class="l41-rango"><span id="l41-kt">Paso 0 de 0</span><input type="range" id="l41-k" min="0" max="0" value="0" aria-label="Paso de la construcción"></div>
+<div class="l41-ley"><span><i style="border-color:var(--accent)"></i>flechas que agrega este paso</span><span><i style="border-color:var(--c-apl);border-top-style:dashed"></i>transición ε</span><span><i style="border-color:var(--muted)"></i>transición con símbolo</span></div>
+<div class="l41-lienzo" id="l41-g"></div>
+<div class="l41-pasos" id="l41-p" aria-label="Los pasos de la construcción"></div>
+<div class="readout texto" id="l41-out" aria-live="polite"><span></span></div>
+<p class="hint">La construcción recorre la expresión de las partes chicas a las grandes: cada símbolo es una flecha, la unión abre dos ramas, la estrella agrega las dos flechas de repetición y la de «cero veces», y la concatenación solo pega un final con un inicio. Haz clic en un paso de la lista para saltar a él. Al final, el AFN recorre tu cadena con todos sus clones.</p></div><div class="prose"><p>Con el AFN de Thompson se puede, como en el <a href="03-no-determinismo.html">capítulo 3</a>, simular los conjuntos activos y decidir si <span class="math">w</span> pertenece en tiempo <span class="math">O(|R| \cdot |w|)</span> (cada estado tiene a lo sumo dos salidas, así que un paso cuesta <span class="math">O(|R|)</span>), o determinizar. Para <span class="math">(a \cup b)^*abb</span>, la construcción de subconjuntos da los cinco estados <span class="math">A</span> a <span class="math">E</span> de la figura 03-2, con <span class="math">A = \{0, 1, 2, 4, 7\}</span> y <span class="math">E = \{1, 2, 4, 5, 6, 7, 10\}</span> como único final; su mínimo tiene 4. Esto cierra la flecha (3 implica 2) del teorema de Kleene.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>De una expresión regular a un AFN y a un AFD</h3></div><p>Vas a escribir un analizador de expresiones regulares y la construcción de Thompson, y a comprobar que para <span class="math">(a \cup b)^*abb</span> salen 11 estados, 5 subconjuntos y un mínimo de 4, y que el AFN coincide con el módulo <code>re</code> de Python en todas las cadenas cortas. Usa la carpeta <code>teoria</code>, el entorno virtual de los capítulos anteriores y los módulos <code>afd.py</code> y <code>afn.py</code>.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este módulo como <code>c04_regex.py</code> (también lo usarán las otras prácticas del capítulo):</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Expresiones regulares mínimas del capítulo 4: análisis, construcción de Thompson y un motor de retroceso.</span>
+<span class="ln"></span>
+<span class="ln">Sintaxis: símbolos sueltos, | (unión), * + ? (estrella, una o más, opcional), paréntesis y ε para la cadena vacía.</span>
+<span class="ln">El árbol es una tupla: ("sym", c), ("eps",), ("cat", A, B), ("alt", A, B), ("star", A).</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">from afn import AFN</span>
+<span class="ln"></span>
+<span class="ln">sys.setrecursionlimit(100000)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def analizar(texto):</span>
+<span class="ln">    """Convierte la expresión en un árbol."""</span>
+<span class="ln">    texto = texto.replace("∪", "|")</span>
+<span class="ln">    pos = [0]</span>
+<span class="ln"></span>
+<span class="ln">    def ver():</span>
+<span class="ln">        return texto[pos[0]] if pos[0] &lt; len(texto) else None</span>
+<span class="ln"></span>
+<span class="ln">    def union():</span>
+<span class="ln">        izq = concatenacion()</span>
+<span class="ln">        while ver() == "|":</span>
+<span class="ln">            pos[0] += 1</span>
+<span class="ln">            izq = ("alt", izq, concatenacion())</span>
+<span class="ln">        return izq</span>
+<span class="ln"></span>
+<span class="ln">    def concatenacion():</span>
+<span class="ln">        res = None</span>
+<span class="ln">        while ver() not in (None, "|", ")"):</span>
+<span class="ln">            pieza = sufijos()</span>
+<span class="ln">            res = pieza if res is None else ("cat", res, pieza)</span>
+<span class="ln">        return res if res is not None else ("eps",)</span>
+<span class="ln"></span>
+<span class="ln">    def sufijos():</span>
+<span class="ln">        a = atomo()</span>
+<span class="ln">        while ver() in ("*", "+", "?"):</span>
+<span class="ln">            op = ver()</span>
+<span class="ln">            pos[0] += 1</span>
+<span class="ln">            a = ("star", a) if op == "*" else ("cat", a, ("star", a)) if op == "+" else ("alt", a, ("eps",))</span>
+<span class="ln">        return a</span>
+<span class="ln"></span>
+<span class="ln">    def atomo():</span>
+<span class="ln">        c = ver()</span>
+<span class="ln">        pos[0] += 1</span>
+<span class="ln">        if c == "(":</span>
+<span class="ln">            r = union()</span>
+<span class="ln">            if ver() != ")":</span>
+<span class="ln">                raise ValueError("falta )")</span>
+<span class="ln">            pos[0] += 1</span>
+<span class="ln">            return r</span>
+<span class="ln">        if c == "ε":</span>
+<span class="ln">            return ("eps",)</span>
+<span class="ln">        if c in ("*", "+", "?"):</span>
+<span class="ln">            raise ValueError("operador sin nada a la izquierda")</span>
+<span class="ln">        return ("sym", c)</span>
+<span class="ln"></span>
+<span class="ln">    r = union()</span>
+<span class="ln">    if pos[0] != len(texto):</span>
+<span class="ln">        raise ValueError("sobra )")</span>
+<span class="ln">    return r</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def thompson(arbol):</span>
+<span class="ln">    """La construcción de Thompson, con los estados numerados en el orden en que se crean.</span>
+<span class="ln">    Devuelve (AFN, lista de aristas en el orden de creación)."""</span>
+<span class="ln">    aristas, contador = [], [0]</span>
+<span class="ln"></span>
+<span class="ln">    def nuevo():</span>
+<span class="ln">        contador[0] += 1</span>
+<span class="ln">        return contador[0] - 1</span>
+<span class="ln"></span>
+<span class="ln">    def arista(p, a, q):</span>
+<span class="ln">        aristas.append((p, a, q))</span>
+<span class="ln"></span>
+<span class="ln">    def construir(n, s):</span>
+<span class="ln">        """Construye n a partir del estado s y devuelve su estado final."""</span>
+<span class="ln">        if n[0] == "sym":</span>
+<span class="ln">            e = nuevo()</span>
+<span class="ln">            arista(s, n[1], e)</span>
+<span class="ln">            return e</span>
+<span class="ln">        if n[0] == "eps":</span>
+<span class="ln">            e = nuevo()</span>
+<span class="ln">            arista(s, "", e)</span>
+<span class="ln">            return e</span>
+<span class="ln">        if n[0] == "cat":</span>
+<span class="ln">            return construir(n[2], construir(n[1], s))</span>
+<span class="ln">        if n[0] == "alt":</span>
+<span class="ln">            s1 = nuevo()</span>
+<span class="ln">            arista(s, "", s1)</span>
+<span class="ln">            e1 = construir(n[1], s1)</span>
+<span class="ln">            s2 = nuevo()</span>
+<span class="ln">            arista(s, "", s2)</span>
+<span class="ln">            e2 = construir(n[2], s2)</span>
+<span class="ln">            e = nuevo()</span>
+<span class="ln">            arista(e1, "", e)</span>
+<span class="ln">            arista(e2, "", e)</span>
+<span class="ln">            return e</span>
+<span class="ln">        # estrella: s1 es el inicio del cuerpo, e1 su final</span>
+<span class="ln">        s1 = nuevo()</span>
+<span class="ln">        arista(s, "", s1)</span>
+<span class="ln">        e1 = construir(n[1], s1)</span>
+<span class="ln">        e = nuevo()</span>
+<span class="ln">        arista(e1, "", e)</span>
+<span class="ln">        arista(e1, "", s1)</span>
+<span class="ln">        arista(s, "", e)</span>
+<span class="ln">        return e</span>
+<span class="ln"></span>
+<span class="ln">    inicio = nuevo()</span>
+<span class="ln">    fin = construir(arbol, inicio)</span>
+<span class="ln">    delta = {}</span>
+<span class="ln">    for p, a, q in aristas:</span>
+<span class="ln">        delta.setdefault((p, a), set()).add(q)</span>
+<span class="ln">    return AFN(delta, inicio, {fin}), aristas</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def retroceso(arbol, texto):</span>
+<span class="ln">    """Motor de retroceso: prueba un camino y, si falla, vuelve atrás y prueba el siguiente.</span>
+<span class="ln">    Devuelve (¿la cadena entera pertenece?, pasos). Un paso es una llamada a coincide()."""</span>
+<span class="ln">    pasos = [0]</span>
+<span class="ln"></span>
+<span class="ln">    def coincide(n, i, k):</span>
+<span class="ln">        pasos[0] += 1</span>
+<span class="ln">        t = n[0]</span>
+<span class="ln">        if t == "sym":</span>
+<span class="ln">            return i &lt; len(texto) and texto[i] == n[1] and k(i + 1)</span>
+<span class="ln">        if t == "eps":</span>
+<span class="ln">            return k(i)</span>
+<span class="ln">        if t == "cat":</span>
+<span class="ln">            return coincide(n[1], i, lambda j: coincide(n[2], j, k))</span>
+<span class="ln">        if t == "alt":</span>
+<span class="ln">            return coincide(n[1], i, k) or coincide(n[2], i, k)</span>
+<span class="ln">        return coincide(n[1], i, lambda j: j &gt; i and coincide(n, j, k)) or k(i)</span>
+<span class="ln"></span>
+<span class="ln">    ok = coincide(arbol, 0, lambda j: j == len(texto))</span>
+<span class="ln">    return ok, pasos[0]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def simulacion(afn, texto):</span>
+<span class="ln">    """Motor de autómata: lleva el conjunto de estados activos. Un paso es mirar una transición de</span>
+<span class="ln">    un estado activo (con la clausura ε incluida). Devuelve (¿pertenece?, pasos)."""</span>
+<span class="ln">    pasos = 0</span>
+<span class="ln">    activos = {afn.inicial}</span>
+<span class="ln">    pila = list(activos)</span>
+<span class="ln">    while pila:</span>
+<span class="ln">        q = pila.pop()</span>
+<span class="ln">        for r in afn.delta.get((q, ""), ()):</span>
+<span class="ln">            pasos += 1</span>
+<span class="ln">            if r not in activos:</span>
+<span class="ln">                activos.add(r)</span>
+<span class="ln">                pila.append(r)</span>
+<span class="ln">    for c in texto:</span>
+<span class="ln">        nuevos = set()</span>
+<span class="ln">        for q in activos:</span>
+<span class="ln">            pasos += 1</span>
+<span class="ln">            nuevos |= afn.delta.get((q, c), set())</span>
+<span class="ln">        pila = list(nuevos)</span>
+<span class="ln">        while pila:</span>
+<span class="ln">            q = pila.pop()</span>
+<span class="ln">            for r in afn.delta.get((q, ""), ()):</span>
+<span class="ln">                pasos += 1</span>
+<span class="ln">                if r not in nuevos:</span>
+<span class="ln">                    nuevos.add(r)</span>
+<span class="ln">                    pila.append(r)</span>
+<span class="ln">        activos = nuevos</span>
+<span class="ln">    return bool(activos &amp; afn.finales), pasos</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 166 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Guarda este programa como <code>c04_probar.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""De una expresión regular a un AFN (Thompson), a un AFD (subconjuntos) y de vuelta (capítulo 4).</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c04_probar.py "(a|b)*abb"</span>
+<span class="ln">"""</span>
+<span class="ln">import re</span>
+<span class="ln">import sys</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"></span>
+<span class="ln">from afn import estados_minimos</span>
+<span class="ln">from c04_regex import analizar, thompson</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln">texto = sys.argv[1] if len(sys.argv) &gt; 1 else "(a|b)*abb"</span>
+<span class="ln">afn, aristas = thompson(analizar(texto))</span>
+<span class="ln">estados = {p for p, _, q in aristas} | {q for _, _, q in aristas}</span>
+<span class="ln">print(f"{texto}: el AFN de Thompson tiene {len(estados)} estados ({min(estados)} a {max(estados)}) y {len(aristas)} transiciones")</span>
+<span class="ln">for p, a, q in aristas:</span>
+<span class="ln">    print(f"  {p} --{a or 'ε'}--&gt; {q}")</span>
+<span class="ln"></span>
+<span class="ln">delta, inicial, finales = afn.subconjuntos()</span>
+<span class="ln">print(f"Por subconjuntos: {len({R for (R, _) in delta})} estados; el AFD mínimo tiene {estados_minimos(delta, inicial, finales)}")</span>
+<span class="ln"></span>
+<span class="ln"># Se compara con el módulo re de Python en todas las cadenas de largo &lt;= 10</span>
+<span class="ln">sigma = sorted({c for c in texto if c.isalnum()})</span>
+<span class="ln">patron = re.compile(texto)</span>
+<span class="ln">malas = 0</span>
+<span class="ln">for n in range(11):</span>
+<span class="ln">    for t in product(sigma, repeat=n):</span>
+<span class="ln">        w = "".join(t)</span>
+<span class="ln">        if afn.acepta(w) != bool(patron.fullmatch(w)):</span>
+<span class="ln">            malas += 1</span>
+<span class="ln">print(f"Cadenas en que el AFN y re no coinciden (largo &lt;= 10): {malas}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 33 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="3" style="counter-reset:st 2"><li><span>Corre <code>python c04_probar.py</code>.</span></li><li><span>Prueba otra expresión, por ejemplo <code>python c04_probar.py "(0|1)*1(0|1)(0|1)"</code>, que es <span class="math">L_3</span> del capítulo 3.</span></li></ol><p><b>Qué observar:</b> para <code>(a|b)*abb</code> el AFN tiene 11 estados (de 0 a 10) y 13 transiciones, las mismas del texto; por subconjuntos salen 5 estados y el mínimo tiene 4; y la última línea dice 0 cadenas en que el AFN y <code>re</code> no coinciden. Para <span class="math">L_3</span>, el AFN de Thompson tiene 19 estados (frente a los 4 del AFN a mano del capítulo 3) y su AFD mínimo tiene 8, justo <span class="math">2^3</span>. El AFN de Thompson no es el más chico, pero se construye sin pensar.</p></div></section>
+<section><h2>Eliminación de estados: del autómata a la expresión</h2><div class="prose"><p>Falta la otra mitad: dado un autómata, escribir su expresión. La idea de la <b>eliminación de estados</b> (<i>state elimination</i>; se remonta a McNaughton y Yamada, 1960, y a Brzozowski y McCluskey, 1963) es dejar que las flechas lleven expresiones en vez de símbolos, y quitar los estados de uno en uno, sin cambiar el lenguaje, hasta que solo queden el inicial y el final con una flecha entre ellos: esa flecha es la expresión.</p></div><div class="enunciado enunciado-definicion" id="c4-def-gnfa"><p class="enunciado-t"><b>Definición 4.5</b> <span class="nombre">(autómata generalizado)</span></p><p>Un <b>AFN generalizado</b> (<i>generalized NFA</i>, GNFA) es un autómata cuyas flechas llevan expresiones regulares, con un solo estado inicial, sin flechas de entrada, y un solo estado final distinto, sin flechas de salida; y de cada estado a cada otro (salvo hacia el inicial y desde el final) hay exactamente una flecha, con la expresión <span class="math">\emptyset</span> si «no hay». Acepta <span class="math">w</span> si <span class="math">w = x_1 \cdots x_k</span> y existe un camino del inicial al final con etiquetas <span class="math">R_1, \dots, R_k</span> tales que <span class="math">x_j \in L(R_j)</span>.</p></div><div class="prose"><p>Dado un AFD, se agrega un inicial <span class="math">I</span> con una flecha <span class="math">\varepsilon</span> al inicial viejo, un final <span class="math">F</span> con una flecha <span class="math">\varepsilon</span> desde cada final viejo, y se juntan las flechas paralelas con <span class="math">\cup</span>. El paso que se repite es quitar un estado <span class="math">q</span>:</p></div><div class="enunciado enunciado-lema" id="c4-lema-elim"><p class="enunciado-t"><b>Lema 4.6</b> <span class="nombre">(quitar un estado)</span></p><p>Sea <span class="math">G</span> un GNFA con más de dos estados y <span class="math">q</span> un estado que no es el inicial ni el final. Sea <span class="math">G'</span> el GNFA sin <span class="math">q</span> y con las flechas nuevas</p><div class="math-display" id="eq:c4-elim">R'_{ij} = R_{iq}\, (R_{qq})^*\, R_{qj} \;\cup\; R_{ij}\tag{4.1}</div><p>entre cada <span class="math">i</span> y cada <span class="math">j</span> que queden. Entonces <span class="math">G</span> y <span class="math">G'</span> aceptan el mismo lenguaje.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c4-lema-elim">Lema 4.6</a></summary><p>Un camino aceptado de <span class="math">G</span> puede o no pasar por <span class="math">q</span>. Si no pasa, usa flechas de <span class="math">G'</span> con las mismas etiquetas <span class="math">R_{ij}</span>, que son parte de <span class="math">R'_{ij}</span>. Si pasa, parte el camino en las visitas a <span class="math">q</span>: cada tramo máximo que entra a <span class="math">q</span> desde un <span class="math">i</span>, da cero o más vueltas en <span class="math">q</span> y sale hacia un <span class="math">j</span> lee una cadena de <span class="math">L(R_{iq}) \circ L(R_{qq})^* \circ L(R_{qj})</span>, que es parte de <span class="math">L(R'_{ij})</span>; y los tramos entre una visita y la siguiente son flechas de <span class="math">G'</span>. Así todo lo que acepta <span class="math">G</span> lo acepta <span class="math">G'</span>. Al revés, una cadena de <span class="math">L(R'_{ij})</span> viene de la primera parte, que es una flecha de <span class="math">G</span>, o de la segunda, que se reconstruye en <span class="math">G</span> pasando por <span class="math">q</span>. Entonces los lenguajes coinciden. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Se repite hasta que quedan dos estados, <span class="math">I</span> y <span class="math">F</span>, y la etiqueta de la flecha entre ellos es la expresión. Hagámoslo con un autómata conocido: el AFD de <span class="math">\text{DIV3}</span> del <a href="02-automatas-finitos.html">capítulo 2</a>, los binarios múltiplos de 3 (por <i>divisible entre 3</i>). Se agregan <span class="math">I</span> y <span class="math">F</span> y se elimina primero <span class="math">q_2</span>: el camino <span class="math">q_1 \to q_2 \to q_1</span> es <span class="math">0\,1^*\,0</span>, que se vuelve un lazo en <span class="math">q_1</span>. Después se elimina <span class="math">q_1</span>: el camino <span class="math">q_0 \to q_1 \to q_0</span> es <span class="math">1\,(01^*0)^*\,1</span>, que se une con el lazo <span class="math">0</span> que <span class="math">q_0</span> ya tenía. Al final, se elimina <span class="math">q_0</span> y queda una sola flecha:</p><div class="math-display" id="eq:c4-div3">\text{DIV3} = L\big( (0 \cup 1(01^*0)^*1)^* \big). \quad \text{(ER de DIV3)}\tag{4.2}</div><p>Esa expresión no se adivina a ojo, y funciona: <code>1001</code> (9) y <code>110</code> (6) encajan; <code>1101</code> (13), no.</p></div><figure class="fig fig-esquema" id="04-diagrama-4"><div class="lienzo"><svg viewBox="0 0 900 700" style="min-width:760px" role="img" aria-label="Eliminación de estados en el AFD de DIV3. Cuadro 1: el AFD con un estado inicial I y un final F nuevos; q0 tiene un lazo con 0, va a q1 con 1, q1 va a q0 con 1 y a q2 con 0, q2 vuelve a q1 con 0 y tiene un lazo con 1, y q0 va a F con épsilon. Cuadro 2: sin q2, q1 tiene un lazo con 01 estrella 0. Cuadro 3: sin q1, q0 tiene un lazo con 0 o 1 (01 estrella 0) estrella 1. Cuadro 4: sin q0, una sola flecha de I a F con la expresión (0 o 1 (01 estrella 0) estrella 1) estrella.">
+<defs><marker id="c4d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c4d4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="c4d4-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c4d4-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c4d4-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c4d4-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<rect x="10" y="10" width="880" height="160" rx="10" class="caja" style="fill:none"/>
+<text x="28" y="34" class="t t-xs t-b k-red" text-anchor="start">1. EL AFD DE DIV3, CON UN INICIO I Y UN FIN F NUEVOS</text>
+<text x="28" y="54" class="t t-s t-m" text-anchor="start">Cada flecha lleva una expresión: ε, 0 o 1.</text>
+<circle cx="60" cy="115" r="17" class="c-red"/>
+<text x="60" y="119" class="t t-b t-mono" text-anchor="middle">I</text>
+<circle cx="200" cy="115" r="17" class="caja"/>
+<text x="200" y="119" class="t t-b t-mono" text-anchor="middle">q0</text>
+<circle cx="400" cy="115" r="17" class="caja"/>
+<text x="400" y="119" class="t t-b t-mono" text-anchor="middle">q1</text>
+<circle cx="600" cy="115" r="17" class="caja"/>
+<text x="600" y="119" class="t t-b t-mono" text-anchor="middle">q2</text>
+<circle cx="820" cy="115" r="21" class="c-enl"/>
+<circle cx="820" cy="115" r="17" class="c-enl"/>
+<text x="820" y="119" class="t t-b t-mono" text-anchor="middle">F</text>
+<path d="M77.0 115.0L181.0 115.0" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d4-p)"/>
+<text x="129.5" y="107" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M216.7 111.7Q300.0 95.0 381.4 111.3" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="299.51" y="103.235" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">1</text>
+<path d="M383.3 118.3Q300.0 135.0 218.6 118.7" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="300.49" y="126.765" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">1</text>
+<path d="M416.7 111.7Q500.0 95.0 581.4 111.3" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="499.51" y="103.235" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">0</text>
+<path d="M583.3 118.3Q500.0 135.0 418.6 118.7" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="500.49" y="126.765" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">0</text>
+<path d="M216.3 119.7Q510.0 205.0 797.9 121.4" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d4-p)"/>
+<text x="508.559" y="162.788" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M191.0 99.0C174.0 64.0 226.0 64.0 209.0 97.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="200" y="70" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">0</text>
+<path d="M591.0 99.0C574.0 64.0 626.0 64.0 609.0 97.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="600" y="70" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">1</text>
+<rect x="10" y="180" width="880" height="160" rx="10" class="caja" style="fill:none"/>
+<text x="28" y="204" class="t t-xs t-b k-red" text-anchor="start">2. SE ELIMINA q2</text>
+<text x="28" y="224" class="t t-s t-m" text-anchor="start">q1 → q2 → q1 se vuelve un lazo: 0 · 1* · 0 = 01*0.</text>
+<circle cx="60" cy="285" r="17" class="c-red"/>
+<text x="60" y="289" class="t t-b t-mono" text-anchor="middle">I</text>
+<circle cx="200" cy="285" r="17" class="caja"/>
+<text x="200" y="289" class="t t-b t-mono" text-anchor="middle">q0</text>
+<circle cx="400" cy="285" r="17" class="caja"/>
+<text x="400" y="289" class="t t-b t-mono" text-anchor="middle">q1</text>
+<circle cx="820" cy="285" r="21" class="c-enl"/>
+<circle cx="820" cy="285" r="17" class="c-enl"/>
+<text x="820" y="289" class="t t-b t-mono" text-anchor="middle">F</text>
+<path d="M77.0 285.0L181.0 285.0" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d4-p)"/>
+<text x="129.5" y="277" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M216.7 281.7Q300.0 265.0 381.4 281.3" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="299.51" y="273.235" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">1</text>
+<path d="M383.3 288.3Q300.0 305.0 218.6 288.7" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="300.49" y="296.765" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">1</text>
+<path d="M216.3 289.7Q510.0 375.0 797.9 291.4" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d4-p)"/>
+<text x="508.559" y="332.788" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M191.0 269.0C174.0 234.0 226.0 234.0 209.0 267.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="200" y="240" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">0</text>
+<path d="M391.0 269.0C374.0 234.0 426.0 234.0 409.0 267.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="400" y="240" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">01*0</text>
+<rect x="10" y="350" width="880" height="160" rx="10" class="caja" style="fill:none"/>
+<text x="28" y="374" class="t t-xs t-b k-red" text-anchor="start">3. SE ELIMINA q1</text>
+<text x="28" y="394" class="t t-s t-m" text-anchor="start">q0 → q1 → q0 se vuelve otro lazo: 1 · (01*0)* · 1, que se une con el 0 que ya había.</text>
+<circle cx="60" cy="455" r="17" class="c-red"/>
+<text x="60" y="459" class="t t-b t-mono" text-anchor="middle">I</text>
+<circle cx="200" cy="455" r="17" class="caja"/>
+<text x="200" y="459" class="t t-b t-mono" text-anchor="middle">q0</text>
+<circle cx="820" cy="455" r="21" class="c-enl"/>
+<circle cx="820" cy="455" r="17" class="c-enl"/>
+<text x="820" y="459" class="t t-b t-mono" text-anchor="middle">F</text>
+<path d="M77.0 455.0L181.0 455.0" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d4-p)"/>
+<text x="129.5" y="447" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M216.3 459.7Q510.0 545.0 797.9 461.4" class="ln" style="stroke:var(--c-apl);stroke-width:1.5" stroke-dasharray="5 4" marker-end="url(#c4d4-p)"/>
+<text x="508.559" y="502.788" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">ε</text>
+<path d="M191.0 439.0C174.0 404.0 226.0 404.0 209.0 437.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="200" y="410" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">0|1(01*0)*1</text>
+<rect x="10" y="520" width="880" height="160" rx="10" class="caja" style="fill:none"/>
+<text x="28" y="544" class="t t-xs t-b k-red" text-anchor="start">4. SE ELIMINA q0: QUEDA UNA SOLA FLECHA</text>
+<text x="28" y="564" class="t t-s t-m" text-anchor="start">I → q0 → F con el lazo de q0 repetido: ε · (lazo)* · ε.</text>
+<circle cx="60" cy="625" r="17" class="c-red"/>
+<text x="60" y="629" class="t t-b t-mono" text-anchor="middle">I</text>
+<circle cx="820" cy="625" r="21" class="c-enl"/>
+<circle cx="820" cy="625" r="17" class="c-enl"/>
+<text x="820" y="629" class="t t-b t-mono" text-anchor="middle">F</text>
+<path d="M77.0 625.0L797.0 625.0" class="ln" style="stroke:var(--c-red);stroke-width:1.5" marker-end="url(#c4d4-b)"/>
+<text x="438.5" y="615" class="t t-s t-mono" text-anchor="middle" style="paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">(0|1(01*0)*1)*</text>
+</svg></div><figcaption><b>Eliminación de estados en el AFD de DIV3.</b> Cuadro 1: el AFD con un inicial <span class="math">I</span> y un final <span class="math">F</span> nuevos. Cuadro 2: sin <span class="math">q_2</span>, <span class="math">q_1</span> tiene un lazo <span class="math">01^*0</span>. Cuadro 3: sin <span class="math">q_1</span>, <span class="math">q_0</span> tiene un lazo <span class="math">0 \mid 1(01^*0)^*1</span>. Cuadro 4: sin <span class="math">q_0</span>, una sola flecha de <span class="math">I</span> a <span class="math">F</span> con la expresión <span class="math">(0 \mid 1(01^*0)^*1)^*</span>.</figcaption></figure><div class="prose"><p>El orden importa. Si se elimina <span class="math">q_1</span> primero y <span class="math">q_2</span> después, sale <span class="math">(0 \cup 11 \cup 10(1 \cup 00)^*01)^*</span>; si se empieza por <span class="math">q_0</span>, sale una expresión de 53 símbolos, frente a los 14 de la anterior, y las tres describen el mismo lenguaje. En el peor caso, el tamaño de la expresión crece de manera exponencial con el número de estados: Ehrenfeucht y Zeiger (1976) lo probaron con alfabetos que crecen con el autómata, y Gruber y Holzer (2008), incluso con un alfabeto de solo dos símbolos. La equivalencia es exacta, pero no siempre es compacta. Con esto, el ciclo del teorema está completo.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c4-teo-kleene">Teorema 4.2</a></summary><p>(1) implica (2): todo AFD es un AFN. (2) implica (1): el teorema de Rabin y Scott (<a href="03-no-determinismo.html">capítulo 3</a>), por subconjuntos. (3) implica (2): el lema <a class="ref" href="#c4-lema-thompson">Lema 4.4</a>, porque <span class="math">N(R)</span> es un AFN con <span class="math">L(N(R)) = L(R)</span>. (1) implica (3): dado un AFD <span class="math">M</span>, se arma el GNFA con <span class="math">I</span> y <span class="math">F</span>, que acepta <span class="math">L(M)</span>; se aplica el lema <a class="ref" href="#c4-lema-elim">Lema 4.6</a> una vez por cada estado de <span class="math">M</span>, y cada paso conserva el lenguaje; cuando solo quedan <span class="math">I</span> y <span class="math">F</span>, la etiqueta <span class="math">R</span> de la única flecha cumple <span class="math">L(R) = L(M)</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Del AFD de DIV3 a su expresión regular</h3></div><p>Vas a implementar la eliminación de estados y a convertir el AFD de <span class="math">\text{DIV3}</span> en expresiones regulares, con tres órdenes de eliminación, y a comprobar con el módulo <code>re</code> que las tres aceptan exactamente los múltiplos de 3. Usa los mismos módulos y la misma carpeta de la práctica anterior.</p><ol class="steps"><li><span>Guarda este programa como <code>c04_kleene.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Eliminación de estados: de un AFD a una expresión regular (capítulo 4).</span>
+<span class="ln"></span>
+<span class="ln">Cada expresión se guarda como (texto, nivel): nivel 0 es una unión, 1 una concatenación y 2 un átomo o</span>
+<span class="ln">una estrella. None es ∅ y ("", 2) es ε.</span>
+<span class="ln">"""</span>
+<span class="ln">import re</span>
+<span class="ln">import sys</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"></span>
+<span class="ln">from afd import DIV3   # el AFD de DIV3 del capítulo 2: el estado q_r recuerda el resto módulo 3</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")</span>
+<span class="ln">EPS = ("", 2)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def par(r, nivel):</span>
+<span class="ln">    return r[0] if r[1] &gt;= nivel else "(" + r[0] + ")"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def union(r, s):</span>
+<span class="ln">    if r is None:</span>
+<span class="ln">        return s</span>
+<span class="ln">    if s is None:</span>
+<span class="ln">        return r</span>
+<span class="ln">    if r == s:</span>
+<span class="ln">        return r</span>
+<span class="ln">    return (par(r, 0) + "|" + par(s, 0), 0)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cat(r, s):</span>
+<span class="ln">    if r is None or s is None:</span>
+<span class="ln">        return None</span>
+<span class="ln">    if r == EPS:</span>
+<span class="ln">        return s</span>
+<span class="ln">    if s == EPS:</span>
+<span class="ln">        return r</span>
+<span class="ln">    return (par(r, 1) + par(s, 1), 1)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def estrella(r):</span>
+<span class="ln">    if r is None or r == EPS:</span>
+<span class="ln">        return EPS</span>
+<span class="ln">    return (par(r, 2) + "*", 2)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def a_expresion(delta, inicial, finales, orden, verbose=False):</span>
+<span class="ln">    """Agrega un estado inicial nuevo y un final nuevo y elimina los estados de `orden` uno por uno."""</span>
+<span class="ln">    ini, fin = "&lt;inicio&gt;", "&lt;fin&gt;"</span>
+<span class="ln">    estados = [ini, *orden, fin]</span>
+<span class="ln">    R = {}</span>
+<span class="ln">    for (q, a), p in delta.items():</span>
+<span class="ln">        R[q, p] = union(R.get((q, p)), (a, 2))</span>
+<span class="ln">    R[ini, inicial] = EPS</span>
+<span class="ln">    for f in finales:</span>
+<span class="ln">        R[f, fin] = union(R.get((f, fin)), EPS)</span>
+<span class="ln">    vivos = list(estados)</span>
+<span class="ln">    for x in orden:</span>
+<span class="ln">        vivos.remove(x)</span>
+<span class="ln">        lazo = estrella(R.get((x, x)))</span>
+<span class="ln">        for p in vivos:</span>
+<span class="ln">            if p == fin or R.get((p, x)) is None:</span>
+<span class="ln">                continue</span>
+<span class="ln">            for q in vivos:</span>
+<span class="ln">                if q == ini or R.get((x, q)) is None:</span>
+<span class="ln">                    continue</span>
+<span class="ln">                nuevo = cat(cat(R[p, x], lazo), R[x, q])</span>
+<span class="ln">                R[p, q] = union(R.get((p, q)), nuevo)</span>
+<span class="ln">        R = {k: v for k, v in R.items() if x not in k}</span>
+<span class="ln">        if verbose:</span>
+<span class="ln">            print(f"Sin {x}:", {f"{p}-&gt;{q}": r[0] or "ε" for (p, q), r in R.items() if r is not None})</span>
+<span class="ln">    r = R.get((ini, fin))</span>
+<span class="ln">    return r[0] if r else "∅"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == "__main__":</span>
+<span class="ln">    for orden in (["q2", "q1", "q0"], ["q1", "q2", "q0"], ["q0", "q1", "q2"]):</span>
+<span class="ln">        e = a_expresion(DIV3.delta, DIV3.inicial, DIV3.finales, orden, verbose=orden[0] == "q2")</span>
+<span class="ln">        python_re = re.compile(e.replace("ε", "") if e else "")</span>
+<span class="ln">        malas = 0</span>
+<span class="ln">        for n in range(13):</span>
+<span class="ln">            for t in product("01", repeat=n):</span>
+<span class="ln">                w = "".join(t)</span>
+<span class="ln">                if bool(python_re.fullmatch(w)) != DIV3.acepta(w):</span>
+<span class="ln">                    malas += 1</span>
+<span class="ln">        print(f"orden {orden}: {e}   (largo {len(e)}, cadenas mal clasificadas hasta largo 12: {malas})")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 85 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c04_kleene.py</code>.</span></li><li><span>Define un autómata nuevo, el de las cadenas sobre <span class="math">\{a, b\}</span> con un número par de <span class="math">a</span> (estados <code>E</code> inicial y final y <code>O</code>, con <code>E --a--&gt; O</code>, <code>O --a--&gt; E</code> y lazos con <code>b</code>), y conviértelo con <code>a_expresion</code>.</span></li></ol><p><b>Qué observar:</b> los tres órdenes producen expresiones distintas, <code>(0|1(01*0)*1)*</code> de 14 símbolos con el orden <span class="math">q_2, q_1, q_0</span> (la de la ecuación del texto), <code>(0|11|10(1|00)*01)*</code> de 19 y una de 53, y las tres tienen 0 cadenas mal clasificadas hasta el largo 12. Si el autómata del punto 3 elimina primero <code>O</code>, obtienes <code>(b|ab*a)*</code>.</p></div></section>
+<section><h2>Las <i>regex</i> de los lenguajes de programación: lo que agregan y lo que ya no es regular</h2><div class="prose"><p>Las expresiones de <code>grep</code>, Python, JavaScript, Java o PCRE (<i>Perl Compatible Regular Expressions</i>) se llaman <b>regex</b>, y se parecen a las del teorema, pero no son lo mismo. Casi todo lo que agregaron es <b>azúcar sintáctica</b> (<i>syntactic sugar</i>): comodidad que no cambia el poder. Las <b>clases de caracteres</b> (<i>character classes</i>) <code>[a-z]</code> y <code>[^0-9]</code> son una unión grande de símbolos; el <b>comodín</b> (<i>wildcard</i>) <code>.</code>, una unión de todo el alfabeto; los <b>cuantificadores</b> (<i>quantifiers</i>) <code>x?</code>, <code>x+</code> y <code>x{2,5}</code>, abreviaturas de lo que acabamos de ver; las <b>anclas</b> (<i>anchors</i>) <code>^</code> y <code>$</code>, que fijan dónde empieza o termina la coincidencia; los <b>grupos</b> (<i>groups</i>) <code>(…)</code>, que agrupan y además guardan lo que encajó; y los <b>cuantificadores perezosos</b> <code>x*?</code>, que cambian cuál coincidencia se elige pero no qué cadenas pertenecen. Ninguno de esos nos saca de los lenguajes regulares. La <b>anticipación</b> (<i>lookahead</i>), <code>(?=…)</code>, que mira el texto que sigue sin consumirlo, tampoco: se puede traducir a autómatas finitos (Berglund, van der Merwe y van Litsenborgh, 2021), aunque la expresión equivalente pueda ser mucho más larga.</p><p>Un ejemplo de redes: una dirección MAC (<i>Media Access Control</i>) como <code>00:1A:2B:3C:4D:5E</code> encaja con <code>([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}</code>, que es regular. En cambio <code>(\d{1,3}\.){3}\d{1,3}</code> también es regular pero describe mal una dirección IPv4 (<i>Internet Protocol version 4</i>), porque acepta <code>999.999.999.999</code>: que un lenguaje sea regular no lo vuelve una validación correcta.</p><p>Lo que <b>sí</b> sale de lo regular es la <b>referencia hacia atrás</b> (<i>backreference</i>): <code>\1</code> significa «lo mismo que encajó el primer grupo». La expresión <code>(.+)\1</code> reconoce las cadenas de la forma <span class="math">ww</span>, una cadena seguida de su copia. Veamos que ese lenguaje no es regular, con un argumento de «cadenas que ningún estado puede confundir» como el del capítulo 3.</p></div><div class="enunciado enunciado-teorema" id="c4-teo-ww"><p class="enunciado-t"><b>Teorema 4.7</b> <span class="nombre">(las cadenas ww no son regulares)</span></p><p>El lenguaje <span class="math">W = \{ ww : w \in \{0,1\}^+ \}</span> no es regular.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c4-teo-ww">Teorema 4.7</a></summary><p>Supongamos un AFD con <span class="math">k</span> estados que reconoce <span class="math">W</span>. Tomemos las <span class="math">k + 1</span> cadenas <span class="math">0^i 1</span> con <span class="math">0 \le i \le k</span>. Dos de ellas, <span class="math">0^i1</span> y <span class="math">0^j1</span> con <span class="math">i &lt; j</span>, dejan al AFD en el mismo estado: es el <b>principio del palomar</b> (<i>pigeonhole principle</i>; si repartes <span class="math">k + 1</span> palomas en <span class="math">k</span> nidos, algún nido recibe dos), que el <a href="05-limites-de-lo-regular.html">capítulo 5</a> convierte en el lema de bombeo. Sea <span class="math">z = 0^i 1</span>. Entonces <span class="math">0^i 1 z = (0^i 1)(0^i 1) \in W</span>, y el AFD, que acaba en el mismo estado con <span class="math">0^j1</span> que con <span class="math">0^i1</span>, también acepta <span class="math">0^j 1 z = 0^j 1 0^i 1</span>. Veamos que no está en <span class="math">W</span>. Esa cadena tiene largo <span class="math">i + j + 2</span> y exactamente dos 1, en las posiciones <span class="math">j + 1</span> y <span class="math">i + j + 2</span>. Si el largo fuera impar, no podría ser <span class="math">uu</span>. Si es par y fuera <span class="math">uu</span>, con <span class="math">|u| = (i + j + 2)/2</span>, los 1 de la cadena se reparten por igual entre las dos copias, así que hay uno en cada mitad, y como la segunda copia repite a la primera desplazada <span class="math">|u|</span> posiciones, los dos 1 estarían a distancia <span class="math">|u|</span>. Pero su distancia es <span class="math">(i + j + 2) - (j + 1) = i + 1</span>, y <span class="math">i + 1 = (i + j + 2)/2</span> da <span class="math">i = j</span>: contradicción. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con la referencia hacia atrás, una expresión describe entonces algo que ningún AFN reconoce. El precio es alto: decidir si un texto encaja con una regex con referencias es un problema <b>NP-completo</b> (<i>NP-complete</i>: de los más difíciles de la clase NP, que veremos en el <a href="11-p-y-np.html">capítulo 11</a>; Aho, 1990), así que no se conoce un algoritmo eficiente; esos motores tienen que probar caminos. Algo parecido ocurre con la <b>recursión</b> de PCRE, <code>(?R)</code>, que reconoce paréntesis balanceados, un lenguaje <b>libre de contexto</b> (<i>context-free</i>) que veremos en el <a href="07-automatas-de-pila.html">capítulo 7</a>.</p></div><figure class="fig fig-comparacion" id="04-diagrama-6"><div class="lienzo"><svg viewBox="0 0 900 470" style="min-width:760px" role="img" aria-label="Dos columnas. A la izquierda, lo que las regex de los lenguajes de programación agregan sin salir de lo regular: clases de caracteres como [a-z], el punto, los cuantificadores ?, + y {2,5}, las anclas ^ y $, los grupos de captura sin referencia, los cuantificadores perezosos y la anticipación. A la derecha, lo que sí sale de lo regular: la referencia hacia atrás, como (.+)\1, que reconoce cadenas repetidas y no es regular, y la recursión de PCRE y Perl, como (?R) (en Ruby se escribe \g&lt;1&gt;), que reconoce paréntesis balanceados y es libre de contexto.">
+<defs><marker id="c4d6-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c4d6-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="c4d6-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c4d6-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c4d6-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c4d6-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<rect x="10" y="10" width="530" height="450" rx="10" class="caja" style="fill:none"/>
+<text x="28" y="34" class="t t-xs t-b k-enl" text-anchor="start">SIGUE SIENDO REGULAR: ABREVIATURAS Y COMODIDADES</text>
+<rect x="28" y="56" width="190" height="40" rx="8" class="c-enl"/>
+<text x="123" y="81" class="t t-s t-b t-mono" text-anchor="middle">[a-z]  [^0-9]</text>
+<text x="232" y="81" class="t t-s t-m" text-anchor="start">una unión de muchos símbolos: a|b|…|z</text>
+<rect x="28" y="112" width="190" height="40" rx="8" class="c-enl"/>
+<text x="123" y="137" class="t t-s t-b t-mono" text-anchor="middle">.</text>
+<text x="232" y="137" class="t t-s t-m" text-anchor="start">una unión de todos los símbolos</text>
+<rect x="28" y="168" width="190" height="40" rx="8" class="c-enl"/>
+<text x="123" y="193" class="t t-s t-b t-mono" text-anchor="middle">x?   x+   x{2,5}</text>
+<text x="232" y="193" class="t t-s t-m" text-anchor="start">abreviaturas: x|ε, xx*, xx|xxx|xxxx|xxxxx</text>
+<rect x="28" y="224" width="190" height="40" rx="8" class="c-enl"/>
+<text x="123" y="249" class="t t-s t-b t-mono" text-anchor="middle">^   $   \b</text>
+<text x="232" y="241" class="t t-s t-m" text-anchor="start">fijan dónde puede empezar o terminar la</text>
+<text x="232" y="256" class="t t-s t-m" text-anchor="start">coincidencia</text>
+<rect x="28" y="280" width="190" height="40" rx="8" class="c-enl"/>
+<text x="123" y="305" class="t t-s t-b t-mono" text-anchor="middle">(…)   (?:…)</text>
+<text x="232" y="305" class="t t-s t-m" text-anchor="start">agrupan; sin referencia, el lenguaje no cambia</text>
+<rect x="28" y="336" width="190" height="40" rx="8" class="c-enl"/>
+<text x="123" y="361" class="t t-s t-b t-mono" text-anchor="middle">x*?   x+?</text>
+<text x="232" y="353" class="t t-s t-m" text-anchor="start">perezosos: cambian cuál coincidencia se</text>
+<text x="232" y="368" class="t t-s t-m" text-anchor="start">elige, no qué cadenas pertenecen</text>
+<rect x="28" y="392" width="190" height="40" rx="8" class="c-enl"/>
+<text x="123" y="417" class="t t-s t-b t-mono" text-anchor="middle">(?=…)   (?!…)</text>
+<text x="232" y="409" class="t t-s t-m" text-anchor="start">anticipación: sigue reconociendo solo</text>
+<text x="232" y="424" class="t t-s t-m" text-anchor="start">lenguajes regulares, con expresiones más largas</text>
+<rect x="560" y="10" width="330" height="450" rx="10" class="caja" style="fill:none"/>
+<text x="578" y="34" class="t t-xs t-b k-apl" text-anchor="start">DEJA DE SER REGULAR</text>
+<rect x="578" y="66" width="140" height="40" rx="8" class="c-apl"/>
+<text x="648" y="91" class="t t-s t-b t-mono" text-anchor="middle">(.+)\1</text>
+<text x="578" y="128" class="t t-s t-m" text-anchor="start">reconoce una cadena seguida de</text>
+<text x="578" y="144" class="t t-s t-m" text-anchor="start">su copia: ww. Se demuestra no regular con</text>
+<text x="578" y="160" class="t t-s t-m" text-anchor="start">el principio del palomar (abajo)</text>
+<rect x="578" y="186" width="140" height="40" rx="8" class="c-apl"/>
+<text x="648" y="211" class="t t-s t-b t-mono" text-anchor="middle">(a*)b\1</text>
+<text x="578" y="248" class="t t-s t-m" text-anchor="start">reconoce aⁿbaⁿ, que tampoco es regular:</text>
+<text x="578" y="264" class="t t-s t-m" text-anchor="start">el autómata tendría que recordar n</text>
+<rect x="578" y="306" width="140" height="40" rx="8" class="c-apl"/>
+<text x="648" y="331" class="t t-s t-b t-mono" text-anchor="middle">(?R)   (?1)</text>
+<text x="578" y="368" class="t t-s t-m" text-anchor="start">recursión (PCRE, Perl; en Ruby, \g&lt;1&gt;): reconoce</text>
+<text x="578" y="384" class="t t-s t-m" text-anchor="start">paréntesis balanceados, que es libre de</text>
+<text x="578" y="400" class="t t-s t-m" text-anchor="start">contexto (capítulo 7)</text>
+<text x="578" y="430" class="t t-s t-b" text-anchor="start">Decidir si un texto encaja con una regex con</text>
+<text x="578" y="446" class="t t-s t-b" text-anchor="start">referencias es NP-completo (Aho, 1990).</text>
+</svg></div><figcaption><b>Lo que agregan las regex.</b> A la izquierda, lo que sigue siendo regular: clases de caracteres, el comodín, los cuantificadores, las anclas, los grupos, los cuantificadores perezosos y la anticipación. A la derecha, lo que deja de serlo: la referencia hacia atrás, como en <code>(.+)\1</code> (cadenas <span class="math">ww</span>) y <code>(a*)b\1</code> (las cadenas <span class="math">a^nba^n</span>), y la recursión de PCRE, <code>(?R)</code>, que reconoce paréntesis balanceados.</figcaption></figure><div class="prose"><p>Hay otras dos diferencias. El teorema pregunta si <b>toda</b> la cadena pertenece; las bibliotecas <b>buscan</b> una coincidencia dentro del texto (mirar si pertenece a <span class="math">\Sigma^* R\, \Sigma^*</span>) y, si hay varias, Perl toma la primera alternativa que funcione y POSIX (<i>Portable Operating System Interface</i>), la más larga. Y un autómata solo responde sí o no, mientras una regex devuelve además <b>qué</b> encajó en cada grupo, lo que exige llevar más información en la simulación.</p></div></section>
+<section><h2>Retroceso catastrófico y ReDoS (la seguridad está en Seguridad informática)</h2><div class="prose"><p>Hay dos maneras de ejecutar una regex. La primera es la de Thompson: simular el AFN, llevando todos los estados activos a la vez, como en el capítulo 3. La segunda, la de Perl y de la mayoría de los lenguajes (Python, Java, JavaScript, Ruby, PCRE), es el <b>retroceso</b> (<i>backtracking</i>): un solo camino a la vez, que se prueba hasta el final y, si falla, se deshace el último paso y se prueba la otra opción. Es fácil de programar y permite todas las extensiones (referencias, anticipación), y tiene un precio: si el camino que se prueba primero es siempre el equivocado, el motor revisa <b>todos</b> los caminos antes de rendirse.</p></div><div class="analogia"><b>Imagínalo así</b><p>Es la diferencia entre el detective que se clona (el AFN) y el que recorre el laberinto solo, volviendo a la última bifurcación cuando choca con una pared. El solitario es rápido cuando acierta, y desastroso cuando hay millones de caminos que parecen buenos y terminan en pared.</p></div><div class="prose"><p>El caso de manual es <code>^(a+)+$</code> contra <code>aaaa…a!</code>. La expresión describe las cadenas de a (al menos una) y la cadena de prueba termina en un <code>!</code> que no encaja. El motor de retroceso intenta partir las <span class="math">n</span> letras <span class="math">a</span> en grupos de todas las maneras posibles, y cada una falla en el <code>!</code> justo al final. Hay una manera de partir por cada subconjunto de los <span class="math">n - 1</span> huecos entre letras, o sea <span class="math">2^{n-1}</span>:</p></div><div class="enunciado enunciado-teorema" id="c4-teo-retroceso"><p class="enunciado-t"><b>Teorema 4.8</b> <span class="nombre">(el retroceso se duplica)</span></p><p>Nuestro motor de retroceso, el de la práctica de esta sección, revisa al menos <span class="math">2^{n-1}</span> caminos para <code>^(a+)+$</code> sobre el texto <span class="math">a^n!</span> antes de responder que no hay coincidencia. Un motor de autómata, en cambio, resuelve el mismo problema en <span class="math">O(n)</span> pasos.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c4-teo-retroceso">Teorema 4.8</a></summary><p>El motor es voraz: para <code>(a+)+</code> elige primero un grupo lo más largo posible y, si el resto falla, prueba uno más corto. Cada partición de <span class="math">a^n</span> en grupos consecutivos no vacíos corresponde a un camino distinto del motor, y como el texto termina en <code>!</code>, todos fallan al final, sin que el motor pueda saberlo antes. Una partición se elige decidiendo, en cada uno de los <span class="math">n - 1</span> huecos entre dos letras, si el grupo continúa o se corta: son <span class="math">2^{n-1}</span> particiones. Del lado del autómata, la simulación lleva a lo sumo <span class="math">|R|</span> estados activos y lee cada letra una vez: <span class="math">O(|R| \cdot n)</span> pasos, con <span class="math">|R|</span> constante. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con nuestro contador de pasos, que mide la práctica, el motor de retroceso da exactamente <span class="math">5 \cdot 2^n - 2</span> pasos para la expresión: 8 con <span class="math">n = 1</span>, 5.118 con <span class="math">n = 10</span>, 5.242.878 con <span class="math">n = 20</span>; el de autómata, <span class="math">19n - 12</span> para <span class="math">n \ge 2</span>: 368 con <span class="math">n = 20</span>. Cada letra extra <b>duplica</b> el trabajo del primero y le suma 19 pasos al segundo. A ese ritmo, 40 letras serían unos <span class="math">5 \times 10^{12}</span> pasos. Este fallo se llama <b>retroceso catastrófico</b> (<i>catastrophic backtracking</i>) y, cuando un atacante puede elegir el texto, <b>ReDoS</b> (<i>regular expression denial of service</i>, denegación de servicio con expresiones regulares): un servicio se ahoga procesando una cadena que el atacante fabricó. La defensa y el ataque en detalle son tema de <a href="https://aaramirez.github.io/seguridad-informatica/temario.html" target="_blank" rel="noopener">Seguridad informática</a>; aquí interesa lo que dice la teoría: el culpable es el motor, no el lenguaje, porque el lenguaje <span class="math">a^+</span> es trivial.</p></div><div class="lab" id="04-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Retroceso contra autómata: la misma expresión con un motor de retroceso y con uno de autómata, y el tiempo de cada uno</h3></div><p class="hint">Elige una expresión, mueve n (la cantidad de letras a) y mira cuántos pasos da cada motor, en una gráfica logarítmica. Con <code>(a+)+</code> y el sufijo <code>!</code>, el retroceso se duplica con cada a y el autómata crece en línea recta. Prueba <code>a*</code>, que es sana, y el sufijo vacío: cuando la cadena sí pertenece, el retroceso la encuentra a la primera y es más rápido que el autómata. Prueba <code>(a|aa)+</code> y <code>(a|a)*</code> y mira cuál crece más. Los números son recuentos de pasos del simulador, no segundos.</p><style>
+[id="04-lab-2"] .l42-w{font:500 .95rem var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;min-width:0;box-sizing:border-box}
+[id="04-lab-2"] .l42-w.mal{border-color:var(--warm);box-shadow:0 0 0 2px var(--warm-soft)}
+[id="04-lab-2"] .l42-rango{display:flex;align-items:center;gap:10px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="04-lab-2"] .l42-rango input{flex:1;min-width:0}
+[id="04-lab-2"] .l42-dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+@media (max-width:760px){[id="04-lab-2"] .l42-dos{grid-template-columns:minmax(0,1fr)}}
+[id="04-lab-2"] table{border-collapse:collapse;width:100%;font:500 .84rem var(--f-mono);background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="04-lab-2"] th{background:var(--paper);font:700 .7rem var(--f-display);color:var(--muted);text-align:left;padding:5px 8px;letter-spacing:.04em}
+[id="04-lab-2"] td{padding:6px 8px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+[id="04-lab-2"] td.r{text-align:right}
+[id="04-lab-2"] .l42-gra{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;overflow-x:auto}
+[id="04-lab-2"] .l42-gra svg{display:block;width:100%;height:auto;min-width:300px}
+[id="04-lab-2"] .l42-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:0 0 6px}
+</style>
+<div class="opciones">
+  <label>Expresión regular (se compara la cadena entera; ^ y $ se ignoran)
+    <input class="l42-w" id="l42-r" type="text" value="^(a+)+$" maxlength="30" autocomplete="off" spellcheck="false" aria-label="Expresión regular">
+  </label>
+  <label>Sufijo que se pega después de las a
+    <input class="l42-w" id="l42-s" type="text" value="!" maxlength="6" autocomplete="off" spellcheck="false" aria-label="Sufijo">
+  </label>
+</div>
+<div class="btns" id="l42-ej">
+  <button type="button" data-r="^(a+)+$">(a+)+</button>
+  <button type="button" data-r="^(a|aa)+$">(a|aa)+</button>
+  <button type="button" data-r="^(a*)*$">(a*)*</button>
+  <button type="button" data-r="^(a|a)*$">(a|a)*</button>
+  <button type="button" data-r="^a*$">a* (la sana)</button>
+</div>
+<div class="l42-rango"><span id="l42-nt">n = 12</span><input type="range" id="l42-n" min="1" max="20" step="1" value="12" aria-label="Cantidad de letras a"></div>
+<div class="l42-dos">
+  <div>
+    <span class="l42-rot" id="l42-rot">Los dos motores con n = 12</span>
+    <div id="l42-t"></div>
+  </div>
+  <div>
+    <span class="l42-rot">Pasos de cada motor (escala logarítmica)</span>
+    <div class="l42-gra" id="l42-g"></div>
+  </div>
+</div>
+<div class="readout texto" id="l42-out" aria-live="polite"><span></span></div>
+<p class="hint">La cadena de prueba es n letras a seguidas del sufijo. Con «!» nunca pertenece al lenguaje, y el motor de retroceso tiene que probar todas las maneras de repartir las a antes de rendirse. Un «paso» del retroceso es un intento de encajar una parte de la expresión en una posición del texto; un «paso» del autómata es mirar una transición de un estado activo. Los números no son segundos: son recuentos del propio simulador, y no dependen de tu máquina. Prueba el sufijo vacío: cuando la cadena sí pertenece, el retroceso acierta a la primera.</p></div><figure class="fig fig-comparacion" id="04-diagrama-5"><div class="lienzo"><svg viewBox="0 0 900 440" style="min-width:760px" role="img" aria-label="A la izquierda, las cuatro maneras de partir aaa en grupos de a, que el motor de retroceso prueba una por una antes de rendirse ante el signo de exclamación: a a a; a aa; aa a; aaa. Con n letras a hay 2 elevado a n menos 1 maneras. A la derecha, una gráfica con escala logarítmica de los pasos de cada motor para n de 1 a 20: el motor de retroceso pasa de 8 pasos con n igual a 1 a 5.242.878 con n igual a 20, y se duplica con cada a; el motor de autómata pasa de 10 a 368 pasos, y crece en línea recta.">
+<defs><marker id="c4d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker><marker id="c4d5-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-enl)"/></marker><marker id="c4d5-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-apl)"/></marker><marker id="c4d5-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-red)"/></marker><marker id="c4d5-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-tra)"/></marker><marker id="c4d5-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--c-fis)"/></marker></defs>
+<rect x="10" y="10" width="320" height="420" rx="10" class="caja" style="fill:none"/>
+<text x="28" y="34" class="t t-xs t-b k-red" text-anchor="start">(a+)+ CONTRA aaa!: LAS FORMAS DE PARTIR</text>
+<rect x="50" y="70" width="34" height="34" rx="8" class="c-apl"/>
+<text x="67" y="92" class="t t-b t-mono k-apl" text-anchor="middle">a</text>
+<rect x="92" y="70" width="34" height="34" rx="8" class="c-apl"/>
+<text x="109" y="92" class="t t-b t-mono k-apl" text-anchor="middle">a</text>
+<rect x="134" y="70" width="34" height="34" rx="8" class="c-apl"/>
+<text x="151" y="92" class="t t-b t-mono k-apl" text-anchor="middle">a</text>
+<rect x="176" y="70" width="34" height="34" rx="8" class="caja"/>
+<text x="193" y="92" class="t t-b t-mono" text-anchor="middle">!</text>
+<text x="228" y="92" class="t t-b k-apl" text-anchor="middle">✗</text>
+<rect x="50" y="140" width="34" height="34" rx="8" class="c-apl"/>
+<text x="67" y="162" class="t t-b t-mono k-apl" text-anchor="middle">a</text>
+<rect x="92" y="140" width="60" height="34" rx="8" class="c-apl"/>
+<text x="122" y="162" class="t t-b t-mono k-apl" text-anchor="middle">aa</text>
+<rect x="160" y="140" width="34" height="34" rx="8" class="caja"/>
+<text x="177" y="162" class="t t-b t-mono" text-anchor="middle">!</text>
+<text x="212" y="162" class="t t-b k-apl" text-anchor="middle">✗</text>
+<rect x="50" y="210" width="60" height="34" rx="8" class="c-apl"/>
+<text x="80" y="232" class="t t-b t-mono k-apl" text-anchor="middle">aa</text>
+<rect x="118" y="210" width="34" height="34" rx="8" class="c-apl"/>
+<text x="135" y="232" class="t t-b t-mono k-apl" text-anchor="middle">a</text>
+<rect x="160" y="210" width="34" height="34" rx="8" class="caja"/>
+<text x="177" y="232" class="t t-b t-mono" text-anchor="middle">!</text>
+<text x="212" y="232" class="t t-b k-apl" text-anchor="middle">✗</text>
+<rect x="50" y="280" width="86" height="34" rx="8" class="c-apl"/>
+<text x="93" y="302" class="t t-b t-mono k-apl" text-anchor="middle">aaa</text>
+<rect x="144" y="280" width="34" height="34" rx="8" class="caja"/>
+<text x="161" y="302" class="t t-b t-mono" text-anchor="middle">!</text>
+<text x="196" y="302" class="t t-b k-apl" text-anchor="middle">✗</text>
+<text x="28" y="350" class="t t-s t-m" text-anchor="start">Cada partición falla en el !, pero el motor</text>
+<text x="28" y="368" class="t t-s t-m" text-anchor="start">no lo sabe hasta probarlas todas: con n letras</text>
+<text x="28" y="386" class="t t-s t-m" text-anchor="start">son 2ⁿ⁻¹ particiones (cada hueco entre dos a</text>
+<text x="28" y="404" class="t t-s t-m" text-anchor="start">se corta o no se corta).</text>
+<rect x="350" y="10" width="540" height="420" rx="10" class="caja" style="fill:none"/>
+<text x="368" y="34" class="t t-xs t-b k-red" text-anchor="start">PASOS DE CADA MOTOR (ESCALA LOGARÍTMICA)</text>
+<path d="M440 370.0L860 370.0" class="vida"/>
+<text x="432" y="374" class="t t-xs t-m" text-anchor="end">1</text>
+<path d="M440 327.1L860 327.1" class="vida"/>
+<text x="432" y="331.143" class="t t-xs t-m" text-anchor="end">10</text>
+<path d="M440 284.3L860 284.3" class="vida"/>
+<text x="432" y="288.286" class="t t-xs t-m" text-anchor="end">100</text>
+<path d="M440 241.4L860 241.4" class="vida"/>
+<text x="432" y="245.429" class="t t-xs t-m" text-anchor="end">1.000</text>
+<path d="M440 198.6L860 198.6" class="vida"/>
+<text x="432" y="202.571" class="t t-xs t-m" text-anchor="end">10.000</text>
+<path d="M440 155.7L860 155.7" class="vida"/>
+<text x="432" y="159.714" class="t t-xs t-m" text-anchor="end">100.000</text>
+<path d="M440 112.9L860 112.9" class="vida"/>
+<text x="432" y="116.857" class="t t-xs t-m" text-anchor="end">1.000.000</text>
+<path d="M440 70.0L860 70.0" class="vida"/>
+<text x="432" y="74" class="t t-xs t-m" text-anchor="end">10.000.000</text>
+<text x="440" y="390" class="t t-s t-mono" text-anchor="middle">1</text>
+<text x="528.421" y="390" class="t t-s t-mono" text-anchor="middle">5</text>
+<text x="638.947" y="390" class="t t-s t-mono" text-anchor="middle">10</text>
+<text x="749.474" y="390" class="t t-s t-mono" text-anchor="middle">15</text>
+<text x="860" y="390" class="t t-s t-mono" text-anchor="middle">20</text>
+<text x="650" y="410" class="t t-s t-m" text-anchor="middle">n: cantidad de letras a antes del !</text>
+<polyline points="440.0,331.3 462.1,316.2 484.2,302.3 506.3,288.9 528.4,275.8 550.5,262.8 572.6,249.8 594.7,236.9 616.8,223.9 638.9,211.0 661.1,198.1 683.2,185.2 705.3,172.3 727.4,159.4 749.5,146.5 771.6,133.6 793.7,120.7 815.8,107.8 837.9,94.9 860.0,82.0" class="ln" style="stroke:var(--c-apl);stroke-width:2.5"/>
+<polyline points="440.0,327.1 462.1,309.4 484.2,299.1 506.3,292.6 528.4,287.8 550.5,283.9 572.6,280.7 594.7,278.0 616.8,275.7 638.9,273.6 661.1,271.7 683.2,270.0 705.3,268.4 727.4,266.9 749.5,265.6 771.6,264.3 793.7,263.2 815.8,262.1 837.9,261.0 860.0,260.0" class="ln" style="stroke:var(--c-red);stroke-width:2.5"/>
+<circle cx="440.0" cy="331.3" r="3" style="fill:var(--c-apl)"/>
+<circle cx="440.0" cy="327.1" r="3" style="fill:var(--c-red)"/>
+<circle cx="462.1" cy="316.2" r="3" style="fill:var(--c-apl)"/>
+<circle cx="462.1" cy="309.4" r="3" style="fill:var(--c-red)"/>
+<circle cx="484.2" cy="302.3" r="3" style="fill:var(--c-apl)"/>
+<circle cx="484.2" cy="299.1" r="3" style="fill:var(--c-red)"/>
+<circle cx="506.3" cy="288.9" r="3" style="fill:var(--c-apl)"/>
+<circle cx="506.3" cy="292.6" r="3" style="fill:var(--c-red)"/>
+<circle cx="528.4" cy="275.8" r="3" style="fill:var(--c-apl)"/>
+<circle cx="528.4" cy="287.8" r="3" style="fill:var(--c-red)"/>
+<circle cx="550.5" cy="262.8" r="3" style="fill:var(--c-apl)"/>
+<circle cx="550.5" cy="283.9" r="3" style="fill:var(--c-red)"/>
+<circle cx="572.6" cy="249.8" r="3" style="fill:var(--c-apl)"/>
+<circle cx="572.6" cy="280.7" r="3" style="fill:var(--c-red)"/>
+<circle cx="594.7" cy="236.9" r="3" style="fill:var(--c-apl)"/>
+<circle cx="594.7" cy="278.0" r="3" style="fill:var(--c-red)"/>
+<circle cx="616.8" cy="223.9" r="3" style="fill:var(--c-apl)"/>
+<circle cx="616.8" cy="275.7" r="3" style="fill:var(--c-red)"/>
+<circle cx="638.9" cy="211.0" r="3" style="fill:var(--c-apl)"/>
+<circle cx="638.9" cy="273.6" r="3" style="fill:var(--c-red)"/>
+<circle cx="661.1" cy="198.1" r="3" style="fill:var(--c-apl)"/>
+<circle cx="661.1" cy="271.7" r="3" style="fill:var(--c-red)"/>
+<circle cx="683.2" cy="185.2" r="3" style="fill:var(--c-apl)"/>
+<circle cx="683.2" cy="270.0" r="3" style="fill:var(--c-red)"/>
+<circle cx="705.3" cy="172.3" r="3" style="fill:var(--c-apl)"/>
+<circle cx="705.3" cy="268.4" r="3" style="fill:var(--c-red)"/>
+<circle cx="727.4" cy="159.4" r="3" style="fill:var(--c-apl)"/>
+<circle cx="727.4" cy="266.9" r="3" style="fill:var(--c-red)"/>
+<circle cx="749.5" cy="146.5" r="3" style="fill:var(--c-apl)"/>
+<circle cx="749.5" cy="265.6" r="3" style="fill:var(--c-red)"/>
+<circle cx="771.6" cy="133.6" r="3" style="fill:var(--c-apl)"/>
+<circle cx="771.6" cy="264.3" r="3" style="fill:var(--c-red)"/>
+<circle cx="793.7" cy="120.7" r="3" style="fill:var(--c-apl)"/>
+<circle cx="793.7" cy="263.2" r="3" style="fill:var(--c-red)"/>
+<circle cx="815.8" cy="107.8" r="3" style="fill:var(--c-apl)"/>
+<circle cx="815.8" cy="262.1" r="3" style="fill:var(--c-red)"/>
+<circle cx="837.9" cy="94.9" r="3" style="fill:var(--c-apl)"/>
+<circle cx="837.9" cy="261.0" r="3" style="fill:var(--c-red)"/>
+<circle cx="860.0" cy="82.0" r="3" style="fill:var(--c-apl)"/>
+<circle cx="860.0" cy="260.0" r="3" style="fill:var(--c-red)"/>
+<text x="854" y="72.0184" class="t t-xs t-b k-apl" text-anchor="end">5.242.878</text>
+<text x="854" y="250.035" class="t t-xs t-b k-red" text-anchor="end">368</text>
+<rect x="452" y="56" width="14" height="10" rx="3" class="c-apl"/>
+<text x="472" y="65" class="t t-s" text-anchor="start">retroceso (se duplica)</text>
+<rect x="640" y="56" width="14" height="10" rx="3" class="c-red"/>
+<text x="660" y="65" class="t t-s" text-anchor="start">autómata (lineal)</text>
+</svg></div><figcaption><b>El retroceso se duplica; el autómata, no.</b> A la izquierda, las cuatro maneras de partir <code>aaa</code> en grupos de <code>a</code> que el motor prueba una por una antes de rendirse en el <code>!</code>. A la derecha, una gráfica logarítmica de los pasos de cada motor para <span class="math">n</span> de 1 a 20: el retroceso pasa de 8 pasos a 5.242.878, mientras el autómata pasa de 10 a 368.</figcaption></figure><div class="caso"><b>Un caso real</b><p>El 2 de julio de 2019, <b>Cloudflare</b>, una red de entrega de contenido, publicó una regla nueva en su cortafuegos de aplicaciones web (<i>WAF</i>, <i>web application firewall</i>), y en cuestión de minutos los procesadores de sus servidores en todo el mundo llegaron al 100 % de uso. La causa, según su informe posterior, fue una expresión regular de la regla que <b>retrocedía enormemente</b> con ciertas entradas. El servicio estuvo caído unos 27 minutos y la empresa anunció que cambiaría a un motor con garantías de tiempo, <b>RE2</b> (<i>Regular Expression 2</i>, de Google) o el de Rust. El 20 de julio de 2016, una expresión que recortaba espacios en blanco al principio y al final de las líneas había dejado caído a Stack Overflow durante unos 34 minutos; en ese caso el retroceso era cuadrático, no exponencial, pero con 20.000 espacios seguidos bastó.</p></div><div class="ml"><b>En la práctica</b><p><b>Motores con y sin retroceso.</b> Los motores basados en autómata, que garantizan tiempo lineal en el largo del texto, son RE2, el paquete <code>regexp</code> de Go, la biblioteca <code>regex</code> de Rust y <code>grep</code> de GNU (mientras no use referencias hacia atrás). Los de retroceso son los de Perl, PCRE, Python (<code>re</code>), Java, JavaScript y Ruby; varios agregan defensas: <b>.NET</b> ofrece la opción <code>RegexOptions.NonBacktracking</code> desde su versión 7, <b>V8</b> (el motor de JavaScript de Chrome y de Node) tiene un motor experimental sin retroceso, y <b>Ruby 3.2</b> guarda en memoria resultados parciales para acotar el peor caso. La regla práctica: si el patrón o el texto vienen de fuera, usa un motor sin retroceso o ponle un tiempo máximo.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Contar los pasos del retroceso y medir su tiempo</h3></div><p>Vas a contar los pasos del motor de retroceso y del de autómata sobre <code>^(a+)+$</code> contra <code>aaa…a!</code>, y a medir el tiempo del módulo <code>re</code> de Python y de <code>grep</code>. Usa la carpeta <code>teoria</code> y el módulo <code>c04_regex.py</code> de la primera práctica.</p><ol class="steps"><li><span>Guarda este programa como <code>c04_redos.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Retroceso contra autómata: cuántos pasos da cada motor con ^(a+)+$ sobre aaa...a! (capítulo 4).</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c04_redos.py</span>
+<span class="ln">"""</span>
+<span class="ln">import re</span>
+<span class="ln">import sys</span>
+<span class="ln">import time</span>
+<span class="ln"></span>
+<span class="ln">from c04_regex import analizar, retroceso, simulacion, thompson</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln">arbol = analizar("(a+)+")        # ^ y $ se omiten: se compara la cadena entera</span>
+<span class="ln">afn, _ = thompson(arbol)</span>
+<span class="ln">print("  n   retroceso   autómata   re de Python (ms)")</span>
+<span class="ln">for n in range(1, 21):</span>
+<span class="ln">    texto = "a" * n + "!"</span>
+<span class="ln">    _, p1 = retroceso(arbol, texto)</span>
+<span class="ln">    _, p2 = simulacion(afn, texto)</span>
+<span class="ln">    ms = ""</span>
+<span class="ln">    if n &gt;= 14 and n % 2 == 0:</span>
+<span class="ln">        t = time.perf_counter()</span>
+<span class="ln">        re.fullmatch("(a+)+", texto)</span>
+<span class="ln">        ms = f"{(time.perf_counter() - t) * 1000:.0f}"</span>
+<span class="ln">    print(f"{n:3d} {p1:11,d} {p2:10,d}   {ms}".replace(",", "."))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 25 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c04_redos.py</code>.</span></li><li><span>Mide el tiempo de un motor real. Cada línea es un comando; no pases de 24 letras, porque el tiempo se duplica con cada una:</span></li></ol><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><div class="cmd-l"><code>foreach ($n in 18, 20, 22) { $t = ('a' * $n) + '!'; $ms = (Measure-Command { $t -match '^(a+)+$' }).TotalMilliseconds; "$n letras: $([math]::Round($ms)) ms" }</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -c "print('a' * 40 + '!')" | (time grep -E '^(a+)+$')</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>time python3 -c "import re; print(re.fullmatch('(a+)+', 'a' * 24 + '!'))"</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> la columna del retroceso se duplica en cada fila (8, 18, 38, 78… hasta 5.242.878 con <span class="math">n = 20</span>: siempre <span class="math">5 \cdot 2^n - 2</span>) y la del autómata crece de 19 en 19 (368 con <span class="math">n = 20</span>). Los milisegundos de <code>re</code>, a partir de <span class="math">n = 14</span>, también se disparan; en tu máquina serán otros, pero con el mismo ritmo. En Windows, <code>-match</code> de PowerShell es un motor de retroceso, y su tiempo crece con cada letra. En macOS y Linux, <code>grep -E</code> responde enseguida con 40 letras, porque no retrocede, y <code>re</code> de Python, con 24, tarda segundos. Con <code>^a+$</code> el problema desaparece, y el lenguaje es el mismo.</p></div></section>
+<section><h2>Los analizadores léxicos se construyen en Compiladores</h2><div class="prose"><p>La primera etapa de un compilador es el <b>analizador léxico</b> (<i>lexer</i>, <i>scanner</i>), que lee el texto del programa y lo parte en <b>fichas</b> (<i>tokens</i>): palabras reservadas, identificadores, números, operadores. Cada tipo de ficha es un lenguaje regular: un número entero es <code>[0-9]+</code>, un identificador, <code>[A-Za-z_][A-Za-z0-9_]*</code>. El generador <b>lex</b> (Lesk y Schmidt, Bell Labs, 1975) y su sucesor <b>flex</b> reciben una lista de expresiones regulares, una por ficha, las unen con <span class="math">\cup</span>, construyen el AFN y lo pasan a un AFD, justo lo que vimos, y generan el código de una tabla. Para elegir entre varias fichas posibles, toman siempre <b>la coincidencia más larga</b>, y en un empate, la regla escrita primero: así <code>&lt;=</code> es un operador y no dos. Todo eso se construye en <a href="https://aaramirez.github.io/compiladores/temario.html" target="_blank" rel="noopener">Compiladores</a>; la teoría de este capítulo es el motor de esa etapa.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c4-ejr-1"><p class="enunciado-t"><b>Ejercicio 4.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Escribe expresiones regulares para (a) los binarios de valor par (que terminan en 0, o la cadena vacía, como en el capítulo 2) y (b) las cadenas sobre <span class="math">\{a, b\}</span> que contienen la subcadena <span class="math">ab</span>.</p></div><details class="pista"><summary>Pista</summary><p>(a) Una cadena que termina en 0 es «cualquier cosa» seguida de 0. (b) Algo antes, <span class="math">ab</span>, algo después.</p></details><details class="solucion"><summary>Solución</summary><p>(a) <span class="math">\varepsilon \cup (0 \cup 1)^*0</span>. (b) <span class="math">(a \cup b)^*ab(a \cup b)^*</span>.</p></details><div class="ejercicio" id="c4-ejr-2"><p class="enunciado-t"><b>Ejercicio 4.2</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>¿Cuántos estados tiene el AFN de Thompson de <span class="math">(ab \cup c)^*</span>? Cuéntalos con las reglas de piezas, sin dibujar todo.</p></div><details class="pista"><summary>Pista</summary><p>Símbolo: 2 estados. Concatenación: suma menos 1. Unión: suma más 2. Estrella: más 2.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">a</span> y <span class="math">b</span>: 2 cada una; <span class="math">ab</span>: <span class="math">2 + 2 - 1 = 3</span>. <span class="math">c</span>: 2. La unión <span class="math">ab \cup c</span>: <span class="math">3 + 2 + 2 = 7</span>. La estrella: <span class="math">7 + 2 = 9</span>. Son 9 estados, y <span class="math">|R| = 3 + 1 + 1 + 1 = 6</span> (tres símbolos, una concatenación, una unión, una estrella), así que <span class="math">9 \le 2|R| = 12</span>.</p></details><div class="ejercicio" id="c4-ejr-3"><p class="enunciado-t"><b>Ejercicio 4.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Aplica la eliminación de estados al AFD de las cadenas sobre <span class="math">\{a, b\}</span> con un número par de <span class="math">a</span>: estados <span class="math">E</span> (inicial y final) y <span class="math">O</span>, con <span class="math">E \xrightarrow{a} O</span>, <span class="math">O \xrightarrow{a} E</span> y lazos con <span class="math">b</span> en ambos. Elimina primero <span class="math">O</span>.</p></div><details class="pista"><summary>Pista</summary><p>Con <span class="math">I</span> y <span class="math">F</span> agregados, la única flecha que pasa por <span class="math">O</span> es <span class="math">E \to O \to E</span>. ¿Cuál es el lazo de <span class="math">O</span>?</p></details><details class="solucion"><summary>Solución</summary><p>El lazo de <span class="math">O</span> es <span class="math">b</span>. El camino <span class="math">E \to O \to E</span> es <span class="math">a\,b^*\,a</span>, que se une con el lazo <span class="math">b</span> de <span class="math">E</span>: el lazo de <span class="math">E</span> queda <span class="math">b \cup ab^*a</span>. Se elimina <span class="math">E</span>: <span class="math">I \to E \to F</span> es <span class="math">\varepsilon\,(b \cup ab^*a)^*\,\varepsilon</span>, y la expresión es <span class="math">(b \cup ab^*a)^*</span>.</p></details><div class="ejercicio" id="c4-ejr-4"><p class="enunciado-t"><b>Ejercicio 4.4</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que <span class="math">(R \cup S)^* = (R^*S^*)^*</span> para cualesquiera expresiones <span class="math">R</span> y <span class="math">S</span>.</p></div><details class="pista"><summary>Pista</summary><p>Demuestra las dos inclusiones. Usa que <span class="math">X \subseteq Y</span> implica <span class="math">X^* \subseteq Y^*</span> y que <span class="math">(X^*)^* = X^*</span>.</p></details><details class="solucion"><summary>Solución</summary><p>Para <span class="math">\subseteq</span>: <span class="math">L(R) \subseteq L(R^*S^*)</span> (cadenas de <span class="math">R</span> seguidas de <span class="math">\varepsilon</span>) y lo mismo con <span class="math">S</span>, así que <span class="math">L(R) \cup L(S) \subseteq L(R^*S^*)</span>, y tomando estrellas, <span class="math">(L(R) \cup L(S))^* \subseteq L(R^*S^*)^*</span>. Para <span class="math">\supseteq</span>: toda cadena de <span class="math">L(R^*S^*)</span> es una concatenación de cadenas de <span class="math">L(R)</span> y luego de <span class="math">L(S)</span>, o sea de <span class="math">(L(R) \cup L(S))^*</span>. Entonces <span class="math">L(R^*S^*) \subseteq (L(R) \cup L(S))^*</span>, y tomando estrellas, <span class="math">L(R^*S^*)^* \subseteq ((L(R) \cup L(S))^*)^* = (L(R) \cup L(S))^*</span>.</p></details><div class="ejercicio" id="c4-ejr-5"><p class="enunciado-t"><b>Ejercicio 4.5</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que el lenguaje que reconoce <code>(a*)b\1</code>, o sea <span class="math">\{a^n b a^n : n \ge 0\}</span>, no es regular.</p></div><details class="pista"><summary>Pista</summary><p>Imita la demostración de las cadenas <span class="math">ww</span>: busca <span class="math">k + 1</span> cadenas que, después de un sufijo adecuado, solo una de ellas se acepte.</p></details><details class="solucion"><summary>Solución</summary><p>Supongamos un AFD con <span class="math">k</span> estados. Entre las <span class="math">a^i</span> con <span class="math">0 \le i \le k</span>, dos, <span class="math">a^i</span> y <span class="math">a^j</span> con <span class="math">i &lt; j</span>, terminan en el mismo estado. Con el sufijo <span class="math">z = ba^i</span>: <span class="math">a^i z = a^i b a^i</span> pertenece al lenguaje, y entonces el AFD también acepta <span class="math">a^j z = a^j b a^i</span>, que no pertenece, porque <span class="math">i \ne j</span>. Contradicción.</p></details><div class="ejercicio" id="c4-ejr-6"><p class="enunciado-t"><b>Ejercicio 4.6</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>La expresión <code>^(a|a)*$</code> no tiene estrellas anidadas, y sin embargo contra <span class="math">a^n!</span> da 8.388.604 pasos con <span class="math">n = 20</span> en nuestro motor. Explica por qué. ¿Y <code>^(a|aa)+$</code>?</p></div><details class="pista"><summary>Pista</summary><p>Cuenta de cuántas maneras se puede cubrir cada letra con las alternativas.</p></details><details class="solucion"><summary>Solución</summary><p>Cada <span class="math">a</span> se puede cubrir con la primera o con la segunda alternativa, que son iguales: hay <span class="math">2^n</span> caminos, y todos fallan en el <code>!</code>. Basta una alternativa <b>ambigua</b>, dos maneras de leer lo mismo. Para <code>(a|aa)+</code>, las maneras de partir <span class="math">a^n</span> en trozos de 1 y de 2 son el número de Fibonacci <span class="math">F_{n+1}</span>, que crece como <span class="math">\varphi^n</span> con <span class="math">\varphi \approx 1{,}618</span>: menos que <span class="math">2^n</span>, pero igualmente exponencial.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una expresión regular describe un lenguaje con tres operaciones, unión, concatenación y estrella, y el teorema de Kleene dice que esas expresiones y los autómatas finitos, deterministas o no, describen exactamente los mismos lenguajes. La demostración es un ciclo de algoritmos que se pueden dibujar: Thompson convierte una expresión en un AFN de a lo sumo <span class="math">2|R|</span> estados; los subconjuntos lo convierten en AFD; y la eliminación de estados devuelve una expresión, aunque a veces mucho más grande. Las regex de los lenguajes de programación agregan comodidades que no cambian el poder y algunas cosas, como la referencia hacia atrás, que lo cambian y vuelven el problema difícil; y los motores que las ejecutan por retroceso pueden tardar un tiempo exponencial en entradas que un autómata resuelve en tiempo lineal. Tres descripciones, un solo concepto: AFD, AFN y expresión regular definen los mismos lenguajes.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué dice el teorema de Kleene?</summary><p>Que expresiones regulares, AFN y AFD describen exactamente los mismos lenguajes, los regulares.</p></details><details><summary>¿Cómo se pasa de una expresión regular a un autómata?</summary><p>Con la construcción de Thompson: una pieza de AFN por símbolo, unión, concatenación y estrella, unidas con transiciones <span class="math">\varepsilon</span>. El AFN tiene a lo sumo <span class="math">2|R|</span> estados.</p></details><details><summary>¿Y de un autómata a una expresión?</summary><p>Con la eliminación de estados: se agregan un inicial y un final nuevos y se quitan los demás de uno en uno, reemplazando cada camino por una flecha con <span class="math">R_{iq} R_{qq}^* R_{qj}</span> unida a la que ya había.</p></details><details><summary>¿Por qué <code>(.+)\1</code> no es regular?</summary><p>Porque reconoce las cadenas <span class="math">ww</span>, y ningún autómata finito recuerda una cadena arbitrariamente larga para compararla con la segunda mitad.</p></details><details><summary>¿Qué causa el retroceso catastrófico?</summary><p>Que el motor prueba un camino por vez, y cuando hay exponencialmente muchas maneras de leer el texto y todas fallan, las revisa todas. El motor de autómata lleva todos los caminos a la vez.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la derivada de Brzozowski de una expresión regular y cómo permite construir un AFD directamente, sin pasar por un AFN?<small>Pista: busca «Brzozowski derivatives regular expressions Owens Reppy Turon».</small></li><li>¿Qué son los cuantificadores posesivos (<code>a++</code>) y los grupos atómicos (<code>(?&gt;…)</code>), y cómo evitan el retroceso catastrófico sin cambiar de motor?<small>Pista: busca «possessive quantifiers atomic groups catastrophic backtracking».</small></li><li>¿Cómo hacen RE2 y la biblioteca <code>regex</code> de Rust para devolver también los grupos capturados sin retroceso?<small>Pista: busca «Pike VM captures submatch extraction automata».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://swtch.com/~rsc/regexp/regexp1.html" target="_blank" rel="noopener">Regular Expression Matching Can Be Simple And Fast, de Russ Cox <small>el artículo clásico sobre Thompson, el retroceso y el tiempo exponencial, con gráficas de Perl contra un autómata, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Thompson%27s_construction" target="_blank" rel="noopener">Construcción de Thompson en Wikipedia <small>las cinco piezas con sus diagramas, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Kleene%27s_theorem" target="_blank" rel="noopener">Teorema de Kleene en Wikipedia <small>el enunciado y su historia, en inglés</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Expresi%C3%B3n_regular" target="_blank" rel="noopener">Expresión regular en Wikipedia <small>el artículo en castellano, con la sintaxis POSIX y las extensiones</small></a><a class="vid" href="https://regex101.com/" target="_blank" rel="noopener">regex101 <small>un probador de expresiones regulares en el navegador, sin registro, con explicación de cada parte y el número de pasos del motor</small></a><a class="vid" href="https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/" target="_blank" rel="noopener">Detalles de la caída de Cloudflare del 2 de julio de 2019 <small>el informe técnico sobre el retroceso catastrófico, en inglés</small></a><a class="vid" href="https://doi.org/10.3897/jucs.66330" target="_blank" rel="noopener">Regular Expressions with Lookahead <small>el artículo que traduce las expresiones con anticipación a autómatas, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  /* ===== núcleo de autómatas (se repite en cada laboratorio para que sean autónomos) ===== */
+  const ESC=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function crear(n,ini,fin,aristas,nom){
+    const sal=Array.from({length:n},()=>[]);
+    aristas.forEach(e=>sal[e[0]].push([e[1],e[2]]));
+    return {n,ini,fin:new Set(fin),aristas,sal,nom:nom||(q=>String(q))};
+  }
+  function clausura(A,S){
+    const out=new Set(S),pila=[...S];
+    while(pila.length){const q=pila.pop();for(const [a,t] of A.sal[q])if(a===''&&!out.has(t)){out.add(t);pila.push(t);}}
+    return out;
+  }
+  function mover(A,S,c){const o=new Set();for(const q of S)for(const [a,t] of A.sal[q])if(a===c)o.add(t);return o;}
+  function alfabeto(A){return [...new Set(A.aristas.map(e=>e[1]).filter(a=>a!==''))].sort();}
+  const clave=S=>[...S].sort((a,b)=>a-b).join(',');
+  const conj=(A,S)=>'{'+[...S].sort((a,b)=>a-b).map(q=>A.nom(q)).join(', ')+'}';
+  /* construcción de subconjuntos: estados en orden de descubrimiento (como la práctica de Python) */
+  function subconjuntos(A){
+    const sigma=alfabeto(A),ini=clausura(A,[A.ini]),lista=[ini],idx={[clave(ini)]:0},filas=[];
+    for(let i=0;i<lista.length;i++){
+      const fila=[];
+      for(const a of sigma){
+        const S=clausura(A,mover(A,lista[i],a)),k=clave(S);
+        let nuevo=false;
+        if(!(k in idx)){idx[k]=lista.length;lista.push(S);nuevo=true;}
+        fila.push({a,a_:idx[k],nuevo});
+      }
+      filas.push(fila);
+    }
+    const fin=new Set();lista.forEach((S,i)=>{for(const q of S)if(A.fin.has(q)){fin.add(i);break;}});
+    return {sigma,lista,filas,fin};
+  }
+  /* ---- dibujo ---- */
+  function trazo(x1,y1,x2,y2,curva,rp,rq){
+    const mx=(x1+x2)/2,my=(y1+y2)/2,L=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L;
+    const cx=curva?mx+nx*curva:mx,cy=curva?my+ny*curva:my;
+    const rec=(x,y,tx,ty,r)=>{const d=Math.hypot(tx-x,ty-y)||1;return [x+(tx-x)/d*r,y+(ty-y)/d*r];};
+    const [sx,sy]=rec(x1,y1,cx,cy,rp),[ex,ey]=rec(x2,y2,cx,cy,rq+2);
+    const d=curva?`M${sx.toFixed(1)} ${sy.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`:`M${sx.toFixed(1)} ${sy.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    return {d,lx:(sx+2*cx+ex)/4,ly:(sy+2*cy+ey)/4};
+  }
+  function marcadores(p){
+    const m=(k,c)=>`<marker id="${p}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:${c}"/></marker>`;
+    return '<defs>'+m('m','var(--muted)')+m('e','var(--c-apl)')+m('a','var(--accent)')+'</defs>';
+  }
+  const TXT='font:600 12px var(--f-mono);fill:var(--ink)';
+  function halo(x,y,s,extra){return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" style="font:500 11px var(--f-mono);fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round${extra||''}">${ESC(s)}</text>`;}
+  function nodoSvg(x,y,r,txt,fin,est,ini){
+    const E={'':['var(--card)','var(--muted)',1.5],act:['var(--c-red-s)','var(--c-red)',2.5],eps:['var(--c-enl-s)','var(--c-enl)',2.5],exp:['var(--c-fis-s)','var(--c-fis)',2.5],nuevo:['var(--c-tra-s)','var(--c-tra)',2.5],gris:['var(--card)','var(--line)',1.2]}[est||''];
+    let h='';
+    if(fin)h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r+4}" style="fill:${E[0]};stroke:${E[1]};stroke-width:${E[2]}"/>`;
+    h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" style="fill:${E[0]};stroke:${E[1]};stroke-width:${E[2]}"/>`;
+    h+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" style="${TXT};font-size:${txt.length>2?10:12}px;${est==='gris'?'opacity:.5':''}">${ESC(txt)}</text>`;
+    if(ini){const x0=x-r-(fin?4:0);h+=`<path d="M${(x0-28).toFixed(1)} ${y.toFixed(1)}L${(x0-1).toFixed(1)} ${y.toFixed(1)}" style="fill:none;stroke:var(--accent);stroke-width:1.8" marker-end="url(#PREF-a)"/>`;}
+    return h;
+  }
+  function lazoSvg(x,y,r,lab,pref,col,ang){
+    const a=(ang||0),g=(k)=>k;
+    let h=`<g transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})"><path d="M${(x-9).toFixed(1)} ${(y-r+1).toFixed(1)}C${(x-26).toFixed(1)} ${(y-r-34).toFixed(1)} ${(x+26).toFixed(1)} ${(y-r-34).toFixed(1)} ${(x+9).toFixed(1)} ${(y-r-1).toFixed(1)}" style="fill:none;stroke:${col.c};stroke-width:${col.w||1.5}${col.d?';stroke-dasharray:5 4':''}" marker-end="url(#${pref}-${col.m})"/></g>`;
+    const rad=(a-90)*Math.PI/180;
+    h+=halo(x+Math.cos(rad)*(r+27),y+Math.sin(rad)*(r+27)+(Math.abs(Math.sin(rad))<.3?4:0),lab);
+    return h;
+  }
+  /* disposición por capas: el rango es el camino más largo sin contar las aristas de retorno */
+  function disponer(A){
+    if(A.pos)return A.pos;
+    const n=A.n,est=new Array(n).fill(0),atras=new Set(),orden=[];
+    (function dfs(u){est[u]=1;for(const [a,v] of A.sal[u]){if(est[v]===1)atras.add(u+'>'+v);else if(est[v]===0)dfs(v);}est[u]=2;orden.push(u);})(A.ini);
+    const rango=new Array(n).fill(0);
+    for(const u of orden.slice().reverse())for(const [a,v] of A.sal[u]){if(v===u||atras.has(u+'>'+v))continue;rango[v]=Math.max(rango[v],rango[u]+1);}
+    const maxr=Math.max(...rango),capas=Array.from({length:maxr+1},()=>[]);
+    for(let q=0;q<n;q++)capas[rango[q]].push(q);
+    const slot=new Array(n).fill(0);
+    capas.forEach(c=>c.forEach((q,i)=>slot[q]=i-(c.length-1)/2));
+    const preds=q=>A.aristas.filter(e=>e[2]===q&&e[0]!==q&&rango[e[0]]<rango[q]).map(e=>slot[e[0]]);
+    for(let pasada=0;pasada<3;pasada++)capas.forEach(c=>{
+      if(c.length<2)return;
+      const b=q=>{const p=preds(q);return p.length?p.reduce((s,v)=>s+v,0)/p.length:slot[q];};
+      c.sort((x,y)=>b(x)-b(y)||x-y);c.forEach((q,i)=>slot[q]=i-(c.length-1)/2);
+    });
+    A.rango=rango;A.atras=atras;
+    A.pos=Array.from({length:n},(_,q)=>({x:70+rango[q]*88,y:slot[q]*64}));
+    return A.pos;
+  }
+  /* dibuja un AFN (con o sin ε). op: {pref, R, nodo(q)->estilo, arista(i)->'' | 'ver' | 'nueva' | 'oculta' | 'usada', visible(q)} */
+  function dibujarAFN(A,op){
+    const pos=disponer(A),R=op.R||16,P=op.pref;
+    // agrupa aristas paralelas
+    const grupos={};
+    A.aristas.forEach((e,i)=>{const k=e[0]+'>'+e[2];(grupos[k]=grupos[k]||{p:e[0],q:e[2],labs:[],idx:[]});grupos[k].labs.push(e[1]===''?'ε':e[1]);grupos[k].idx.push(i);});
+    let ymin=-R-26,ymax=R+26,xmax=0;
+    const trazos=[],lazos=[];
+    for(const k in grupos){
+      const g=grupos[k],p=pos[g.p],q=pos[g.q];
+      const modo=g.idx.map(i=>op.arista?op.arista(i):'ver');
+      if(modo.every(m=>m==='oculta'))continue;
+      const solo_eps=g.labs.every(l=>l==='ε'),lab=[...new Set(g.labs)].join(', ');
+      const est=modo.includes('nueva')?'nueva':modo.includes('usada')?'usada':'ver';
+      if(g.p===g.q){lazos.push({g,p,lab,est,solo_eps});ymin=Math.min(ymin,p.y-R-50);continue;}
+      const dr=A.rango[g.q]-A.rango[g.p];
+      let curva=0;
+      if(A.atras.has(g.p+'>'+g.q)||dr<0)curva=50+40*Math.max(1,-dr);
+      else if(dr>1)curva=30+30*(dr-1);
+      if(curva){const pico=(p.y+q.y)/2+(q.x<p.x?-1:1)*curva/2;ymin=Math.min(ymin,pico-24);ymax=Math.max(ymax,pico+24);}
+      trazos.push({g,p,q,curva,lab,est,solo_eps});
+    }
+    pos.forEach(p=>{ymin=Math.min(ymin,p.y-R-26);ymax=Math.max(ymax,p.y+R+26);xmax=Math.max(xmax,p.x);});
+    const W=xmax+60,y0=-ymin,H=ymax-ymin;
+    let h=`<svg viewBox="0 0 ${W} ${H.toFixed(0)}" style="min-width:${Math.min(W,Math.max(300,W*.95)).toFixed(0)}px;max-width:${(W*1.35).toFixed(0)}px;margin:0 auto" role="img" aria-label="${ESC(op.aria||'Autómata finito no determinista')}">`+marcadores(P);
+    const col=(t)=>t.solo_eps?{c:t.est==='nueva'?'var(--accent)':'var(--c-apl)',m:t.est==='nueva'?'a':'e',d:true,w:t.est==='ver'?1.5:2.2}:{c:t.est==='nueva'?'var(--accent)':t.est==='usada'?'var(--ink)':'var(--muted)',m:t.est==='nueva'?'a':'m',d:false,w:t.est==='ver'?1.5:2.2};
+    for(const t of trazos){
+      const c=col(t),T=trazo(t.p.x,t.p.y+y0,t.q.x,t.q.y+y0,t.curva,R,R+(A.fin.has(t.g.q)?4:0));
+      h+=`<path d="${T.d}" style="fill:none;stroke:${c.c};stroke-width:${c.w}${c.d?';stroke-dasharray:5 4':''}" marker-end="url(#${P}-${c.m})"/>`;
+      h+=halo(T.lx,T.ly+(t.curva?(t.q.x<t.p.x?-1:6):-5),t.lab);
+    }
+    for(const t of lazos){h+=lazoSvg(t.p.x,t.p.y+y0,R,t.lab,P,col(t),0);}
+    A.pos.forEach((p,q)=>{
+      if(op.visible&&!op.visible(q))return;
+      h+=nodoSvg(p.x,p.y+y0,R,A.nom(q),A.fin.has(q),op.nodo?op.nodo(q):'',q===A.ini).replace(/PREF/g,P);
+    });
+    return h+'</svg>';
+  }
+  /* dibuja un AFD pequeño con los estados en círculo. D: {lista, filas, fin, sigma}; nombres(i); op: {pref, nodo(i), hasta (filas visibles), visible(i)} */
+  function dibujarCirculo(D,op){
+    const m=D.lista.length,W=420,H=340,cx=W/2+8,cy=H/2+4,rho=m===1?0:118,R=17,P=op.pref;
+    const pt=i=>{const a=(-90+360*i/m)*Math.PI/180;return {x:cx+rho*Math.cos(a),y:cy+rho*Math.sin(a),a};};
+    const g={};
+    for(let i=0;i<Math.min(op.hasta,m);i++)D.filas[i].forEach(f=>{const k=i+'>'+f.a_;(g[k]=g[k]||{p:i,q:f.a_,labs:[]}).labs.push(f.a);});
+    let h=`<svg viewBox="0 0 ${W} ${H}" style="max-width:${W*1.2}px;margin:0 auto" role="img" aria-label="${ESC(op.aria||'Autómata finito determinista de la construcción de subconjuntos')}">`+marcadores(P);
+    for(const k in g){
+      const e=g[k],a=pt(e.p),b=pt(e.q),lab=e.labs.join(', ');
+      if(e.p===e.q){const ang=(a.a*180/Math.PI)+90;h+=lazoSvg(a.x,a.y,R,lab,P,{c:'var(--muted)',m:'m',w:1.5},ang);continue;}
+      const T=trazo(a.x,a.y,b.x,b.y,16,R,R+(D.fin.has(e.q)?4:0));
+      h+=`<path d="${T.d}" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#${P}-m)"/>`+halo(T.lx,T.ly+4,lab);
+    }
+    for(let i=0;i<m;i++){
+      if(op.visible&&!op.visible(i))continue;
+      const p=pt(i);h+=nodoSvg(p.x,p.y,R,op.nombre(i),D.fin.has(i),op.nodo?op.nodo(i):'',i===0).replace(/PREF/g,P);
+    }
+    return h+'</svg>';
+  }
+
+  /* ---- analizador: unión < concatenación < sufijos (* + ?) < átomo ---- */
+  function analizar(texto){
+    let t=texto.replace(/∪/g,'|').replace(/\s+/g,'');
+    if(t[0]==='^')t=t.slice(1);
+    if(t.endsWith('$'))t=t.slice(0,-1);
+    let i=0;
+    const ver=()=>i<t.length?t[i]:null;
+    function union(){let a=concat();while(ver()==='|'){i++;a={t:'alt',a,b:concat()};}return a;}
+    function concat(){let r=null;while(ver()!==null&&ver()!=='|'&&ver()!==')'){const p=sufijos();r=r?{t:'cat',a:r,b:p}:p;}return r||{t:'eps'};}
+    function sufijos(){let a=atomo();while(ver()==='*'||ver()==='+'||ver()==='?'){const o=ver();i++;a=o==='*'?{t:'star',a}:o==='+'?{t:'cat',a,b:{t:'star',a}}:{t:'alt',a,b:{t:'eps'}};}return a;}
+    function atomo(){
+      const c=ver();i++;
+      if(c==='('){const r=union();if(ver()!==')')throw new Error('falta cerrar un paréntesis');i++;return r;}
+      if(c==='ε')return {t:'eps'};
+      if(c==='*'||c==='+'||c==='?')throw new Error(`«${c}» no tiene nada a su izquierda`);
+      return {t:'sym',c};
+    }
+    const r=union();
+    if(i<t.length)throw new Error('sobra un paréntesis de cierre');
+    return r;
+  }
+  /* ---- construcción de Thompson, con los estados numerados en el orden en que se crean ---- */
+  function thompson(ast){
+    let cuenta=0;const ar=[],due=[],log=[];
+    const nuevo=()=>cuenta++;
+    const arista=(p,a,e,propias)=>{ar.push([p,a,e]);propias.push(ar.length-1);};
+    function build(n,s){
+      const propias=[];let e;
+      if(n.t==='sym'){e=nuevo();arista(s,n.c,e,propias);log.push({propias,txt:`Símbolo «${n.c}»: una flecha con ${n.c} del estado ${s} al ${e}.`});}
+      else if(n.t==='eps'){e=nuevo();arista(s,'',e,propias);log.push({propias,txt:`Cadena vacía ε: una flecha ε del estado ${s} al ${e}.`});}
+      else if(n.t==='cat'){const m=build(n.a,s);e=build(n.b,m);log.push({propias,txt:`Concatenación: el final del primer trozo (estado ${m}) es el inicio del segundo; no se agregan flechas.`});}
+      else if(n.t==='alt'){
+        const s1=nuevo();arista(s,'',s1,propias);const e1=build(n.a,s1);
+        const s2=nuevo();arista(s,'',s2,propias);const e2=build(n.b,s2);
+        e=nuevo();arista(e1,'',e,propias);arista(e2,'',e,propias);
+        log.push({propias,txt:`Unión: el estado ${s} se bifurca por ε hacia ${s1} y ${s2}; los finales ${e1} y ${e2} confluyen por ε en ${e}.`});
+      }else{
+        const s1=nuevo();arista(s,'',s1,propias);const e1=build(n.a,s1);
+        e=nuevo();arista(e1,'',e,propias);arista(e1,'',s1,propias);arista(s,'',e,propias);
+        log.push({propias,txt:`Estrella: de ${s} se entra a ${s1}; desde ${e1} se vuelve a ${s1} (repetir) o se sale a ${e}; y ${s} salta directo a ${e} (cero veces).`});
+      }
+      return e;
+    }
+    const ini=nuevo(),fin=build(ast,ini);
+    log.forEach((p,i)=>p.propias.forEach(j=>due[j]=i));
+    return {A:crear(cuenta,ini,[fin],ar),dueno:due,log};
+  }
+  function tam(n){return n.t==='sym'||n.t==='eps'?1:n.t==='star'?1+tam(n.a):1+tam(n.a)+tam(n.b);}
+  let T,k=-1,ast,timer=null;
+  function construir(){
+    const rt=q('#l41-r').value;
+    try{ast=analizar(rt);T=thompson(ast);q('#l41-r').classList.remove('mal');}
+    catch(e){q('#l41-r').classList.add('mal');T=null;q('#l41-g').innerHTML='';q('#l41-p').innerHTML='';q('#l41-out span').innerHTML=`<b class="warn">La expresión no se entiende:</b> ${ESC(e.message)}.`;return;}
+    if(k<0||k>T.log.length)k=T.log.length;
+    q('#l41-k').max=T.log.length;
+    pintar();
+  }
+  function pintar(){
+    if(!T)return;
+    const A=T.A,M=T.log.length;k=Math.min(k,M);
+    const vis=i=>T.dueno[i]<k,nueva=i=>T.dueno[i]===k-1;
+    const tocados=new Set([A.ini]);A.aristas.forEach((e,i)=>{if(vis(i)){tocados.add(e[0]);tocados.add(e[2]);}});
+    q('#l41-g').innerHTML=dibujarAFN(A,{pref:'l41m',R:15,visible:s=>tocados.has(s),arista:i=>!vis(i)?'oculta':nueva(i)?'nueva':'ver',nodo:s=>(k===M&&s===A.fin.values().next().value)?'eps':'',aria:'Autómata de Thompson construido hasta el paso '+k});
+    q('#l41-k').value=k;q('#l41-kt').textContent=`Paso ${k} de ${M}`;
+    q('#l41-p').innerHTML=T.log.map((l,i)=>`<span data-i="${i+1}" class="${i<k-1?'hecho':i===k-1?'ahora':''}">${i+1}. ${ESC(l.txt.split(':')[0])}</span>`).join('');
+    q('#l41-ant').disabled=k<=0;q('#l41-sig').disabled=k>=M;q('#l41-todo').disabled=k>=M;
+    let msg=k===0?`Empezamos con un solo estado, el inicial (0). La expresión tiene ${M} piezas para construir.`:`<b>Paso ${k}.</b> ${ESC(T.log[k-1].txt)}`;
+    if(k===M){
+      const r=tam(ast),ns=A.n,w=q('#l41-w').value,al=alfabeto(A),mal=[...w].find(c=>!al.includes(c));
+      msg+=` <b>Terminó:</b> ${ns} estados y ${A.aristas.length} flechas. Con |r| = ${r} (símbolos y operadores), el tamaño es a lo sumo 2|r| = ${2*r}.`;
+      if(mal!==undefined)msg+=`<br>La cadena tiene «${ESC(mal)}», que no está en el alfabeto de la expresión {${al.join(', ')}}: se rechaza.`;
+      else{
+        let act=clausura(A,[A.ini]);const trazas=['inicio '+conj(A,act)];
+        for(const c of w){act=clausura(A,mover(A,act,c));trazas.push(`«${ESC(c)}» → ${conj(A,act)}`);}
+        const ok=[...act].some(s=>A.fin.has(s));
+        msg+=`<br>Cadena «${ESC(w)||'ε'}»: ${trazas.join('; ')}. <b class="${ok?'ok':'warn'}">${ok?'Acepta':'Rechaza'}</b> (el estado final es el ${[...A.fin][0]}).`;
+      }
+    }
+    q('#l41-out span').innerHTML=msg;
+  }
+  function parar(){if(timer){clearInterval(timer);timer=null;q('#l41-play').textContent='Reproducir';}}
+  q('#l41-r').addEventListener('input',()=>{parar();k=0;construir();});
+  q('#l41-w').addEventListener('input',pintar);
+  q('#l41-sig').addEventListener('click',()=>{parar();if(T&&k<T.log.length){k++;pintar();}});
+  q('#l41-ant').addEventListener('click',()=>{parar();if(k>0){k--;pintar();}});
+  q('#l41-todo').addEventListener('click',()=>{parar();if(T){k=T.log.length;pintar();}});
+  q('#l41-k').addEventListener('input',e=>{parar();k=+e.target.value;pintar();});
+  q('#l41-p').addEventListener('click',e=>{const s=e.target.closest('span[data-i]');if(s){parar();k=+s.dataset.i;pintar();}});
+  q('#l41-ej').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(b){parar();q('#l41-r').value=b.dataset.r;k=0;construir();}});
+  q('#l41-play').addEventListener('click',()=>{
+    if(timer){parar();return;}
+    if(!T)return;if(k>=T.log.length)k=0;pintar();
+    q('#l41-play').textContent='Pausa';
+    timer=setInterval(()=>{if(k<T.log.length){k++;pintar();}else parar();},1000);
+  });
+  construir();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="04-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  /* ===== núcleo de autómatas (se repite en cada laboratorio para que sean autónomos) ===== */
+  const ESC=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  function crear(n,ini,fin,aristas,nom){
+    const sal=Array.from({length:n},()=>[]);
+    aristas.forEach(e=>sal[e[0]].push([e[1],e[2]]));
+    return {n,ini,fin:new Set(fin),aristas,sal,nom:nom||(q=>String(q))};
+  }
+  function clausura(A,S){
+    const out=new Set(S),pila=[...S];
+    while(pila.length){const q=pila.pop();for(const [a,t] of A.sal[q])if(a===''&&!out.has(t)){out.add(t);pila.push(t);}}
+    return out;
+  }
+  function mover(A,S,c){const o=new Set();for(const q of S)for(const [a,t] of A.sal[q])if(a===c)o.add(t);return o;}
+  function alfabeto(A){return [...new Set(A.aristas.map(e=>e[1]).filter(a=>a!==''))].sort();}
+  const clave=S=>[...S].sort((a,b)=>a-b).join(',');
+  const conj=(A,S)=>'{'+[...S].sort((a,b)=>a-b).map(q=>A.nom(q)).join(', ')+'}';
+  /* construcción de subconjuntos: estados en orden de descubrimiento (como la práctica de Python) */
+  function subconjuntos(A){
+    const sigma=alfabeto(A),ini=clausura(A,[A.ini]),lista=[ini],idx={[clave(ini)]:0},filas=[];
+    for(let i=0;i<lista.length;i++){
+      const fila=[];
+      for(const a of sigma){
+        const S=clausura(A,mover(A,lista[i],a)),k=clave(S);
+        let nuevo=false;
+        if(!(k in idx)){idx[k]=lista.length;lista.push(S);nuevo=true;}
+        fila.push({a,a_:idx[k],nuevo});
+      }
+      filas.push(fila);
+    }
+    const fin=new Set();lista.forEach((S,i)=>{for(const q of S)if(A.fin.has(q)){fin.add(i);break;}});
+    return {sigma,lista,filas,fin};
+  }
+  /* ---- dibujo ---- */
+  function trazo(x1,y1,x2,y2,curva,rp,rq){
+    const mx=(x1+x2)/2,my=(y1+y2)/2,L=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L;
+    const cx=curva?mx+nx*curva:mx,cy=curva?my+ny*curva:my;
+    const rec=(x,y,tx,ty,r)=>{const d=Math.hypot(tx-x,ty-y)||1;return [x+(tx-x)/d*r,y+(ty-y)/d*r];};
+    const [sx,sy]=rec(x1,y1,cx,cy,rp),[ex,ey]=rec(x2,y2,cx,cy,rq+2);
+    const d=curva?`M${sx.toFixed(1)} ${sy.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`:`M${sx.toFixed(1)} ${sy.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    return {d,lx:(sx+2*cx+ex)/4,ly:(sy+2*cy+ey)/4};
+  }
+  function marcadores(p){
+    const m=(k,c)=>`<marker id="${p}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:${c}"/></marker>`;
+    return '<defs>'+m('m','var(--muted)')+m('e','var(--c-apl)')+m('a','var(--accent)')+'</defs>';
+  }
+  const TXT='font:600 12px var(--f-mono);fill:var(--ink)';
+  function halo(x,y,s,extra){return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" style="font:500 11px var(--f-mono);fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round${extra||''}">${ESC(s)}</text>`;}
+  function nodoSvg(x,y,r,txt,fin,est,ini){
+    const E={'':['var(--card)','var(--muted)',1.5],act:['var(--c-red-s)','var(--c-red)',2.5],eps:['var(--c-enl-s)','var(--c-enl)',2.5],exp:['var(--c-fis-s)','var(--c-fis)',2.5],nuevo:['var(--c-tra-s)','var(--c-tra)',2.5],gris:['var(--card)','var(--line)',1.2]}[est||''];
+    let h='';
+    if(fin)h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r+4}" style="fill:${E[0]};stroke:${E[1]};stroke-width:${E[2]}"/>`;
+    h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" style="fill:${E[0]};stroke:${E[1]};stroke-width:${E[2]}"/>`;
+    h+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" style="${TXT};font-size:${txt.length>2?10:12}px;${est==='gris'?'opacity:.5':''}">${ESC(txt)}</text>`;
+    if(ini){const x0=x-r-(fin?4:0);h+=`<path d="M${(x0-28).toFixed(1)} ${y.toFixed(1)}L${(x0-1).toFixed(1)} ${y.toFixed(1)}" style="fill:none;stroke:var(--accent);stroke-width:1.8" marker-end="url(#PREF-a)"/>`;}
+    return h;
+  }
+  function lazoSvg(x,y,r,lab,pref,col,ang){
+    const a=(ang||0),g=(k)=>k;
+    let h=`<g transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)})"><path d="M${(x-9).toFixed(1)} ${(y-r+1).toFixed(1)}C${(x-26).toFixed(1)} ${(y-r-34).toFixed(1)} ${(x+26).toFixed(1)} ${(y-r-34).toFixed(1)} ${(x+9).toFixed(1)} ${(y-r-1).toFixed(1)}" style="fill:none;stroke:${col.c};stroke-width:${col.w||1.5}${col.d?';stroke-dasharray:5 4':''}" marker-end="url(#${pref}-${col.m})"/></g>`;
+    const rad=(a-90)*Math.PI/180;
+    h+=halo(x+Math.cos(rad)*(r+27),y+Math.sin(rad)*(r+27)+(Math.abs(Math.sin(rad))<.3?4:0),lab);
+    return h;
+  }
+  /* disposición por capas: el rango es el camino más largo sin contar las aristas de retorno */
+  function disponer(A){
+    if(A.pos)return A.pos;
+    const n=A.n,est=new Array(n).fill(0),atras=new Set(),orden=[];
+    (function dfs(u){est[u]=1;for(const [a,v] of A.sal[u]){if(est[v]===1)atras.add(u+'>'+v);else if(est[v]===0)dfs(v);}est[u]=2;orden.push(u);})(A.ini);
+    const rango=new Array(n).fill(0);
+    for(const u of orden.slice().reverse())for(const [a,v] of A.sal[u]){if(v===u||atras.has(u+'>'+v))continue;rango[v]=Math.max(rango[v],rango[u]+1);}
+    const maxr=Math.max(...rango),capas=Array.from({length:maxr+1},()=>[]);
+    for(let q=0;q<n;q++)capas[rango[q]].push(q);
+    const slot=new Array(n).fill(0);
+    capas.forEach(c=>c.forEach((q,i)=>slot[q]=i-(c.length-1)/2));
+    const preds=q=>A.aristas.filter(e=>e[2]===q&&e[0]!==q&&rango[e[0]]<rango[q]).map(e=>slot[e[0]]);
+    for(let pasada=0;pasada<3;pasada++)capas.forEach(c=>{
+      if(c.length<2)return;
+      const b=q=>{const p=preds(q);return p.length?p.reduce((s,v)=>s+v,0)/p.length:slot[q];};
+      c.sort((x,y)=>b(x)-b(y)||x-y);c.forEach((q,i)=>slot[q]=i-(c.length-1)/2);
+    });
+    A.rango=rango;A.atras=atras;
+    A.pos=Array.from({length:n},(_,q)=>({x:70+rango[q]*88,y:slot[q]*64}));
+    return A.pos;
+  }
+  /* dibuja un AFN (con o sin ε). op: {pref, R, nodo(q)->estilo, arista(i)->'' | 'ver' | 'nueva' | 'oculta' | 'usada', visible(q)} */
+  function dibujarAFN(A,op){
+    const pos=disponer(A),R=op.R||16,P=op.pref;
+    // agrupa aristas paralelas
+    const grupos={};
+    A.aristas.forEach((e,i)=>{const k=e[0]+'>'+e[2];(grupos[k]=grupos[k]||{p:e[0],q:e[2],labs:[],idx:[]});grupos[k].labs.push(e[1]===''?'ε':e[1]);grupos[k].idx.push(i);});
+    let ymin=-R-26,ymax=R+26,xmax=0;
+    const trazos=[],lazos=[];
+    for(const k in grupos){
+      const g=grupos[k],p=pos[g.p],q=pos[g.q];
+      const modo=g.idx.map(i=>op.arista?op.arista(i):'ver');
+      if(modo.every(m=>m==='oculta'))continue;
+      const solo_eps=g.labs.every(l=>l==='ε'),lab=[...new Set(g.labs)].join(', ');
+      const est=modo.includes('nueva')?'nueva':modo.includes('usada')?'usada':'ver';
+      if(g.p===g.q){lazos.push({g,p,lab,est,solo_eps});ymin=Math.min(ymin,p.y-R-50);continue;}
+      const dr=A.rango[g.q]-A.rango[g.p];
+      let curva=0;
+      if(A.atras.has(g.p+'>'+g.q)||dr<0)curva=50+40*Math.max(1,-dr);
+      else if(dr>1)curva=30+30*(dr-1);
+      if(curva){const pico=(p.y+q.y)/2+(q.x<p.x?-1:1)*curva/2;ymin=Math.min(ymin,pico-24);ymax=Math.max(ymax,pico+24);}
+      trazos.push({g,p,q,curva,lab,est,solo_eps});
+    }
+    pos.forEach(p=>{ymin=Math.min(ymin,p.y-R-26);ymax=Math.max(ymax,p.y+R+26);xmax=Math.max(xmax,p.x);});
+    const W=xmax+60,y0=-ymin,H=ymax-ymin;
+    let h=`<svg viewBox="0 0 ${W} ${H.toFixed(0)}" style="min-width:${Math.min(W,Math.max(300,W*.95)).toFixed(0)}px;max-width:${(W*1.35).toFixed(0)}px;margin:0 auto" role="img" aria-label="${ESC(op.aria||'Autómata finito no determinista')}">`+marcadores(P);
+    const col=(t)=>t.solo_eps?{c:t.est==='nueva'?'var(--accent)':'var(--c-apl)',m:t.est==='nueva'?'a':'e',d:true,w:t.est==='ver'?1.5:2.2}:{c:t.est==='nueva'?'var(--accent)':t.est==='usada'?'var(--ink)':'var(--muted)',m:t.est==='nueva'?'a':'m',d:false,w:t.est==='ver'?1.5:2.2};
+    for(const t of trazos){
+      const c=col(t),T=trazo(t.p.x,t.p.y+y0,t.q.x,t.q.y+y0,t.curva,R,R+(A.fin.has(t.g.q)?4:0));
+      h+=`<path d="${T.d}" style="fill:none;stroke:${c.c};stroke-width:${c.w}${c.d?';stroke-dasharray:5 4':''}" marker-end="url(#${P}-${c.m})"/>`;
+      h+=halo(T.lx,T.ly+(t.curva?(t.q.x<t.p.x?-1:6):-5),t.lab);
+    }
+    for(const t of lazos){h+=lazoSvg(t.p.x,t.p.y+y0,R,t.lab,P,col(t),0);}
+    A.pos.forEach((p,q)=>{
+      if(op.visible&&!op.visible(q))return;
+      h+=nodoSvg(p.x,p.y+y0,R,A.nom(q),A.fin.has(q),op.nodo?op.nodo(q):'',q===A.ini).replace(/PREF/g,P);
+    });
+    return h+'</svg>';
+  }
+  /* dibuja un AFD pequeño con los estados en círculo. D: {lista, filas, fin, sigma}; nombres(i); op: {pref, nodo(i), hasta (filas visibles), visible(i)} */
+  function dibujarCirculo(D,op){
+    const m=D.lista.length,W=420,H=340,cx=W/2+8,cy=H/2+4,rho=m===1?0:118,R=17,P=op.pref;
+    const pt=i=>{const a=(-90+360*i/m)*Math.PI/180;return {x:cx+rho*Math.cos(a),y:cy+rho*Math.sin(a),a};};
+    const g={};
+    for(let i=0;i<Math.min(op.hasta,m);i++)D.filas[i].forEach(f=>{const k=i+'>'+f.a_;(g[k]=g[k]||{p:i,q:f.a_,labs:[]}).labs.push(f.a);});
+    let h=`<svg viewBox="0 0 ${W} ${H}" style="max-width:${W*1.2}px;margin:0 auto" role="img" aria-label="${ESC(op.aria||'Autómata finito determinista de la construcción de subconjuntos')}">`+marcadores(P);
+    for(const k in g){
+      const e=g[k],a=pt(e.p),b=pt(e.q),lab=e.labs.join(', ');
+      if(e.p===e.q){const ang=(a.a*180/Math.PI)+90;h+=lazoSvg(a.x,a.y,R,lab,P,{c:'var(--muted)',m:'m',w:1.5},ang);continue;}
+      const T=trazo(a.x,a.y,b.x,b.y,16,R,R+(D.fin.has(e.q)?4:0));
+      h+=`<path d="${T.d}" style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#${P}-m)"/>`+halo(T.lx,T.ly+4,lab);
+    }
+    for(let i=0;i<m;i++){
+      if(op.visible&&!op.visible(i))continue;
+      const p=pt(i);h+=nodoSvg(p.x,p.y,R,op.nombre(i),D.fin.has(i),op.nodo?op.nodo(i):'',i===0).replace(/PREF/g,P);
+    }
+    return h+'</svg>';
+  }
+
+  function analizar(texto){
+    let t=texto.replace(/∪/g,'|').replace(/\s+/g,'');
+    if(t[0]==='^')t=t.slice(1);
+    if(t.endsWith('$'))t=t.slice(0,-1);
+    let i=0;
+    const ver=()=>i<t.length?t[i]:null;
+    function union(){let a=concat();while(ver()==='|'){i++;a={t:'alt',a,b:concat()};}return a;}
+    function concat(){let r=null;while(ver()!==null&&ver()!=='|'&&ver()!==')'){const p=sufijos();r=r?{t:'cat',a:r,b:p}:p;}return r||{t:'eps'};}
+    function sufijos(){let a=atomo();while(ver()==='*'||ver()==='+'||ver()==='?'){const o=ver();i++;a=o==='*'?{t:'star',a}:o==='+'?{t:'cat',a,b:{t:'star',a}}:{t:'alt',a,b:{t:'eps'}};}return a;}
+    function atomo(){
+      const c=ver();i++;
+      if(c==='('){const r=union();if(ver()!==')')throw new Error('falta cerrar un paréntesis');i++;return r;}
+      if(c==='ε')return {t:'eps'};
+      if(c==='*'||c==='+'||c==='?')throw new Error(`«${c}» no tiene nada a su izquierda`);
+      return {t:'sym',c};
+    }
+    const r=union();
+    if(i<t.length)throw new Error('sobra un paréntesis de cierre');
+    return r;
+  }
+  function thompson(ast){
+    let cuenta=0;const ar=[];
+    const nuevo=()=>cuenta++;
+    function build(n,s){
+      let e;
+      if(n.t==='sym'){e=nuevo();ar.push([s,n.c,e]);}
+      else if(n.t==='eps'){e=nuevo();ar.push([s,'',e]);}
+      else if(n.t==='cat'){const m=build(n.a,s);e=build(n.b,m);}
+      else if(n.t==='alt'){const s1=nuevo();ar.push([s,'',s1]);const e1=build(n.a,s1);const s2=nuevo();ar.push([s,'',s2]);const e2=build(n.b,s2);e=nuevo();ar.push([e1,'',e]);ar.push([e2,'',e]);}
+      else{const s1=nuevo();ar.push([s,'',s1]);const e1=build(n.a,s1);e=nuevo();ar.push([e1,'',e]);ar.push([e1,'',s1]);ar.push([s,'',e]);}
+      return e;
+    }
+    const ini=nuevo(),fin=build(ast,ini);
+    return crear(cuenta,ini,[fin],ar);
+  }
+  const TOPE=30000000;
+  function retroceso(ast,texto){
+    let pasos=0;
+    function m(n,i,k){
+      if(++pasos>TOPE)throw new Error('tope');
+      switch(n.t){
+        case 'sym':return i<texto.length&&texto[i]===n.c&&k(i+1);
+        case 'eps':return k(i);
+        case 'cat':return m(n.a,i,j=>m(n.b,j,k));
+        case 'alt':return m(n.a,i,k)||m(n.b,i,k);
+        default:return m(n.a,i,j=>j>i&&m(n,j,k))||k(i);
+      }
+    }
+    try{const ok=m(ast,0,j=>j===texto.length);return {ok,pasos};}
+    catch(e){if(e.message==='tope')return {ok:null,pasos:TOPE,tope:true};throw e;}
+  }
+  function simulacion(A,texto){
+    let pasos=0;
+    const cerrar=S=>{const pila=[...S];while(pila.length){const s=pila.pop();for(const [a,t] of A.sal[s])if(a===''){pasos++;if(!S.has(t)){S.add(t);pila.push(t);}}}return S;};
+    let act=cerrar(new Set([A.ini]));
+    for(const c of texto){
+      const nu=new Set();
+      for(const s of act){pasos++;for(const [a,t] of A.sal[s])if(a===c)nu.add(t);}
+      act=cerrar(nu);
+    }
+    return {ok:[...act].some(s=>A.fin.has(s)),pasos};
+  }
+  const fmt=v=>v.toLocaleString('es');
+  let ast,A,cache={};
+  function datos(n){
+    const suf=q('#l42-s').value,clv=q('#l42-r').value+'|'+suf;
+    if(cache.clv!==clv)cache={clv};
+    if(!cache[n]){const t='a'.repeat(n)+suf;cache[n]={r:retroceso(ast,t),s:simulacion(A,t)};}
+    return cache[n];
+  }
+  function grafica(n){
+    const W=560,H=250,x0=64,x1=540,yb=206,yt=16,dec=8;
+    const X=i=>x0+(i-1)/19*(x1-x0),Y=v=>yb-Math.log10(Math.max(1,v))/dec*(yb-yt);
+    let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pasos de cada motor según n, en escala logarítmica">`;
+    for(let e=0;e<=dec;e+=1){const y=Y(10**e);h+=`<path d="M${x0} ${y.toFixed(1)}L${x1} ${y.toFixed(1)}" style="stroke:var(--line);stroke-dasharray:3 5;fill:none"/><text x="${x0-6}" y="${(y+4).toFixed(1)}" text-anchor="end" style="font:500 10px var(--f-mono);fill:var(--muted)">${e===0?'1':e<4?fmt(10**e):'10^'+e}</text>`;}
+    for(const i of [1,5,10,15,20])h+=`<text x="${X(i).toFixed(1)}" y="${yb+18}" text-anchor="middle" style="font:500 11px var(--f-mono);fill:var(--ink)">${i}</text>`;
+    h+=`<text x="${(x0+x1)/2}" y="${yb+36}" text-anchor="middle" style="font:500 11px var(--f-display);fill:var(--muted)">n: letras a antes del sufijo</text>`;
+    let p1=[],p2=[];
+    for(let i=1;i<=n;i++){const d=datos(i);p1.push(`${X(i).toFixed(1)},${Y(d.r.pasos).toFixed(1)}`);p2.push(`${X(i).toFixed(1)},${Y(d.s.pasos).toFixed(1)}`);}
+    h+=`<polyline points="${p1.join(' ')}" style="fill:none;stroke:var(--c-apl);stroke-width:2.4"/><polyline points="${p2.join(' ')}" style="fill:none;stroke:var(--c-red);stroke-width:2.4"/>`;
+    const d=datos(n);
+    h+=`<circle cx="${X(n).toFixed(1)}" cy="${Y(d.r.pasos).toFixed(1)}" r="4.5" style="fill:var(--c-apl)"/><circle cx="${X(n).toFixed(1)}" cy="${Y(d.s.pasos).toFixed(1)}" r="4.5" style="fill:var(--c-red)"/>`;
+    h+=`<rect x="${x0+8}" y="${yt}" width="12" height="9" rx="2" style="fill:var(--c-apl)"/><text x="${x0+26}" y="${yt+8}" style="font:500 11px var(--f-display);fill:var(--ink)">retroceso</text><rect x="${x0+100}" y="${yt}" width="12" height="9" rx="2" style="fill:var(--c-red)"/><text x="${x0+118}" y="${yt+8}" style="font:500 11px var(--f-display);fill:var(--ink)">autómata</text>`;
+    return h+'</svg>';
+  }
+  function pintar(){
+    const rt=q('#l42-r').value,n=+q('#l42-n').value,suf=q('#l42-s').value;
+    q('#l42-nt').textContent='n = '+n;
+    try{ast=analizar(rt);A=thompson(ast);q('#l42-r').classList.remove('mal');}
+    catch(e){q('#l42-r').classList.add('mal');q('#l42-out span').innerHTML=`<b class="warn">La expresión no se entiende:</b> ${ESC(e.message)}.`;return;}
+    if([...suf].some(c=>'*+?|()ε'.includes(c))){q('#l42-out span').innerHTML='<b class="warn">El sufijo debe ser texto simple</b>, sin símbolos especiales.';return;}
+    const d=datos(n),prev=n>1?datos(n-1):null,texto='a'.repeat(n)+suf;
+    const res=x=>x.ok===null?'abortado':x.ok?'pertenece':'no pertenece';
+    q('#l42-rot').textContent=`Los dos motores con n = ${n}`;
+    q('#l42-t').innerHTML=`<table><thead><tr><th>Motor</th><th>Resultado</th><th>Pasos</th></tr></thead><tbody><tr><td>Retroceso</td><td>${res(d.r)}</td><td class="r">${d.r.tope?'más de ':''}${fmt(d.r.pasos)}</td></tr><tr><td>Autómata</td><td>${res(d.s)}</td><td class="r">${fmt(d.s.pasos)}</td></tr></tbody></table>`;
+    q('#l42-g').innerHTML=grafica(n);
+    let msg=`Texto: «${ESC(texto)}» (largo ${texto.length}). `;
+    if(d.r.tope)msg+=`El motor de retroceso <b class="warn">pasó de ${fmt(TOPE)} pasos y el simulador lo abortó</b>; el autómata terminó en ${fmt(d.s.pasos)}.`;
+    else{
+      msg+=`Retroceso: <b>${fmt(d.r.pasos)}</b> pasos; autómata: <b>${fmt(d.s.pasos)}</b>.`;
+      if(prev&&!prev.r.tope){
+        const f=d.r.pasos/prev.r.pasos;
+        msg+=` De ${n-1} a ${n} letras el retroceso multiplicó sus pasos por <b>${f.toFixed(2).replace('.',',')}</b> y el autómata sumó ${fmt(d.s.pasos-prev.s.pasos)}.`;
+        if(f>1.5&&n<40){const ext=d.r.pasos*f**(40-n);msg+=` <b class="warn">Con ese ritmo, n = 40 pediría unos ${ext.toExponential(1).replace('e+',' × 10^').replace('.',',')} pasos</b>; a mil millones de pasos por segundo (una cifra de referencia) serían ${ext/1e9>86400?'más de '+fmt(Math.round(ext/1e9/86400))+' días':fmt(Math.round(ext/1e9))+' segundos'}. El autómata pediría unos ${fmt(Math.round(d.s.pasos+(40-n)*(d.s.pasos-prev.s.pasos)))}.`;}
+        else if(f<=1.5)msg+=' Este crecimiento es lineal (o casi): no hay explosión.';
+      }
+      if(d.r.ok!==d.s.ok)msg+=' <b class="warn">Los motores no coinciden.</b>';
+      else msg+=` Los dos dicen «${res(d.s)}»: el lenguaje es el mismo, lo que cambia es el camino.`;
+    }
+    q('#l42-out span').innerHTML=msg;
+  }
+  q('#l42-r').addEventListener('input',pintar);
+  q('#l42-s').addEventListener('input',pintar);
+  q('#l42-n').addEventListener('input',pintar);
+  q('#l42-ej').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(b){q('#l42-r').value=b.dataset.r;pintar();}});
+  pintar();
+})();
+</script>
+</body>
+</html>

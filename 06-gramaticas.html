@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gramáticas · Teoría de la computación · Teoría de la computación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="gramaticas">
+<header class="topbar"><a class="brand" href="index.html">Teoría de la <b>computación</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 06 DE 13</span><h1>Gramáticas libres de contexto</h1><p class="lede">Una expresión regular describe un lenguaje por cómo se lee; una gramática lo describe por cómo se construye. Con unas pocas reglas de sustitución se generan infinitas cadenas, y con ellas lo que un autómata finito no podía: paréntesis anidados, expresiones aritméticas, bloques de un lenguaje de programación. Este capítulo presenta las gramáticas libres de contexto, los árboles que dibujan cada cadena, la ambigüedad que hace que una misma frase tenga dos lecturas, la forma normal de Chomsky y el algoritmo CYK (de Cocke, Younger y Kasami), que decide en tiempo cúbico si una cadena pertenece.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Chomsky (1956) y la gramática de las lenguas</h2><div class="prose"><p>Hasta aquí, un lenguaje se describía <b>reconociéndolo</b>: una máquina lee la cadena y responde sí o no. Las gramáticas hacen lo contrario: describen cómo <b>generar</b> todas las cadenas del lenguaje, y solo ellas. Hacia el siglo IV a. C., el gramático indio Pāṇini escribió el <i>Aṣṭādhyāyī</i>, unas cuatro mil reglas breves que producen las formas correctas del sánscrito: el antecedente más antiguo de una gramática formal.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en un formulario cuyos casilleros se llenan con otros formularios. «Oración» es [sujeto][verbo][complemento]; «sujeto» es [artículo][sustantivo]; y un sustantivo puede ser una palabra o [sustantivo][«de»][sustantivo]. Con un puñado de plantillas que se meten unas dentro de otras, como muñecas rusas, se arman infinitas oraciones. Una <b>gramática</b> es el juego de plantillas, y cada oración armada lleva consigo el dibujo de qué plantilla fue dentro de cuál.</p></div><div class="prose"><p>En 1956, el lingüista Noam Chomsky publicó «Three models for the description of language» (<i>Tres modelos para la descripción del lenguaje</i>), y al año siguiente <i>Syntactic Structures</i>. Quería saber qué máquina matemática puede generar las oraciones de una lengua natural, y mostró que los modelos de estados finitos de los capítulos anteriores se quedan cortos: el idioma anida frases dentro de frases sin tope. Su ejemplo famoso, «las ideas verdes incoloras duermen furiosamente», tiene una estructura impecable y ningún sentido: es la separación entre sintaxis y semántica de <a href="https://aaramirez.github.io/logica-simbolica/01-lenguaje-formal.html" target="_blank" rel="noopener">Lógica simbólica</a>.</p><p>Chomsky clasificó las gramáticas en cuatro tipos, según qué tan libres sean sus reglas. El curso recorre esa <b>jerarquía de Chomsky</b> (<i>Chomsky hierarchy</i>) de abajo hacia arriba:</p><div class="tbl"><table><thead><tr><th>Tipo</th><th>Gramática</th><th>Máquina que la reconoce</th><th>Capítulos</th></tr></thead><tbody><tr><td>3</td><td>regular</td><td>autómata finito</td><td>2 a 5</td></tr><tr><td>2</td><td><b>libre de contexto</b></td><td>autómata de pila</td><td>6 y 7</td></tr><tr><td>1</td><td>sensible al contexto</td><td>autómata linealmente acotado (<i>linear bounded automaton</i>)</td><td>7</td></tr><tr><td>0</td><td>sin restricciones</td><td>máquina de Turing</td><td>8</td></tr></tbody></table></div><p>Los lenguajes del tipo 3 ya los conocemos. Este capítulo trata el tipo 2, el que describe la estructura anidada de los lenguajes de programación. Y el tipo 3 queda dentro del 2: toda máquina de estados finitos se puede escribir como gramática.</p></div><div class="enunciado enunciado-teorema" id="c6-regular"><p class="enunciado-t"><b>Teorema 6.1</b> <span class="nombre">(los regulares son libres de contexto)</span></p><p>Todo lenguaje regular se genera con una gramática cuyas reglas son de la forma <span class="math">A \to aB</span> o <span class="math">A \to \varepsilon</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c6-regular">Teorema 6.1</a></summary><p>Sea <span class="math">M = (Q, \Sigma, \delta, q_0, F)</span> un AFD. Tomamos una variable <span class="math">R_q</span> por cada estado <span class="math">q</span>, con inicial <span class="math">R_{q_0}</span>, y las reglas <span class="math">R_q \to a\, R_{\delta(q, a)}</span> para cada <span class="math">q</span> y cada <span class="math">a</span>, más <span class="math">R_q \to \varepsilon</span> para cada <span class="math">q \in F</span>. Una derivación <span class="math">R_{q_0} \Rightarrow a_1 R_{q_1} \Rightarrow a_1 a_2 R_{q_2} \Rightarrow \cdots</span> sigue exactamente una corrida de <span class="math">M</span> y solo puede terminar eliminando la variable con <span class="math">R_q \to \varepsilon</span> cuando <span class="math">q</span> es final. Entonces la gramática genera <span class="math">w</span> si y solo si la corrida de <span class="math">M</span> sobre <span class="math">w</span> termina en un estado final. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Para <span class="math">\text{DIV3}</span> sale <span class="math">R_0 \to 0R_0 \mid 1R_1 \mid \varepsilon</span>, <span class="math">R_1 \to 0R_2 \mid 1R_0</span> y <span class="math">R_2 \to 0R_1 \mid 1R_2</span>, donde <span class="math">R_r</span> es «lo que falta si llevo resto <span class="math">r</span>». La inclusión es estricta: el capítulo <a href="05-limites-de-lo-regular.html">5</a> demostró que <span class="math">\text{PAREN}</span> no es regular, y tiene una gramática de dos reglas.</p></div></section>
+<section><h2>Reglas, derivaciones y árboles sintácticos</h2><div class="enunciado enunciado-definicion" id="c6-def-glc"><p class="enunciado-t"><b>Definición 6.2</b> <span class="nombre">(gramática libre de contexto)</span></p><p>Una <b>gramática libre de contexto</b> (GLC; <i>context-free grammar</i>, CFG) es una cuádrupla <span class="math">G = (V, \Sigma, R, S)</span>: un conjunto finito <span class="math">V</span> de <b>variables</b> (o <b>no terminales</b>, <i>nonterminals</i>), un alfabeto <span class="math">\Sigma</span> de <b>terminales</b> (<i>terminals</i>) disjunto de <span class="math">V</span>, un conjunto finito <span class="math">R</span> de <b>reglas</b> <span class="math">A \to \alpha</span> con <span class="math">A \in V</span> y <span class="math">\alpha \in (V \cup \Sigma)^*</span>, y una variable inicial <span class="math">S \in V</span>. Se escribe <span class="math">\alpha A \beta \Rightarrow \alpha \gamma \beta</span> si <span class="math">A \to \gamma</span> es una regla, y <span class="math">\Rightarrow^*</span> para cero o más pasos. El <b>lenguaje generado</b> es <span class="math">L(G) = \{w \in \Sigma^* : S \Rightarrow^* w\}</span>, y un lenguaje es <b>libre de contexto</b> (LLC; <i>context-free language</i>) si algún <span class="math">G</span> lo genera.</p></div><div class="prose"><p>«Libre de contexto» quiere decir que el lado izquierdo de una regla es <b>una sola variable</b>: se puede reemplazar sin mirar qué hay a su alrededor. Los dos ejemplos que recorren el curso son:</p><ul><li><span class="math">a^n b^n</span>: <span class="math">S \to aSb \mid \varepsilon</span>. Cada vez que se aplica la primera regla se agrega una <span class="math">a</span> a la izquierda y una <span class="math">b</span> a la derecha; al aplicar la segunda se termina. Por inducción en el número de pasos, las formas con terminales son <span class="math">a^n b^n</span>, y toda <span class="math">a^n b^n</span> se obtiene con <span class="math">n</span> veces la primera regla y una la segunda.</li><li><span class="math">\text{PAREN}</span>: <span class="math">S \to (S)S \mid \varepsilon</span>, y también <span class="math">S \to SS \mid (S) \mid \varepsilon</span>. Dos gramáticas, un lenguaje. Las dos quedan abajo.</li></ul><p>Para <span class="math">(())()</span>, la derivación <b>más a la izquierda</b> (<i>leftmost derivation</i>), la que siempre reemplaza la variable más a la izquierda, con <span class="math">S \to (S)S \mid \varepsilon</span>, es:</p><div class="math-display">S \Rightarrow (S)S \Rightarrow ((S)S)S \Rightarrow (()S)S \Rightarrow (())S \Rightarrow (())(S)S \Rightarrow (())()S \Rightarrow (())().</div><p>Una derivación es una lista; la estructura de la cadena se ve mejor en un <b>árbol sintáctico</b> (<i>parse tree</i>, o <i>derivation tree</i>): la raíz es <span class="math">S</span>; cada nodo interno es una variable <span class="math">A</span> cuyos hijos, de izquierda a derecha, son los símbolos de la parte derecha de la regla <span class="math">A \to \alpha</span> usada (o un solo hijo <span class="math">\varepsilon</span> si <span class="math">\alpha = \varepsilon</span>); y las hojas, de izquierda a derecha, forman la cadena, llamada el <b>rendimiento</b> (<i>yield</i>) del árbol.</p></div><figure class="fig fig-esquema" id="06-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 400" style="min-width:720px" role="img" aria-label="La derivación más a la izquierda y el árbol sintáctico de la cadena abre abre cierra cierra abre cierra, con la gramática S va a abre S cierra S o vacío. A la izquierda, ocho formas sentenciales, desde S hasta la cadena, aplicando siempre la regla al primer símbolo variable de la izquierda. A la derecha, el mismo cálculo como árbol: la raíz S tiene cuatro hijos, abre, una S que es el par interno, cierra y otra S que es el par final; las hojas, leídas de izquierda a derecha, son la cadena.">
+<defs><marker id="c6d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LA DERIVACIÓN, PASO A PASO</text>
+<text x="24" y="52" class="t t-s t-mono t-b">  S</text>
+<text x="24" y="84" class="t t-s t-mono t-b">⇒ (S)S</text>
+<text x="250" y="84" class="t t-xs t-m t-mono">S → (S)S</text>
+<text x="24" y="116" class="t t-s t-mono t-b">⇒ ((S)S)S</text>
+<text x="250" y="116" class="t t-xs t-m t-mono">S → (S)S</text>
+<text x="24" y="148" class="t t-s t-mono t-b">⇒ (()S)S</text>
+<text x="250" y="148" class="t t-xs t-m t-mono">S → ε</text>
+<text x="24" y="180" class="t t-s t-mono t-b">⇒ (())S</text>
+<text x="250" y="180" class="t t-xs t-m t-mono">S → ε</text>
+<text x="24" y="212" class="t t-s t-mono t-b">⇒ (())(S)S</text>
+<text x="250" y="212" class="t t-xs t-m t-mono">S → (S)S</text>
+<text x="24" y="244" class="t t-s t-mono t-b">⇒ (())()S</text>
+<text x="250" y="244" class="t t-xs t-m t-mono">S → ε</text>
+<text x="24" y="276" class="t t-s t-mono t-b">⇒ (())()</text>
+<text x="250" y="276" class="t t-xs t-m t-mono">S → ε</text>
+<g transform="translate(344,68)">
+<path d="M180 11L0 43" class="ln"/>
+<path d="M180 11L120 43" class="ln"/>
+<path d="M180 11L240 43" class="ln"/>
+<path d="M180 11L360 43" class="ln"/>
+<path d="M120 65L48 97" class="ln"/>
+<path d="M120 65L96 97" class="ln"/>
+<path d="M120 65L144 97" class="ln"/>
+<path d="M120 65L192 97" class="ln"/>
+<path d="M96 119L96 151" class="ln"/>
+<path d="M192 119L192 151" class="ln"/>
+<path d="M360 65L288 97" class="ln"/>
+<path d="M360 65L336 97" class="ln"/>
+<path d="M360 65L384 97" class="ln"/>
+<path d="M360 65L432 97" class="ln"/>
+<path d="M336 119L336 151" class="ln"/>
+<path d="M432 119L432 151" class="ln"/>
+<rect x="168" y="-11" width="24" height="22" rx="11" class="c-red"/>
+<text x="180" y="4" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="0" y="58" class="t t-s t-mono t-b" text-anchor="middle">(</text>
+<rect x="108" y="43" width="24" height="22" rx="11" class="c-red"/>
+<text x="120" y="58" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="48" y="112" class="t t-s t-mono t-b" text-anchor="middle">(</text>
+<rect x="84" y="97" width="24" height="22" rx="11" class="c-red"/>
+<text x="96" y="112" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="96" y="166" class="t t-s t-m" text-anchor="middle">ε</text>
+<text x="144" y="112" class="t t-s t-mono t-b" text-anchor="middle">)</text>
+<rect x="180" y="97" width="24" height="22" rx="11" class="c-red"/>
+<text x="192" y="112" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="192" y="166" class="t t-s t-m" text-anchor="middle">ε</text>
+<text x="240" y="58" class="t t-s t-mono t-b" text-anchor="middle">)</text>
+<rect x="348" y="43" width="24" height="22" rx="11" class="c-red"/>
+<text x="360" y="58" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="288" y="112" class="t t-s t-mono t-b" text-anchor="middle">(</text>
+<rect x="324" y="97" width="24" height="22" rx="11" class="c-red"/>
+<text x="336" y="112" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="336" y="166" class="t t-s t-m" text-anchor="middle">ε</text>
+<text x="384" y="112" class="t t-s t-mono t-b" text-anchor="middle">)</text>
+<rect x="420" y="97" width="24" height="22" rx="11" class="c-red"/>
+<text x="432" y="112" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="432" y="166" class="t t-s t-m" text-anchor="middle">ε</text>
+</g>
+<text x="560" y="40" class="t t-xs t-b k-red" text-anchor="middle">EL ÁRBOL SINTÁCTICO</text>
+<text x="560" y="330" class="t t-s t-m" text-anchor="middle">las hojas, de izquierda a derecha: ( ( ) ) ( )</text>
+<text x="560" y="350" class="t t-s t-m" text-anchor="middle">cada nodo interno es una regla aplicada</text>
+</svg></div><figcaption><b>La derivación y el árbol de <code>(())()</code>.</b> A la izquierda, la derivación más a la izquierda con <span class="math">S \to (S)S \mid \varepsilon</span>, en ocho formas, desde <span class="math">S</span> hasta la cadena, con la regla de cada paso. A la derecha, el mismo cálculo como árbol: la raíz <span class="math">S</span> tiene cuatro hijos, <code>(</code>, una <span class="math">S</span> que es el par interno <code>()</code>, <code>)</code> y otra <span class="math">S</span> que es el par final <code>()</code>. Las hojas leídas de izquierda a derecha son <code>(())()</code>. El árbol olvida el orden en que se aplicaron las reglas y guarda lo que importa: quién contiene a quién.</figcaption></figure><div class="enunciado enunciado-teorema" id="c6-arbol"><p class="enunciado-t"><b>Teorema 6.3</b> <span class="nombre">(árboles y derivaciones más a la izquierda)</span></p><p>Para una GLC <span class="math">G</span> y una cadena <span class="math">w</span>: existe un árbol sintáctico con raíz <span class="math">S</span> y rendimiento <span class="math">w</span> si y solo si <span class="math">S \Rightarrow^* w</span>. Además, los árboles con rendimiento <span class="math">w</span> están en correspondencia uno a uno con las derivaciones más a la izquierda de <span class="math">w</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c6-arbol">Teorema 6.3</a></summary><p>De un árbol se obtiene una derivación recorriendo la raíz y expandiendo siempre el nodo variable más a la izquierda: cada nodo interno es un paso con su regla, y al final solo quedan las hojas. De una derivación se arma el árbol por inducción en el número de pasos: el primer paso aplica <span class="math">S \to X_1 \cdots X_k</span> y da la raíz con <span class="math">k</span> hijos; las derivaciones de cada <span class="math">X_i</span> que sea variable, que ocurren en trozos disjuntos de la cadena, dan los subárboles. La correspondencia con las derivaciones más a la izquierda sale de que el árbol determina el orden de expansión (siempre la variable más a la izquierda) y, recíprocamente, una derivación más a la izquierda determina cuál regla se aplicó a cuál nodo, y por lo tanto el árbol. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Por eso un compilador guarda el árbol, no la derivación: es lo que luego se evalúa o se traduce.</p><p>Falta comprobar que las gramáticas de <span class="math">\text{PAREN}</span> hacen lo que dicen. Hagámoslo con la segunda (<span class="math">S \to (S)S \mid \varepsilon</span>). Recordemos que <span class="math">w \in \text{PAREN}</span> cuando ningún prefijo tiene más cierres que aperturas y <span class="math">w</span> tiene tantas aperturas como cierres.</p></div><div class="enunciado enunciado-teorema" id="c6-paren"><p class="enunciado-t"><b>Teorema 6.4</b> <span class="nombre">(la gramática de PAREN)</span></p><p>La gramática <span class="math">G_2: S \to (S)S \mid \varepsilon</span> genera exactamente <span class="math">\text{PAREN}</span>, y cada cadena de <span class="math">\text{PAREN}</span> tiene un único árbol sintáctico.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c6-paren">Teorema 6.4</a></summary><p>(<span class="math">\subseteq</span>) Por inducción en la longitud de la derivación, toda cadena derivada está en <span class="math">\text{PAREN}</span>: <span class="math">\varepsilon</span> lo está, y si <span class="math">u, v \in \text{PAREN}</span> entonces <span class="math">(u)v \in \text{PAREN}</span> (los prefijos de <span class="math">(u)v</span> son prefijos de <span class="math">(u</span>, con un abre más que los de <span class="math">u</span>, o <span class="math">(u)</span> más prefijos de <span class="math">v</span>, que están balanceados).</p><p>(<span class="math">\supseteq</span>) Por inducción fuerte en <span class="math">|w|</span>. Si <span class="math">w = \varepsilon</span>, se deriva con <span class="math">S \to \varepsilon</span>. Si <span class="math">w \in \text{PAREN}</span> no es vacía, empieza con <code>(</code>. Sea <span class="math">k</span> la primera posición en la que el saldo (aperturas menos cierres) vuelve a 0; existe porque el saldo final es 0, y en <span class="math">k</span> hay un cierre. Escribimos <span class="math">w = (u)v</span> con <span class="math">|(u)| = k</span>. En <span class="math">u</span> el saldo nunca baja de 0 (en <span class="math">w</span> nunca baja de 1 entre las posiciones <span class="math">1</span> y <span class="math">k-1</span>) y termina en 0, así que <span class="math">u \in \text{PAREN}</span>; <span class="math">v</span> tiene saldo 0 al final y nunca negativo, así que <span class="math">v \in \text{PAREN}</span>. Como <span class="math">u</span> y <span class="math">v</span> son más cortas, por hipótesis <span class="math">S \Rightarrow^* u</span> y <span class="math">S \Rightarrow^* v</span>, y <span class="math">S \Rightarrow (S)S \Rightarrow^* (u)v = w</span>.</p><p>(Un solo árbol.) Por inducción en <span class="math">|w|</span>. Si <span class="math">w = \varepsilon</span>, solo la regla <span class="math">S \to \varepsilon</span> aplica. Si <span class="math">w</span> no es vacía, la primera regla tiene que ser <span class="math">S \to (S)S</span>, y en <span class="math">w = (u)v</span> el cierre que corresponde al primer <code>(</code> es el de la posición <span class="math">k</span> definida arriba: es el primer lugar donde el saldo vuelve a 0, y eso no depende de cómo se derive. Así <span class="math">u</span> y <span class="math">v</span> están determinados, y por hipótesis cada uno tiene un único árbol. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details></section>
+<section><h2>Ambigüedad: el <i>else</i> colgante y la precedencia de operadores</h2><div class="prose"><p>Con la primera gramática de <span class="math">\text{PAREN}</span>, <span class="math">G_1: S \to SS \mid (S) \mid \varepsilon</span>, la cadena <code>()()()</code> se puede armar de dos maneras: como <span class="math">(\,)(\,)</span> agrupando los dos primeros pares y luego el tercero, o agrupando los dos últimos. Son dos árboles distintos para la misma cadena.</p></div><div class="enunciado enunciado-definicion" id="c6-def-amb"><p class="enunciado-t"><b>Definición 6.5</b> <span class="nombre">(gramática ambigua)</span></p><p>Una GLC es <b>ambigua</b> (<i>ambiguous</i>) si alguna cadena de su lenguaje tiene dos árboles sintácticos distintos; por el teorema anterior, es lo mismo que dos derivaciones más a la izquierda distintas. Si cada cadena tiene un único árbol, la gramática es <b>no ambigua</b>.</p></div><div class="prose"><p>La ambigüedad es una propiedad de la <b>gramática</b>, no del lenguaje: <span class="math">G_1</span> es ambigua y <span class="math">G_2</span> no, y las dos generan <span class="math">\text{PAREN}</span>. Con <span class="math">G_1</span> la cuenta de árboles crece rápido: <span class="math">k</span> pares contiguos <code>()()…()</code> tienen <span class="math">1, 1, 2, 5, 14, 42, \dots</span> árboles para <span class="math">k = 1, 2, 3, \dots</span>, los <b>números de Catalan</b> (<i>Catalan numbers</i>). Se cuentan sobre la FNC de <span class="math">G_1</span> (más abajo), sin reglas vacías: en <span class="math">G_1</span> misma, <span class="math">S \to SS</span> con una <span class="math">S</span> vacía da infinitos árboles absurdos. Para un compilador es grave: dos árboles son dos significados.</p><p>El caso clásico son las expresiones aritméticas. Con <span class="math">E \to E + E \mid E * E \mid (E) \mid n</span>, la cadena <code>1+2*3</code> tiene dos árboles:</p><ul><li>Agrupar <span class="math">(1 + 2) * 3</span>: el producto queda arriba y el resultado es <b>9</b>.</li><li>Agrupar <span class="math">1 + (2 * 3)</span>: la suma queda arriba y el resultado es <b>7</b>.</li></ul><p>Todo el mundo sabe que la respuesta correcta es 7, porque la multiplicación <b>precede</b> a la suma (la <b>precedencia</b>, <i>precedence</i>). Pero la gramática no lo dice. La solución es meter la precedencia en la gramática, con un nivel por cada prioridad: la expresión es una suma de <b>términos</b>, el término es un producto de <b>factores</b>, y el factor es un número o una expresión entre paréntesis.</p><div class="math-display">E \to E + T \mid T, \qquad T \to T * F \mid F, \qquad F \to (E) \mid n.</div><p>Ahora <code>1+2*3</code> tiene un solo árbol, el del 7: el <code>*</code> solo puede aparecer <b>debajo</b> de un <code>+</code>, porque un <span class="math">T</span> no contiene sumas. Y las reglas <span class="math">E \to E + T</span> y <span class="math">T \to T * F</span>, con la <b>recursión a la izquierda</b> (<i>left recursion</i>), fijan la <b>asociatividad</b> (<i>associativity</i>): con <code>-</code> en lugar de <code>+</code>, <code>1-2-3</code> se agrupa como <span class="math">(1-2)-3 = -4</span> y no como <span class="math">1-(2-3) = 2</span>.</p></div><figure class="fig fig-esquema" id="06-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 340" style="min-width:720px" role="img" aria-label="La ambigüedad de las expresiones. Con la gramática E va a E más E, o E por E, o paréntesis, o un número, la cadena 1+2*3 tiene dos árboles. En el primero se suma primero: uno más dos, y el resultado se multiplica por tres, y vale 9. En el segundo se multiplica primero: dos por tres, y se le suma uno, y vale 7. El tercer árbol usa la gramática con niveles, E a términos y términos a factores, que tiene un solo árbol para esta cadena y vale 7, como manda la precedencia.">
+<defs><marker id="c6d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="16" y="30" width="280" height="300" rx="12" class="caja"/>
+<text x="156" y="54" class="t t-s t-mono t-b" text-anchor="middle">E → E+E | E*E | (E) | n</text>
+<g transform="translate(68,96)">
+<path d="M110 11L44 33" class="ln"/>
+<path d="M110 11L132 33" class="ln"/>
+<path d="M110 11L176 33" class="ln"/>
+<path d="M44 55L0 77" class="ln"/>
+<path d="M44 55L44 77" class="ln"/>
+<path d="M44 55L88 77" class="ln"/>
+<path d="M0 99L0 121" class="ln"/>
+<path d="M88 99L88 121" class="ln"/>
+<path d="M176 55L176 77" class="ln"/>
+<rect x="98" y="-11" width="24" height="22" rx="11" class="c-red"/>
+<text x="110" y="4" class="t t-s t-b" text-anchor="middle">E</text>
+<rect x="32" y="33" width="24" height="22" rx="11" class="c-red"/>
+<text x="44" y="48" class="t t-s t-b" text-anchor="middle">E</text>
+<rect x="-12" y="77" width="24" height="22" rx="11" class="c-red"/>
+<text x="0" y="92" class="t t-s t-b" text-anchor="middle">E</text>
+<text x="0" y="136" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<text x="44" y="92" class="t t-s t-mono t-b" text-anchor="middle">+</text>
+<rect x="76" y="77" width="24" height="22" rx="11" class="c-red"/>
+<text x="88" y="92" class="t t-s t-b" text-anchor="middle">E</text>
+<text x="88" y="136" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<text x="132" y="48" class="t t-s t-mono t-b" text-anchor="middle">*</text>
+<rect x="164" y="33" width="24" height="22" rx="11" class="c-red"/>
+<text x="176" y="48" class="t t-s t-b" text-anchor="middle">E</text>
+<text x="176" y="92" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+</g>
+<text x="156" y="318" class="t t-s t-b k-apl" text-anchor="middle">árbol A: vale 9</text>
+<rect x="306" y="30" width="280" height="300" rx="12" class="caja"/>
+<text x="446" y="54" class="t t-s t-mono t-b" text-anchor="middle">la misma gramática</text>
+<g transform="translate(358,96)">
+<path d="M66 11L0 33" class="ln"/>
+<path d="M66 11L44 33" class="ln"/>
+<path d="M66 11L132 33" class="ln"/>
+<path d="M0 55L0 77" class="ln"/>
+<path d="M132 55L88 77" class="ln"/>
+<path d="M132 55L132 77" class="ln"/>
+<path d="M132 55L176 77" class="ln"/>
+<path d="M88 99L88 121" class="ln"/>
+<path d="M176 99L176 121" class="ln"/>
+<rect x="54" y="-11" width="24" height="22" rx="11" class="c-red"/>
+<text x="66" y="4" class="t t-s t-b" text-anchor="middle">E</text>
+<rect x="-12" y="33" width="24" height="22" rx="11" class="c-red"/>
+<text x="0" y="48" class="t t-s t-b" text-anchor="middle">E</text>
+<text x="0" y="92" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<text x="44" y="48" class="t t-s t-mono t-b" text-anchor="middle">+</text>
+<rect x="120" y="33" width="24" height="22" rx="11" class="c-red"/>
+<text x="132" y="48" class="t t-s t-b" text-anchor="middle">E</text>
+<rect x="76" y="77" width="24" height="22" rx="11" class="c-red"/>
+<text x="88" y="92" class="t t-s t-b" text-anchor="middle">E</text>
+<text x="88" y="136" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<text x="132" y="92" class="t t-s t-mono t-b" text-anchor="middle">*</text>
+<rect x="164" y="77" width="24" height="22" rx="11" class="c-red"/>
+<text x="176" y="92" class="t t-s t-b" text-anchor="middle">E</text>
+<text x="176" y="136" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+</g>
+<text x="446" y="318" class="t t-s t-b k-apl" text-anchor="middle">árbol B: vale 7</text>
+<rect x="596" y="30" width="280" height="300" rx="12" class="caja"/>
+<text x="736" y="54" class="t t-xs t-m t-mono" text-anchor="middle">E → E+T | T ; T → T*F | F ; F → (E) | n</text>
+<g transform="translate(648,96)">
+<path d="M66 11L0 33" class="ln"/>
+<path d="M66 11L44 33" class="ln"/>
+<path d="M66 11L132 33" class="ln"/>
+<path d="M0 55L0 77" class="ln"/>
+<path d="M0 99L0 121" class="ln"/>
+<path d="M0 143L0 165" class="ln"/>
+<path d="M132 55L88 77" class="ln"/>
+<path d="M132 55L132 77" class="ln"/>
+<path d="M132 55L176 77" class="ln"/>
+<path d="M88 99L88 121" class="ln"/>
+<path d="M88 143L88 165" class="ln"/>
+<path d="M176 99L176 121" class="ln"/>
+<rect x="54" y="-11" width="24" height="22" rx="11" class="c-red"/>
+<text x="66" y="4" class="t t-s t-b" text-anchor="middle">E</text>
+<rect x="-12" y="33" width="24" height="22" rx="11" class="c-red"/>
+<text x="0" y="48" class="t t-s t-b" text-anchor="middle">E</text>
+<rect x="-12" y="77" width="24" height="22" rx="11" class="c-red"/>
+<text x="0" y="92" class="t t-s t-b" text-anchor="middle">T</text>
+<rect x="-12" y="121" width="24" height="22" rx="11" class="c-red"/>
+<text x="0" y="136" class="t t-s t-b" text-anchor="middle">F</text>
+<text x="0" y="180" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<text x="44" y="48" class="t t-s t-mono t-b" text-anchor="middle">+</text>
+<rect x="120" y="33" width="24" height="22" rx="11" class="c-red"/>
+<text x="132" y="48" class="t t-s t-b" text-anchor="middle">T</text>
+<rect x="76" y="77" width="24" height="22" rx="11" class="c-red"/>
+<text x="88" y="92" class="t t-s t-b" text-anchor="middle">T</text>
+<rect x="76" y="121" width="24" height="22" rx="11" class="c-red"/>
+<text x="88" y="136" class="t t-s t-b" text-anchor="middle">F</text>
+<text x="88" y="180" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<text x="132" y="92" class="t t-s t-mono t-b" text-anchor="middle">*</text>
+<rect x="164" y="77" width="24" height="22" rx="11" class="c-red"/>
+<text x="176" y="92" class="t t-s t-b" text-anchor="middle">F</text>
+<text x="176" y="136" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+</g>
+<text x="736" y="318" class="t t-s t-b k-enl" text-anchor="middle">único árbol: vale 7</text>
+</svg></div><figcaption><b>Una cadena, dos significados.</b> Tres árboles para <code>1+2*3</code> (con <span class="math">n</span> un número cualquiera, aquí las cifras 1, 2 y 3). Los dos primeros, de la gramática ambigua <span class="math">E \to E+E \mid E*E \mid (E) \mid n</span>: en el árbol A la raíz es el producto, de una suma y un 3, y vale 9; en el B la raíz es la suma, de un 1 y un producto, y vale 7. El tercero es el único árbol de la gramática con niveles <span class="math">E \to E+T \mid T</span>, <span class="math">T \to T*F \mid F</span>, <span class="math">F \to (E) \mid n</span>: la multiplicación queda debajo de la suma, y vale 7, como manda la precedencia.</figcaption></figure><div class="prose"><p>La otra ambigüedad famosa es la del <b>else colgante</b> (<i>dangling else</i>). Con la gramática <span class="math">S \to \text{if } c \text{ then } S \mid \text{if } c \text{ then } S \text{ else } S \mid a</span>, la frase <code>if c then if c then a else a</code> tiene dos árboles: el <code>else</code> puede pertenecer al <code>if</code> de adentro o al de afuera. Es un asunto real: los dos programas dicen cosas distintas. C, Java y casi todos los lenguajes lo resuelven con una regla aparte: el <code>else</code> va con el <code>if</code> sin <code>else</code> más cercano. ALGOL 60 (de <i>ALGOrithmic Language</i>, lenguaje de 1960 que influyó en C y Pascal) lo evitó en la gramática, prohibiendo un <code>if</code> directamente después de <code>then</code>; Python lo evita con la sangría, porque el bloque de cada <code>if</code> queda delimitado por el margen.</p></div><figure class="fig fig-esquema" id="06-diagrama-5"><div class="lienzo"><svg viewBox="0 0 914 296" style="min-width:780px" role="img" aria-label="El else colgante. La frase if c then if c then a else a, con la gramática S va a if c then S, o if c then S else S, o a, tiene dos árboles. En el primero, el else pertenece al if de adentro: el if de afuera no tiene else. Es la regla de C, Java y casi todos los lenguajes. En el segundo, el else pertenece al if de afuera, y el de adentro queda sin else. La gramática no dice cuál es el correcto: la ambigüedad es de la gramática, y hay que resolverla con una regla aparte o con otra gramática.">
+<defs><marker id="c6d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="16" y="30" width="418" height="290" rx="12" class="caja"/>
+<text x="225" y="54" class="t t-s t-b" text-anchor="middle">árbol A: el else es del if de adentro</text>
+<g transform="translate(41,96)">
+<path d="M126.5 11L0 43" class="ln"/>
+<path d="M126.5 11L46 43" class="ln"/>
+<path d="M126.5 11L92 43" class="ln"/>
+<path d="M126.5 11L253 43" class="ln"/>
+<path d="M253 65L138 97" class="ln"/>
+<path d="M253 65L184 97" class="ln"/>
+<path d="M253 65L230 97" class="ln"/>
+<path d="M253 65L276 97" class="ln"/>
+<path d="M253 65L322 97" class="ln"/>
+<path d="M253 65L368 97" class="ln"/>
+<path d="M276 119L276 151" class="ln"/>
+<path d="M368 119L368 151" class="ln"/>
+<rect x="114.5" y="-11" width="24" height="22" rx="11" class="c-red"/>
+<text x="126.5" y="4" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="0" y="58" class="t t-s t-mono t-b" text-anchor="middle">if</text>
+<text x="46" y="58" class="t t-s t-mono t-b" text-anchor="middle">c</text>
+<text x="92" y="58" class="t t-s t-mono t-b" text-anchor="middle">then</text>
+<rect x="241" y="43" width="24" height="22" rx="11" class="c-red"/>
+<text x="253" y="58" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="138" y="112" class="t t-s t-mono t-b" text-anchor="middle">if</text>
+<text x="184" y="112" class="t t-s t-mono t-b" text-anchor="middle">c</text>
+<text x="230" y="112" class="t t-s t-mono t-b" text-anchor="middle">then</text>
+<rect x="264" y="97" width="24" height="22" rx="11" class="c-red"/>
+<text x="276" y="112" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="276" y="166" class="t t-s t-mono t-b" text-anchor="middle">a</text>
+<text x="322" y="112" class="t t-s t-mono t-b" text-anchor="middle">else</text>
+<rect x="356" y="97" width="24" height="22" rx="11" class="c-red"/>
+<text x="368" y="112" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="368" y="166" class="t t-s t-mono t-b" text-anchor="middle">a</text>
+</g>
+<text x="225" y="306" class="t t-xs t-m" text-anchor="middle">la convención de C y Java</text>
+<rect x="466" y="30" width="418" height="290" rx="12" class="caja"/>
+<text x="675" y="54" class="t t-s t-b" text-anchor="middle">árbol B: el else es del if de afuera</text>
+<g transform="translate(491,96)">
+<path d="M184 11L0 43" class="ln"/>
+<path d="M184 11L46 43" class="ln"/>
+<path d="M184 11L92 43" class="ln"/>
+<path d="M184 11L207 43" class="ln"/>
+<path d="M184 11L322 43" class="ln"/>
+<path d="M184 11L368 43" class="ln"/>
+<path d="M207 65L138 97" class="ln"/>
+<path d="M207 65L184 97" class="ln"/>
+<path d="M207 65L230 97" class="ln"/>
+<path d="M207 65L276 97" class="ln"/>
+<path d="M276 119L276 151" class="ln"/>
+<path d="M368 65L368 97" class="ln"/>
+<rect x="172" y="-11" width="24" height="22" rx="11" class="c-red"/>
+<text x="184" y="4" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="0" y="58" class="t t-s t-mono t-b" text-anchor="middle">if</text>
+<text x="46" y="58" class="t t-s t-mono t-b" text-anchor="middle">c</text>
+<text x="92" y="58" class="t t-s t-mono t-b" text-anchor="middle">then</text>
+<rect x="195" y="43" width="24" height="22" rx="11" class="c-red"/>
+<text x="207" y="58" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="138" y="112" class="t t-s t-mono t-b" text-anchor="middle">if</text>
+<text x="184" y="112" class="t t-s t-mono t-b" text-anchor="middle">c</text>
+<text x="230" y="112" class="t t-s t-mono t-b" text-anchor="middle">then</text>
+<rect x="264" y="97" width="24" height="22" rx="11" class="c-red"/>
+<text x="276" y="112" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="276" y="166" class="t t-s t-mono t-b" text-anchor="middle">a</text>
+<text x="322" y="58" class="t t-s t-mono t-b" text-anchor="middle">else</text>
+<rect x="356" y="43" width="24" height="22" rx="11" class="c-red"/>
+<text x="368" y="58" class="t t-s t-b" text-anchor="middle">S</text>
+<text x="368" y="112" class="t t-s t-mono t-b" text-anchor="middle">a</text>
+</g>
+<text x="675" y="306" class="t t-xs t-m" text-anchor="middle">para este árbol hay que escribir begin … end</text>
+</svg></div><figcaption><b>El else colgante.</b> Los dos árboles de <code>if c then if c then a else a</code>. En el A, el <code>else</code> es del <code>if</code> de adentro y el de afuera no tiene <code>else</code>: es la regla de C y Java. En el B, el <code>else</code> es del <code>if</code> de afuera, y el de adentro queda sin <code>else</code>. La gramática, por sí sola, no dice cuál es el correcto.</figcaption></figure><div class="prose"><p>También se puede escribir una gramática no ambigua para el mismo lenguaje, separando los <code>if</code> «cerrados» (<span class="math">M</span>, con todos sus <code>else</code>) de los «abiertos» (<span class="math">U</span>):</p><div class="math-display">S \to M \mid U, \qquad M \to \text{if } c \text{ then } M \text{ else } M \mid a, \qquad U \to \text{if } c \text{ then } S \mid \text{if } c \text{ then } M \text{ else } U.</div><p>La regla <span class="math">U \to \text{if } c \text{ then } M \text{ else } U</span> solo permite un <code>if</code> cerrado entre <code>then</code> y <code>else</code>, y eso obliga al <code>else</code> a ir con el <code>if</code> más cercano. Las dos gramáticas generan las mismas cadenas, pero en la segunda cada una tiene un solo árbol (la demostración sigue el estilo de la del teorema anterior y se omite).</p></div><div class="lab" id="06-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El generador de derivaciones: escribe una gramática y mira el árbol de cada cadena, o los dos árboles si es ambigua</h3></div><p class="hint">Elige una gramática de ejemplo, o escribe la tuya, y una cadena; pulsa «Derivar». El laboratorio busca los árboles sintácticos y dibuja hasta dos, con la derivación más a la izquierda de cada uno. Prueba <code>()()()</code> con las dos gramáticas de PAREN, <code>1+2*3</code> con la ambigua (verás 9 y 7) y con la de niveles (un solo árbol, con 7), y el else colgante antes y después de la gramática sin ambigüedad.</p><style>
+[id="06-lab-1"] .c6l1-ta{width:100%;box-sizing:border-box;min-height:84px;font:500 .9rem/1.45 var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical}
+[id="06-lab-1"] .c6l1-tx{width:100%;box-sizing:border-box;font:600 1rem var(--f-mono);padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+[id="06-lab-1"] .c6l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:6px 0 4px}
+[id="06-lab-1"] .c6l1-arb{display:flex;flex-wrap:wrap;gap:12px}
+[id="06-lab-1"] .c6l1-card{flex:1 1 300px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);display:grid;gap:6px}
+[id="06-lab-1"] .c6l1-card h4{margin:0;font:700 .86rem var(--f-display)}
+[id="06-lab-1"] .c6l1-card svg{width:100%;height:auto;display:block}
+[id="06-lab-1"] .c6l1-card svg text{font:600 12px var(--f-mono);fill:var(--ink)}
+[id="06-lab-1"] .c6l1-card svg .l{fill:var(--c-apl)}
+[id="06-lab-1"] .c6l1-card svg .e{fill:var(--muted);font-style:italic}
+[id="06-lab-1"] .c6l1-card svg path{stroke:var(--muted);stroke-width:1.3;fill:none}
+[id="06-lab-1"] .c6l1-card svg rect{fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.3}
+[id="06-lab-1"] .c6l1-der{font:500 .78rem/1.5 var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+[id="06-lab-1"] .c6l1-der b{color:var(--ink)}
+</style>
+<div class="opciones">
+  <label>Una gramática de ejemplo
+    <select id="c6l1-g">
+      <option value="amb">PAREN, ambigua: S → SS | (S) | ε</option>
+      <option value="noamb">PAREN, no ambigua: S → (S)S | ε</option>
+      <option value="anbn">aⁿbⁿ: S → aSb | ε</option>
+      <option value="expr">Expresiones, ambigua</option>
+      <option value="exprn">Expresiones con niveles (precedencia)</option>
+      <option value="else">El else colgante, ambigua</option>
+      <option value="elsen">El else colgante, sin ambigüedad</option>
+      <option value="pal">Palíndromos sobre {a, b}</option>
+      <option value="mia">La mía (edita el cuadro de abajo)</option>
+    </select>
+  </label>
+</div>
+<span class="c6l1-rot">Las reglas: una variable, «→» y alternativas separadas por «|». Los símbolos van separados por espacios; ε es la cadena vacía; todo lo que no sea una variable es un terminal.</span>
+<textarea class="c6l1-ta" id="c6l1-r" spellcheck="false" aria-label="Las reglas de la gramática"></textarea>
+<span class="c6l1-rot">La cadena (sin espacios, un carácter por terminal; si los terminales son palabras, sepáralas con espacios)</span>
+<input class="c6l1-tx" id="c6l1-w" type="text" spellcheck="false" autocomplete="off" aria-label="La cadena" maxlength="60">
+<div class="btns">
+  <button type="button" id="c6l1-go" class="primary">Derivar</button>
+  <button type="button" id="c6l1-otro">Otros árboles</button>
+</div>
+<div class="c6l1-arb" id="c6l1-arb"></div>
+<div class="readout texto" id="c6l1-out" aria-live="polite"></div>
+<p class="hint">Cada árbol es una manera distinta de derivar la cadena. Si hay dos o más, la gramática es ambigua para esa cadena. Para no caer en ciclos infinitos con ε, la búsqueda no repite la misma variable sobre el mismo trozo en un camino del árbol. Si los terminales son números y + y *, cada árbol muestra el valor que calcularía.</p></div><div class="prose"><p>No siempre se puede quitar la ambigüedad. Un lenguaje es <b>inherentemente ambiguo</b> (<i>inherently ambiguous</i>) si todas sus gramáticas lo son. Rohit Parikh mostró en 1961 el primer ejemplo, <span class="math">\{a^i b^j c^k : i = j \text{ o } j = k\}</span>, cuyas cadenas <span class="math">a^n b^n c^n</span> siempre admiten dos lecturas, una como «igual número de <span class="math">a</span> y <span class="math">b</span>» y otra como «igual número de <span class="math">b</span> y <span class="math">c</span>». Y decidir si una gramática dada es ambigua no tiene algoritmo: es indecidible, un resultado que sale del problema de correspondencia de Post (capítulo <a href="10-reducciones.html">10</a>).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El árbol sintáctico de Python</h3></div><p>El intérprete de Python trae su propio analizador, y el módulo <code>ast</code> muestra el árbol que construye. Vas a ver cómo la precedencia y la asociatividad de la sección están escritas en el árbol, no en la cadena. Necesitas Python 3.9 o más reciente.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>python -c "import ast; print(ast.dump(ast.parse('1+2*3', mode='eval'), indent=2))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "import ast; print(ast.dump(ast.parse('(1+2)*3', mode='eval'), indent=2))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "import ast; print(ast.dump(ast.parse('1-2-3', mode='eval'), indent=2))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python -c "import ast; print(ast.dump(ast.parse('2**3**2', mode='eval'), indent=2))"</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>python3 -c "import ast; print(ast.dump(ast.parse('1+2*3', mode='eval'), indent=2))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -c "import ast; print(ast.dump(ast.parse('(1+2)*3', mode='eval'), indent=2))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -c "import ast; print(ast.dump(ast.parse('1-2-3', mode='eval'), indent=2))"</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>python3 -c "import ast; print(ast.dump(ast.parse('2**3**2', mode='eval'), indent=2))"</code><button type="button" class="copiar">Copiar</button></div></div></div><p><b>Qué observar:</b> para <code>1+2*3</code>, la raíz es <code>BinOp</code> con <code>Add</code>, y su hijo derecho es otro <code>BinOp</code> con <code>Mult</code>: el producto cuelga de la suma, el árbol de 7 y no el de 9. Con <code>(1+2)*3</code> los paréntesis ya no aparecen, solo su efecto: la raíz es <code>Mult</code> y la suma queda dentro. <code>1-2-3</code> agrupa a la izquierda, <code>(1-2)-3</code>, que es la asociatividad izquierda de <span class="math">E \to E + T</span>. En cambio <code>2**3**2</code> agrupa a la derecha, <span class="math">2^{(3^2)} = 512</span>: la gramática de Python usa una regla recursiva a la derecha para la potencia. El analizador de Python no devuelve la cadena con sus paréntesis sino el <b>árbol de sintaxis abstracta</b> (<i>abstract syntax tree</i>, AST), lo que queda del árbol sintáctico cuando se tiran los símbolos de puntuación.</p></div></section>
+<section><h2>La forma normal de Chomsky</h2><div class="prose"><p>Las reglas de una gramática pueden ser de cualquier largo y mezclar variables y terminales, lo que estorba para demostrar cosas y para el algoritmo de la siguiente sección. Existe una forma ordenada a la que toda gramática se puede llevar.</p></div><div class="enunciado enunciado-definicion" id="c6-def-fnc"><p class="enunciado-t"><b>Definición 6.6</b> <span class="nombre">(forma normal de Chomsky)</span></p><p>Una GLC está en <b>forma normal de Chomsky</b> (FNC; <i>Chomsky normal form</i>, CNF) si todas sus reglas son de la forma <span class="math">A \to BC</span>, con <span class="math">B</span> y <span class="math">C</span> variables distintas de la inicial, o <span class="math">A \to a</span>, con <span class="math">a</span> un terminal; y además se permite <span class="math">S \to \varepsilon</span> si <span class="math">S</span> es la variable inicial y no aparece a la derecha de ninguna regla.</p></div><div class="prose"><p>Una aclaración de siglas: en <b>Lógica simbólica</b>, FNC es la forma normal <b>conjuntiva</b>; aquí es la de Chomsky, y en el capítulo <a href="12-np-completitud.html">12</a> se escribe «forma normal conjuntiva» completo para no confundirlas.</p></div><div class="enunciado enunciado-teorema" id="c6-fnc"><p class="enunciado-t"><b>Teorema 6.7</b> <span class="nombre">(toda gramática tiene una FNC equivalente)</span></p><p>Para toda GLC <span class="math">G</span> existe una GLC <span class="math">G'</span> en forma normal de Chomsky con <span class="math">L(G') = L(G)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c6-fnc">Teorema 6.7</a></summary><p>Se aplican cinco transformaciones, cada una conserva el lenguaje.</p><ol class="steps"><li><span><b>Inicio nuevo (START).</b> Se agrega <span class="math">S_0 \to S</span> y <span class="math">S_0</span> pasa a ser la inicial: ya no aparece a la derecha, y <span class="math">L</span> no cambia.</span></li><li><span><b>Terminales aislados (TERM).</b> En cada regla de largo al menos 2, cada terminal <span class="math">a</span> se reemplaza por una variable nueva <span class="math">U_a</span> con la regla <span class="math">U_a \to a</span>. Cada derivación vieja se imita aplicando también <span class="math">U_a \to a</span>, y viceversa.</span></li><li><span><b>Reglas binarias (BIN).</b> <span class="math">A \to X_1 X_2 \cdots X_k</span> con <span class="math">k \ge 3</span> se reemplaza por <span class="math">A \to X_1 A_1</span>, <span class="math">A_1 \to X_2 A_2</span>, …, <span class="math">A_{k-2} \to X_{k-1} X_k</span>, con variables nuevas que solo se usan en esa cadena de reglas: usar la primera obliga a usar todas, así que se contrae a la regla vieja.</span></li><li><span><b>Sin reglas vacías (DEL).</b> Una variable es <b>anulable</b> (<i>nullable</i>) si <span class="math">A \Rightarrow^* \varepsilon</span>: las <span class="math">A</span> con <span class="math">A \to \varepsilon</span> y, repitiendo, las que tienen una regla con todas sus variables anulables. Para cada regla <span class="math">A \to \alpha</span> se agregan las que resultan de borrar de <span class="math">\alpha</span> algunas variables anulables (sin dejar la parte derecha vacía) y se eliminan las <span class="math">A \to \varepsilon</span>, salvo <span class="math">S_0 \to \varepsilon</span>. Un árbol viejo se poda de los subárboles que derivan <span class="math">\varepsilon</span>, y cada nodo con hijos podados usa una regla nueva; al revés, se restauran los hijos borrados, que son anulables.</span></li><li><span><b>Sin reglas unitarias (UNIT).</b> Una regla <span class="math">A \to B</span> con <span class="math">B</span> variable es <b>unitaria</b>. Para cada par <span class="math">(A, B)</span> con <span class="math">A \Rightarrow^* B</span> por reglas unitarias y cada regla no unitaria <span class="math">B \to \alpha</span> se agrega <span class="math">A \to \alpha</span>, y se borran las unitarias: toda derivación vieja es una cadena de unitarias y una regla no unitaria, y se acorta a un paso.</span></li></ol><p>El orden importa: DEL puede crear reglas unitarias (de <span class="math">A \to BC</span> con <span class="math">C</span> anulable sale <span class="math">A \to B</span>), así que UNIT va después; y conviene BIN antes que DEL, porque borrar subconjuntos de una parte derecha de largo <span class="math">k</span> puede dar <span class="math">2^k</span> reglas. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El ejemplo del curso es la gramática ambigua de <span class="math">\text{PAREN}</span>, <span class="math">S \to SS \mid (S) \mid \varepsilon</span>, que lleva a la FNC <span class="math">S \to SS \mid LR \mid LT</span>, <span class="math">T \to SR</span>, <span class="math">L \to (</span>, <span class="math">R \to )</span>, más <span class="math">S_0 \to SS \mid LR \mid LT \mid \varepsilon</span> para incluir la cadena vacía. La figura sigue el orden clásico de Sipser (inicio, vacías, unitarias, binarias). El orden de la demostración (TERM, BIN, DEL, UNIT) da otra gramática equivalente, con <span class="math">T \to SR \mid )</span> y sin <span class="math">R</span>; el curso usa la de Sipser, que es la del CYK de abajo.</p></div><figure class="fig fig-esquema" id="06-diagrama-3"><div class="lienzo"><svg viewBox="0 0 914 296" style="min-width:780px" role="img" aria-label="La conversión a forma normal de Chomsky de la gramática S va a SS, o paréntesis S paréntesis, o vacío. Cinco cajas de izquierda a derecha. Original: S va a SS, o abre S cierra, o vacío. Paso 1, inicio nuevo: se agrega S0 va a S. Paso 2, quitar reglas vacías: S0 va a S o vacío, y S va a SS, S, abre S cierra, o abre cierra. Paso 3, quitar reglas unitarias: S0 va a SS, abre S cierra, abre cierra o vacío. Paso 4, binarizar y aislar terminales con las variables nuevas L, R y T: S0 y S van a SS, L T o L R; T va a S R; L va a abre; R va a cierra.">
+<defs><marker id="c6d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="16" y="36" width="170" height="240" rx="12" class="c-red"/>
+<text x="28" y="60" class="t t-xs t-b">GRAMÁTICA</text>
+<text x="28" y="80" class="t t-xs t-m">S → SS | (S) | ε</text>
+<text x="28" y="118" class="t t-s t-mono t-b">S → SS | (S) | ε</text>
+<path d="M187 156L193 156" class="ln" marker-end="url(#c6d3-m)"/>
+<rect x="194" y="36" width="170" height="240" rx="12" class="c-tra"/>
+<text x="206" y="60" class="t t-xs t-b">1 · INICIO NUEVO</text>
+<text x="206" y="80" class="t t-xs t-m">S₀ no aparece a la derecha</text>
+<text x="206" y="118" class="t t-s t-mono t-b">S₀ → S</text>
+<text x="206" y="148" class="t t-s t-mono t-b">S → SS | (S) | ε</text>
+<path d="M365 156L371 156" class="ln" marker-end="url(#c6d3-m)"/>
+<rect x="372" y="36" width="170" height="240" rx="12" class="c-fis"/>
+<text x="384" y="60" class="t t-xs t-b">2 · SIN ε</text>
+<text x="384" y="80" class="t t-xs t-m">S y S₀ se anulan</text>
+<text x="384" y="118" class="t t-s t-mono t-b">S₀ → S | ε</text>
+<text x="384" y="148" class="t t-s t-mono t-b">S → SS | S | (S) | ()</text>
+<path d="M543 156L549 156" class="ln" marker-end="url(#c6d3-m)"/>
+<rect x="550" y="36" width="170" height="240" rx="12" class="c-enl"/>
+<text x="562" y="60" class="t t-xs t-b">3 · SIN UNITARIAS</text>
+<text x="562" y="80" class="t t-xs t-m">S₀ → S se sustituye</text>
+<text x="562" y="118" class="t t-s t-mono t-b">S₀ → SS | (S) | () | ε</text>
+<text x="562" y="148" class="t t-s t-mono t-b">S → SS | (S) | ()</text>
+<path d="M721 156L727 156" class="ln" marker-end="url(#c6d3-m)"/>
+<rect x="728" y="36" width="170" height="240" rx="12" class="c-apl"/>
+<text x="740" y="60" class="t t-xs t-b">4 · BINARIAS Y L, R</text>
+<text x="740" y="80" class="t t-xs t-m">todo A → BC o A → a</text>
+<text x="740" y="118" class="t t-s t-mono t-b">S₀ → SS | LT | LR | ε</text>
+<text x="740" y="148" class="t t-s t-mono t-b">S → SS | LT | LR</text>
+<text x="740" y="178" class="t t-s t-mono t-b">T → SR</text>
+<text x="740" y="208" class="t t-s t-mono t-b">L → (</text>
+<text x="740" y="238" class="t t-s t-mono t-b">R → )</text>
+<text x="16" y="22" class="t t-xs t-b k-red">CADA PASO CONSERVA EL LENGUAJE: LA CADENA VACÍA Y TODAS LAS DE PAREN SIGUEN</text>
+</svg></div><figcaption><b>De <span class="math">S \to SS \mid (S) \mid \varepsilon</span> a la forma normal de Chomsky.</b> Cinco cajas. La gramática original. Paso 1, inicio nuevo: <span class="math">S_0 \to S</span>. Paso 2, sin reglas vacías: <span class="math">S_0 \to S \mid \varepsilon</span> y <span class="math">S \to SS \mid S \mid (S) \mid ()</span> (la regla <span class="math">S \to S</span> queda sin efecto). Paso 3, sin unitarias: <span class="math">S_0 \to SS \mid (S) \mid () \mid \varepsilon</span>. Paso 4, binarias y terminales aislados, con las variables nuevas <span class="math">T \to SR</span>, <span class="math">L \to (</span> y <span class="math">R \to )</span>: <span class="math">S_0 \to SS \mid LT \mid LR \mid \varepsilon</span> y <span class="math">S \to SS \mid LT \mid LR</span>. Cada paso conserva las mismas cadenas de <span class="math">\text{PAREN}</span>.</figcaption></figure><div class="prose"><p>La forma normal tiene una consecuencia limpia: los árboles son <b>binarios</b> y su tamaño está determinado por la cadena.</p></div><div class="enunciado enunciado-teorema" id="c6-2n"><p class="enunciado-t"><b>Teorema 6.8</b> <span class="nombre">(derivaciones de largo 2n − 1)</span></p><p>Si <span class="math">G</span> está en FNC y <span class="math">w \ne \varepsilon</span> tiene largo <span class="math">n</span>, toda derivación de <span class="math">w</span> desde <span class="math">S</span> tiene exactamente <span class="math">2n - 1</span> pasos.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c6-2n">Teorema 6.8</a></summary><p>Por inducción en <span class="math">n</span>, para cualquier variable <span class="math">A</span> (no solo la inicial). Si <span class="math">n = 1</span>, <span class="math">A \Rightarrow w</span> tiene que ser una regla <span class="math">A \to a</span>: 1 paso, <span class="math">2 \cdot 1 - 1 = 1</span>. Si <span class="math">n \ge 2</span>, el primer paso es <span class="math">A \to BC</span> (una regla <span class="math">A \to a</span> no puede dar una cadena de largo 2 o más). Entonces <span class="math">w = uv</span> con <span class="math">B \Rightarrow^* u</span>, <span class="math">C \Rightarrow^* v</span>, <span class="math">|u| = n_1 \ge 1</span> y <span class="math">|v| = n_2 \ge 1</span>, <span class="math">n_1 + n_2 = n</span> (en FNC ninguna variable distinta de la inicial produce <span class="math">\varepsilon</span>). Por hipótesis los pasos son <span class="math">1 + (2n_1 - 1) + (2n_2 - 1) = 2n - 1</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con eso, decidir si <span class="math">w \in L(G)</span> es <b>decidible</b>: basta probar las derivaciones de <span class="math">2n - 1</span> pasos, que son finitas. Es exponencial; falta uno mejor.</p></div></section>
+<section><h2>El algoritmo CYK: decidir si una cadena pertenece en O(n³)</h2><div class="prose"><p>La idea es de <b>programación dinámica</b> (<i>dynamic programming</i>), igual que en <a href="https://aaramirez.github.io/algoritmos/12-programacion-dinamica.html" target="_blank" rel="noopener">Algoritmos</a>: si <span class="math">A \to BC</span> y <span class="math">w</span> se parte en <span class="math">u v</span> con <span class="math">B</span> generando <span class="math">u</span> y <span class="math">C</span> generando <span class="math">v</span>, el problema de «¿<span class="math">A</span> genera <span class="math">w</span>?» se reduce a dos más chicos. En vez de explorar derivaciones, se llena una tabla de abajo hacia arriba con las respuestas de todos los trozos de <span class="math">w</span>.</p><p>Para <span class="math">w = w_1 \cdots w_n</span>, sea <span class="math">T[i, \ell]</span> el conjunto de variables que generan el trozo de largo <span class="math">\ell</span> que empieza en la posición <span class="math">i</span>. Se llena así:</p><ul><li><b>Largo 1:</b> <span class="math">T[i, 1] = \{A : A \to w_i \text{ es una regla}\}</span>.</li><li><b>Largo <span class="math">\ell \ge 2</span>:</b> <span class="math">T[i, \ell]</span> contiene a <span class="math">A</span> si existe una regla <span class="math">A \to BC</span> y un corte <span class="math">k</span> con <span class="math">1 \le k &lt; \ell</span> tal que <span class="math">B \in T[i, k]</span> y <span class="math">C \in T[i + k, \ell - k]</span>.</li><li><span class="math">w \in L(G)</span> si y solo si <span class="math">S \in T[1, n]</span>.</li></ul><p>El algoritmo lleva las iniciales de John Cocke, Daniel Younger y Tadao Kasami, que lo descubrieron por separado a mediados de los años sesenta.</p></div><div class="enunciado enunciado-teorema" id="c6-cyk"><p class="enunciado-t"><b>Teorema 6.9</b> <span class="nombre">(corrección de CYK)</span></p><p>Para una gramática en FNC y una cadena <span class="math">w</span> no vacía, <span class="math">A \in T[i, \ell]</span> si y solo si <span class="math">A \Rightarrow^* w_i \cdots w_{i + \ell - 1}</span>. En particular, el algoritmo decide <span class="math">w \in L(G)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c6-cyk">Teorema 6.9</a></summary><p>Por inducción en <span class="math">\ell</span>. Para <span class="math">\ell = 1</span>, <span class="math">A \Rightarrow^* w_i</span> en FNC solo puede ser la regla <span class="math">A \to w_i</span> (por el teorema de las derivaciones), y es la definición de <span class="math">T[i, 1]</span>. Para <span class="math">\ell \ge 2</span>, <span class="math">A \Rightarrow^* w_i \cdots w_{i+\ell-1}</span> si y solo si el primer paso es una regla <span class="math">A \to BC</span> con <span class="math">B \Rightarrow^* w_i \cdots w_{i+k-1}</span> y <span class="math">C \Rightarrow^* w_{i+k} \cdots w_{i+\ell-1}</span> para algún <span class="math">1 \le k &lt; \ell</span> (la cadena es de largo <span class="math">\ge 2</span>, así que hay un corte). Por hipótesis inductiva, esas dos condiciones son <span class="math">B \in T[i, k]</span> y <span class="math">C \in T[i+k, \ell-k]</span>, que son justamente las de la definición. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p><b>El costo.</b> La tabla tiene <span class="math">n(n+1)/2</span> celdas, y cada celda de largo <span class="math">\ell</span> prueba <span class="math">\ell - 1</span> cortes. El número de pares (celda, corte) es</p><div class="math-display">\sum_{\ell=2}^{n} (n - \ell + 1)(\ell - 1) = \frac{(n-1)\,n\,(n+1)}{6} = \binom{n+1}{3},</div><p>porque cada par (celda, corte) queda fijado por tres «fronteras» distintas entre los <span class="math">n + 1</span> huecos que dejan las <span class="math">n</span> letras (principio de la celda, corte y final), y elegir 3 huecos de <span class="math">n + 1</span> es <span class="math">\binom{n+1}{3}</span>. Son <span class="math">O(n^3)</span> comprobaciones, cada una de costo proporcional al número de reglas, <span class="math">O(n^3 |G|)</span> en total. Con <span class="math">n = 6</span> son 35; con <span class="math">n = 10</span>, 165; con <span class="math">n = 20</span>, 1.330: duplicar el largo multiplica el trabajo por unas 8. La tabla se llena por largo creciente, y tiene forma de pirámide, como en la figura.</p><p>El ejemplo del curso: la cadena <span class="math">(())()</span> con la FNC de <span class="math">\text{PAREN}</span>. Con largo 1 se leen las variables de cada símbolo; con largo 2, <code>()</code> en las posiciones 2 y 5 da <span class="math">S</span> (<span class="math">S \to LR</span>); con largo 3, <code>())</code> en la posición 2 da <span class="math">T</span> (<span class="math">T \to SR</span>, con <span class="math">S</span> en <code>()</code> y <span class="math">R</span> en <code>)</code>); con largo 4, <code>(())</code> da <span class="math">S</span> (<span class="math">S \to LT</span>); con largo 5 no hay nada, y con largo 6 la celda de arriba contiene <span class="math">S</span>, por el corte <span class="math">4 + 2</span> (<span class="math">S \to SS</span> con <code>(())</code> y <code>()</code>). La cadena pertenece. Con <code>(()</code> la celda de arriba queda vacía, y con <code>()()</code> aparece <span class="math">S</span>.</p></div><figure class="fig fig-esquema" id="06-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 470" style="min-width:720px" role="img" aria-label="La tabla del algoritmo CYK para la cadena abre abre cierra cierra abre cierra con la gramática en forma normal de Chomsky de los paréntesis. La fila de abajo tiene los seis símbolos y sus variables: L, L, R, R, L, R. La de largo 2 tiene S en las posiciones 2 y 5. La de largo 3, T en la posición 2. La de largo 4, S en la posición 1. La de largo 5, ninguna. La de largo 6, en la cima, contiene S, porque la cadena se parte en los cuatro primeros símbolos, que son una S, y los dos últimos, que son otra S: la cadena pertenece al lenguaje. Se hicieron 35 comprobaciones de partición.">
+<defs><marker id="c6d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">CELDA (LARGO, INICIO): LAS VARIABLES QUE GENERAN ESA PARTE DE LA CADENA</text>
+<rect x="43" y="351" width="94" height="50" rx="8" class="caja"/>
+<text x="90" y="381" class="t t-s t-mono t-b" text-anchor="middle">L</text>
+<rect x="143" y="351" width="94" height="50" rx="8" class="caja"/>
+<text x="190" y="381" class="t t-s t-mono t-b" text-anchor="middle">L</text>
+<rect x="243" y="351" width="94" height="50" rx="8" class="caja"/>
+<text x="290" y="381" class="t t-s t-mono t-b" text-anchor="middle">R</text>
+<rect x="343" y="351" width="94" height="50" rx="8" class="caja"/>
+<text x="390" y="381" class="t t-s t-mono t-b" text-anchor="middle">R</text>
+<rect x="443" y="351" width="94" height="50" rx="8" class="caja"/>
+<text x="490" y="381" class="t t-s t-mono t-b" text-anchor="middle">L</text>
+<rect x="543" y="351" width="94" height="50" rx="8" class="caja"/>
+<text x="590" y="381" class="t t-s t-mono t-b" text-anchor="middle">R</text>
+<rect x="93" y="295" width="94" height="50" rx="8" class="caja"/>
+<text x="140" y="325" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="193" y="295" width="94" height="50" rx="8" class="caja"/>
+<text x="240" y="325" class="t t-s t-mono t-b" text-anchor="middle">S</text>
+<rect x="293" y="295" width="94" height="50" rx="8" class="caja"/>
+<text x="340" y="325" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="393" y="295" width="94" height="50" rx="8" class="caja"/>
+<text x="440" y="325" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="493" y="295" width="94" height="50" rx="8" class="c-apl"/>
+<text x="540" y="325" class="t t-s t-mono t-b" text-anchor="middle">S</text>
+<rect x="143" y="239" width="94" height="50" rx="8" class="caja"/>
+<text x="190" y="269" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="243" y="239" width="94" height="50" rx="8" class="caja"/>
+<text x="290" y="269" class="t t-s t-mono t-b" text-anchor="middle">T</text>
+<rect x="343" y="239" width="94" height="50" rx="8" class="caja"/>
+<text x="390" y="269" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="443" y="239" width="94" height="50" rx="8" class="caja"/>
+<text x="490" y="269" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="193" y="183" width="94" height="50" rx="8" class="c-apl"/>
+<text x="240" y="213" class="t t-s t-mono t-b" text-anchor="middle">S</text>
+<rect x="293" y="183" width="94" height="50" rx="8" class="caja"/>
+<text x="340" y="213" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="393" y="183" width="94" height="50" rx="8" class="caja"/>
+<text x="440" y="213" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="243" y="127" width="94" height="50" rx="8" class="caja"/>
+<text x="290" y="157" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="343" y="127" width="94" height="50" rx="8" class="caja"/>
+<text x="390" y="157" class="t t-s t-mono t-b" text-anchor="middle">–</text>
+<rect x="293" y="71" width="94" height="50" rx="8" class="c-red"/>
+<text x="340" y="101" class="t t-s t-mono t-b" text-anchor="middle">S</text>
+<text x="90" y="428" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">(</text>
+<text x="90" y="448" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="190" y="428" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">(</text>
+<text x="190" y="448" class="t t-xs t-m" text-anchor="middle">2</text>
+<text x="290" y="428" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">)</text>
+<text x="290" y="448" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="390" y="428" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">)</text>
+<text x="390" y="448" class="t t-xs t-m" text-anchor="middle">4</text>
+<text x="490" y="428" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">(</text>
+<text x="490" y="448" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="590" y="428" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">)</text>
+<text x="590" y="448" class="t t-xs t-m" text-anchor="middle">6</text>
+<text x="656" y="54" class="t t-s t-b k-red">la cima: S ∈ T[1..6]</text>
+<text x="656" y="74" class="t t-s t-mono">S → S S</text>
+<text x="656" y="92" class="t t-s">con S en 1..4 y S en 5..6</text>
+<text x="656" y="112" class="t t-xs t-m">(las dos celdas rosa)</text>
+<text x="656" y="160" class="t t-s t-b">35 comprobaciones</text>
+<text x="656" y="178" class="t t-xs t-m">(n−1)n(n+1)/6 con n = 6</text>
+</svg></div><figcaption><b>La tabla de CYK de <code>(())()</code>.</b> Una pirámide con el largo 1 abajo y el 6 arriba; la celda de largo <span class="math">\ell</span> y comienzo <span class="math">i</span> está sobre los <span class="math">\ell</span> símbolos desde el <span class="math">i</span>. Abajo: <span class="math">L, L, R, R, L, R</span>. Largo 2: <span class="math">S</span> en las posiciones 2 y 5. Largo 3: <span class="math">T</span> en la posición 2. Largo 4: <span class="math">S</span> en la posición 1. Largo 5: ninguna. Largo 6: <span class="math">S</span>, por el corte <span class="math">4 + 2</span>, que usa las dos celdas rosa: <span class="math">S \to SS</span> con <code>(())</code> y <code>()</code>. Se hicieron 35 comprobaciones de corte, el valor de <span class="math">(n-1)n(n+1)/6</span> con <span class="math">n = 6</span>.</figcaption></figure><div class="lab" id="06-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La tabla de CYK que se llena diagonal por diagonal</h3></div><p class="hint">Escribe una cadena (la de ejemplo es <code>(())()</code>) y pulsa «Llenar la siguiente fila»: la tabla crece de abajo hacia arriba, una fila por largo. Toca una celda llena para ver qué corte y qué regla produjeron la variable, y qué celdas hijas la sostienen. El contador compara las comprobaciones hechas con <span class="math">(n-1)n(n+1)/6</span>. Prueba <code>(()</code> y <code>()()</code>, y cambia a <span class="math">a^nb^n</span> y a los palíndromos pares.</p><style>
+[id="06-lab-2"] .c6l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:6px 0 4px}
+[id="06-lab-2"] .c6l2-tx{width:100%;box-sizing:border-box;font:600 1rem var(--f-mono);padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+[id="06-lab-2"] .c6l2-reg{font:500 .84rem/1.5 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;white-space:pre-wrap}
+[id="06-lab-2"] .c6l2-wrap{overflow-x:auto;padding-bottom:6px}
+[id="06-lab-2"] .c6l2-grid{display:grid;gap:4px;min-width:max-content}
+[id="06-lab-2"] .c6l2-c{border:1.5px solid var(--line);border-radius:7px;background:var(--card);min-height:34px;min-width:44px;display:grid;place-items:center;font:700 .82rem var(--f-mono);cursor:pointer;color:var(--ink);padding:0 4px}
+[id="06-lab-2"] .c6l2-c.vac{color:var(--muted);font-weight:500;cursor:default;background:var(--paper)}
+[id="06-lab-2"] .c6l2-c.nuev{border-color:var(--c-red);background:var(--c-red-s)}
+[id="06-lab-2"] .c6l2-c.sel{outline:2px solid var(--ink);outline-offset:1px}
+[id="06-lab-2"] .c6l2-c.src{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="06-lab-2"] .c6l2-c.pend{opacity:.35;border-style:dashed;cursor:default}
+[id="06-lab-2"] .c6l2-t{display:grid;place-items:center;font:700 1.05rem var(--f-mono);color:var(--ink);padding-top:4px}
+[id="06-lab-2"] .c6l2-t small{font:500 .68rem var(--f-display);color:var(--muted)}
+</style>
+<div class="opciones">
+  <label>Gramática en forma normal de Chomsky
+    <select id="c6l2-g">
+      <option value="paren">PAREN</option>
+      <option value="anbn">aⁿbⁿ con n ≥ 1</option>
+      <option value="pal">palíndromos pares no vacíos</option>
+    </select>
+  </label>
+</div>
+<div class="c6l2-reg" id="c6l2-reg" aria-label="Las reglas de la gramática"></div>
+<span class="c6l2-rot">La cadena (hasta 12 símbolos)</span>
+<input class="c6l2-tx" id="c6l2-w" type="text" maxlength="12" value="(())()" spellcheck="false" autocomplete="off" aria-label="La cadena">
+<div class="btns">
+  <button type="button" id="c6l2-paso" class="primary">Llenar la siguiente fila</button>
+  <button type="button" id="c6l2-todo">Llenar todo</button>
+  <button type="button" id="c6l2-rei">Reiniciar</button>
+</div>
+<div class="c6l2-wrap"><div class="c6l2-grid" id="c6l2-grid" role="group" aria-label="La tabla de CYK"></div></div>
+<div class="readout texto" id="c6l2-out" aria-live="polite"></div>
+<p class="hint">La celda de la fila «largo l» y la columna «inicio i» tiene las variables que generan los l símbolos desde el i. Se llena por largo creciente. Toca una celda llena para ver qué particiones y qué reglas la produjeron: las dos celdas de las que sale se marcan en rosa.</p></div><div class="prose"><p>CYK es un <b>reconocedor</b>: dice si <span class="math">w \in L(G)</span>. Para tener también el árbol, se guarda en cada celda la regla y el corte que produjeron cada variable; el árbol se recorre desde la celda de arriba. Y si en vez de «¿está?» se guarda «cuántos árboles hay», el mismo cálculo cuenta las lecturas de una cadena ambigua, como hace la práctica.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>CYK y la cuenta de árboles</h3></div><p>Vas a correr CYK sobre la FNC de <span class="math">\text{PAREN}</span>, ver la misma tabla de la figura, y usar el cálculo para contar cuántos árboles tiene cada cadena. Usa la carpeta <code>teoria</code> y su entorno virtual (el programa no usa paquetes externos).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>c06_cyk.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""CYK sobre la forma normal de Chomsky de PAREN, con la cuenta de árboles.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c06_cyk.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln"># S -&gt; SS | LR | LT ;  T -&gt; SR ;  L -&gt; ( ;  R -&gt; )</span>
+<span class="ln">BINARIAS = [("S", "S", "S"), ("S", "L", "R"), ("S", "L", "T"), ("T", "S", "R")]</span>
+<span class="ln">TERMINALES = {"(": ["L"], ")": ["R"]}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cyk(w):</span>
+<span class="ln">    """Tabla t[(inicio, largo)] = {variable: número de árboles}, y cuántas particiones se probaron."""</span>
+<span class="ln">    n = len(w)</span>
+<span class="ln">    t = {(i, 1): {A: 1 for A in TERMINALES.get(c, [])} for i, c in enumerate(w)}</span>
+<span class="ln">    pruebas = 0</span>
+<span class="ln">    for largo in range(2, n + 1):</span>
+<span class="ln">        for i in range(n - largo + 1):</span>
+<span class="ln">            celda = {}</span>
+<span class="ln">            for k in range(1, largo):</span>
+<span class="ln">                pruebas += 1</span>
+<span class="ln">                for A, B, C in BINARIAS:</span>
+<span class="ln">                    if B in t[i, k] and C in t[i + k, largo - k]:</span>
+<span class="ln">                        celda[A] = celda.get(A, 0) + t[i, k][B] * t[i + k, largo - k][C]</span>
+<span class="ln">            t[i, largo] = celda</span>
+<span class="ln">    return t, pruebas</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for w in ["(())()", "(()", "()()", "()()()", "()()()()"]:</span>
+<span class="ln">    t, pruebas = cyk(w)</span>
+<span class="ln">    arboles = t[0, len(w)].get("S", 0)</span>
+<span class="ln">    print(f"{w:10} {'pertenece' if arboles else 'no pertenece':13} árboles: {arboles}   particiones probadas: {pruebas}")</span>
+<span class="ln"></span>
+<span class="ln">print()</span>
+<span class="ln">t, _ = cyk("(())()")</span>
+<span class="ln">for largo in range(1, 7):</span>
+<span class="ln">    print(f"largo {largo}:", [" ".join(sorted(t[i, largo])) or "-" for i in range(7 - largo)])</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 39 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c06_cyk.py</code>.</span></li><li><span>Agrega <code>"()()()()()"</code> a la lista de cadenas y vuelve a correrlo.</span></li></ol><p><b>Qué observar:</b> <code>(())()</code> pertenece, con un solo árbol y 35 particiones probadas, y la tabla por largos es la de la figura: <code>L L R R L R</code>, luego <code>- S - - S</code>, <code>- T - -</code>, <code>S - -</code>, <code>- -</code> y <code>S</code>. <code>(()</code> no pertenece (4 particiones) y <code>()()</code> sí (10). <code>()()()</code> tiene 2 árboles y <code>()()()()</code> tiene 5, los números de Catalan de la sección anterior: con la FNC de la gramática ambigua, la ambigüedad sigue ahí. Con <code>()()()()()</code> salen 14 árboles. El número de particiones crece como <span class="math">(n-1)n(n+1)/6</span>: 35 para <span class="math">n = 6</span> y también para <code>()()()</code>, 84 para <span class="math">n = 8</span>.</p></div><div class="prose"><p>CYK sirve para cualquier gramática, ambigua o no. Los lenguajes de programación no lo usan, porque <span class="math">O(n^3)</span> sobre un programa de un millón de símbolos es impensable: usan gramáticas restringidas, las del tipo <b>LL</b> (<i>Left-to-right, Leftmost derivation</i>) y <b>LR</b> (<i>Left-to-right, Rightmost derivation</i>), que se analizan en tiempo lineal (en <a href="https://aaramirez.github.io/compiladores/temario.html" target="_blank" rel="noopener">Compiladores</a>). En 1975, Leslie Valiant mostró que el reconocimiento libre de contexto cuesta lo mismo que multiplicar matrices, <span class="math">O(M(n))</span>: con el algoritmo de Strassen baja de <span class="math">O(n^3)</span> a <span class="math">O(n^{2{,}81})</span>, y con los multiplicadores actuales a menos de <span class="math">O(n^{2{,}4})</span>, aunque en la práctica no se usa.</p></div></section>
+<section><h2>BNF y la gramática de un lenguaje real; los analizadores LL y LR están en Compiladores</h2><div class="prose"><p>Para escribir la gramática de un lenguaje de programación hacía falta una notación cómoda. En 1959, John Backus propuso una para describir ALGOL 58, y Peter Naur la usó en 1960 en el informe de ALGOL 60: es la <b>forma de Backus-Naur</b> (<i>Backus-Naur form</i>, BNF). Es una GLC con otra apariencia: la variable entre ángulos, <code>::=</code> en lugar de la flecha, <code>|</code> para alternativas.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">&lt;expr&gt;   ::= &lt;expr&gt; "+" &lt;term&gt; | &lt;term&gt;</span>
+<span class="ln">&lt;term&gt;   ::= &lt;term&gt; "*" &lt;factor&gt; | &lt;factor&gt;</span>
+<span class="ln">&lt;factor&gt; ::= "(" &lt;expr&gt; ")" | &lt;numero&gt;</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Es la gramática con niveles de la sección anterior. Las variantes extendidas, <b>EBNF</b> (<i>Extended BNF</i>) y la <b>ABNF</b> (<i>Augmented BNF</i>) de los documentos de Internet (<a href="https://www.rfc-editor.org/rfc/rfc5234" target="_blank" rel="noopener">RFC 5234</a>), agregan abreviaturas que se pueden quitar con una regla recursiva: EBNF usa <code>[ ... ]</code> para algo opcional y <code>{ ... }</code> para repetir cero o más veces; ABNF usa <code>[ ... ]</code> y el prefijo <code>*</code> (cero o más). Así se ve, en estilo EBNF, un fragmento de JSON (<i>JavaScript Object Notation</i>, el formato de intercambio de datos de casi toda la web), simplificado del <a href="https://www.rfc-editor.org/rfc/rfc8259" target="_blank" rel="noopener">RFC 8259</a>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">valor   ::= objeto | arreglo | cadena | numero | "true" | "false" | "null"</span>
+<span class="ln">objeto  ::= "{" [ miembro { "," miembro } ] "}"</span>
+<span class="ln">miembro ::= cadena ":" valor</span>
+<span class="ln">arreglo ::= "[" [ valor { "," valor } ] "]"</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Fíjate en dos cosas. Primero, <code>valor</code> aparece dentro de <code>arreglo</code>, que a su vez es un <code>valor</code>: es la <b>recursión</b> que permite anidar sin tope, y que ningún autómata finito tiene. Segundo, <code>cadena</code> y <code>numero</code> no se definen: son <b>terminales</b> de la gramática, pero cada uno es, a su vez, un lenguaje regular (un número es un signo opcional, dígitos, una parte decimal opcional…). El análisis de un lenguaje real se parte en dos pisos. El <b>analizador léxico</b> (<i>lexer</i>) usa lo regular de los capítulos 2 a 5 para cortar el texto en palabras y símbolos; el <b>analizador sintáctico</b> (<i>parser</i>) usa la gramática libre de contexto sobre esas piezas y arma el árbol. Esos dos pisos son el tema de <a href="https://aaramirez.github.io/compiladores/temario.html" target="_blank" rel="noopener">Compiladores</a>, con los analizadores LL y LR que leen la entrada una vez, de izquierda a derecha, sin retroceso.</p><p>Los lenguajes reales no son libres de contexto de punta a punta. «Toda variable usada fue declarada antes» se parece a <span class="math">\{ww\}</span>, que no es libre de contexto (lo demuestra el lema de bombeo del capítulo <a href="07-automatas-de-pila.html">7</a>), así que se revisa después, en el análisis semántico. En C, <code>a * b;</code> es una multiplicación o la declaración de un puntero según <code>a</code> sea o no un tipo: la gramática no alcanza y el analizador consulta una tabla.</p></div><div class="caso"><b>Un caso real</b><p>Durante casi treinta años, el analizador de Python fue LL(1), con un solo símbolo de anticipación, y la gramática se escribía con rodeos para encajar en esa restricción. En 2020, Guido van Rossum, Pablo Galindo y Lysandros Nikolaou propusieron cambiarlo por uno basado en una <b>gramática de expresiones de análisis</b> (<i>parsing expression grammar</i>, PEG), que no es ambigua por construcción porque elige siempre la primera alternativa que sirve. La PEP 617 lo describe: llegó en Python 3.9 y el viejo se retiró en la 3.10. El lenguaje reconocido es el mismo.</p></div><div class="ml"><b>En la práctica</b><p><b>Gramáticas donde no se ven.</b> Cada vez que se abre un archivo JSON, se compila una consulta SQL, se resalta código en un editor o se evalúa una fórmula de una hoja de cálculo, hay una gramática detrás. Herramientas como ANTLR, Lark o tree-sitter reciben la gramática en una notación tipo BNF y generan el analizador; tree-sitter, que usan varios editores para colorear código, reanaliza el texto en cada pulsación de tecla.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c6-ejr-1"><p class="enunciado-t"><b>Ejercicio 6.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Da una gramática libre de contexto para <span class="math">\{a^n b^{2n} : n \ge 0\}</span> y deriva <code>aabbbb</code>.</p></div><details class="pista"><summary>Pista</summary><p>Cada <span class="math">a</span> pide dos <span class="math">b</span>: ponlas juntas en el extremo derecho.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">S \to aSbb \mid \varepsilon</span>. Derivación: <span class="math">S \Rightarrow aSbb \Rightarrow aaSbbbb \Rightarrow aabbbb</span>. Cada vuelta de la primera regla agrega una <span class="math">a</span> y dos <span class="math">b</span>.</p></details><div class="ejercicio" id="c6-ejr-2"><p class="enunciado-t"><b>Ejercicio 6.2</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>¿Cuántos árboles sintácticos tiene <code>n+n+n+n</code> con la gramática <span class="math">E \to E + E \mid n</span>? ¿Y con <span class="math">E \to E + n \mid n</span>?</p></div><details class="pista"><summary>Pista</summary><p>Cada árbol es una manera de poner paréntesis a la suma. Con tres signos, ¿de cuántas maneras?</p></details><details class="solucion"><summary>Solución</summary><p>Con <span class="math">E \to E + E \mid n</span> son 5, el número de Catalan <span class="math">C_3</span>: <span class="math">((a+b)+c)+d</span>, <span class="math">(a+(b+c))+d</span>, <span class="math">(a+b)+(c+d)</span>, <span class="math">a+((b+c)+d)</span> y <span class="math">a+(b+(c+d))</span>. Con <span class="math">E \to E + n \mid n</span> hay uno solo: la recursión a la izquierda fuerza <span class="math">((a+b)+c)+d</span>, y la gramática es no ambigua.</p></details><div class="ejercicio" id="c6-ejr-3"><p class="enunciado-t"><b>Ejercicio 6.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Lleva <span class="math">S \to aSb \mid ab</span> a la forma normal de Chomsky y usa CYK para decidir si <code>aabb</code> y <code>aab</code> están en el lenguaje.</p></div><details class="pista"><summary>Pista</summary><p>Aísla los terminales con <span class="math">A \to a</span> y <span class="math">B \to b</span>, y binariza <span class="math">aSb</span> con una variable <span class="math">T \to SB</span>.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">S \to AB \mid AT</span>, <span class="math">T \to SB</span>, <span class="math">A \to a</span>, <span class="math">B \to b</span> (no hay reglas vacías ni unitarias que quitar). Tabla de <code>aabb</code>: largo 1: <span class="math">A, A, B, B</span>; largo 2: <span class="math">-, S, -</span> (<code>ab</code> es <span class="math">AB</span>); largo 3: <span class="math">-, T</span> (<code>abb</code> es <span class="math">SB</span> con <span class="math">S</span> en <code>ab</code>); largo 4: <span class="math">S</span> (<code>aabb</code> es <span class="math">AT</span> con <span class="math">A</span> en la primera <span class="math">a</span> y <span class="math">T</span> en <code>abb</code>). Pertenece. Para <code>aab</code>: largo 1: <span class="math">A, A, B</span>; largo 2: <span class="math">-, S</span>; largo 3: <span class="math">-</span> (cortes <span class="math">A + S</span>, que no es una regla, y <span class="math">-+B</span>): no pertenece.</p></details><div class="ejercicio" id="c6-ejr-4"><p class="enunciado-t"><b>Ejercicio 6.4</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Da una gramática libre de contexto para <span class="math">L = \{a^i b^j c^k : i = j \text{ o } j = k\}</span> y explica por qué la gramática que escribiste es ambigua.</p></div><details class="pista"><summary>Pista</summary><p>Es la unión de dos lenguajes: «<span class="math">i = j</span>, <span class="math">k</span> cualquiera» y «<span class="math">i</span> cualquiera, <span class="math">j = k</span>».</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">S \to XC \mid AY</span>, <span class="math">X \to aXb \mid \varepsilon</span>, <span class="math">C \to cC \mid \varepsilon</span>, <span class="math">A \to aA \mid \varepsilon</span>, <span class="math">Y \to bYc \mid \varepsilon</span>. La primera alternativa genera <span class="math">a^n b^n c^k</span>, y la segunda, <span class="math">a^i b^m c^m</span>. Las cadenas <span class="math">a^n b^n c^n</span> se pueden generar por las dos ramas (<span class="math">XC</span> con <span class="math">k = n</span>, o <span class="math">AY</span> con <span class="math">i = n</span>), así que tienen dos árboles. Parikh demostró que ninguna gramática de este lenguaje evita la ambigüedad.</p></details><div class="ejercicio" id="c6-ejr-5"><p class="enunciado-t"><b>Ejercicio 6.5</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Demuestra que <span class="math">S \to aSbS \mid bSaS \mid \varepsilon</span> genera exactamente las cadenas sobre <span class="math">\{a, b\}</span> con igual número de <span class="math">a</span> y de <span class="math">b</span>.</p></div><details class="pista"><summary>Pista</summary><p>Una inclusión es una inducción sobre la derivación. Para la otra, mira en una cadena que empieza con <span class="math">a</span> el primer lugar donde la cuenta «<span class="math">a</span> menos <span class="math">b</span>» vuelve a 0.</p></details><details class="solucion"><summary>Solución</summary><p>(<span class="math">\subseteq</span>) Por inducción en el número de pasos, cada regla agrega a la cadena una <span class="math">a</span> y una <span class="math">b</span> más las de las dos <span class="math">S</span>, que por hipótesis tienen igual número: se conserva la igualdad. (<span class="math">\supseteq</span>) Por inducción fuerte en <span class="math">|w|</span>. Si <span class="math">w = \varepsilon</span>, se deriva con <span class="math">S \to \varepsilon</span>. Si no, supongamos que empieza con <span class="math">a</span> (el caso <span class="math">b</span> es simétrico). Sea <span class="math">k</span> la primera posición en la que la cuenta (<span class="math">a</span> menos <span class="math">b</span>) vuelve a ser 0; existe porque empieza en 1 y termina en 0, y en <span class="math">k</span> hay una <span class="math">b</span>. Entonces <span class="math">w = a\,u\,b\,v</span> con <span class="math">u</span> y <span class="math">v</span> de igual número de <span class="math">a</span> y de <span class="math">b</span>: <span class="math">u</span>, porque la cuenta de <span class="math">a\,u\,b</span> es 0 y la de <span class="math">a</span> y la de <span class="math">b</span> aportan <span class="math">+1</span> y <span class="math">-1</span>; <span class="math">v</span>, porque la de <span class="math">w</span> es 0. Como <span class="math">u</span> y <span class="math">v</span> son más cortas, por hipótesis salen de <span class="math">S</span>, y <span class="math">S \Rightarrow aSbS \Rightarrow^* aubv = w</span>.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una gramática libre de contexto es un juego de reglas de sustitución <span class="math">A \to \alpha</span>, con una sola variable a la izquierda, que genera un lenguaje en vez de reconocerlo. Cada cadena tiene un árbol sintáctico, que es su estructura, y con la recursión genera lo que ningún autómata finito: <span class="math">a^n b^n</span> y los paréntesis balanceados con <span class="math">S \to (S)S \mid \varepsilon</span>. La ambigüedad, que una cadena tenga dos árboles, es propiedad de la gramática y no del lenguaje, y se corrige metiendo precedencia y asociatividad en niveles. Toda gramática se lleva a la forma normal de Chomsky, con reglas <span class="math">A \to BC</span> o <span class="math">A \to a</span>, y entonces CYK llena una tabla de trozos de la cadena y decide la pertenencia en <span class="math">O(n^3)</span>. Una gramática libre de contexto describe estructura anidada, y su árbol sintáctico es lo que lee un compilador.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Qué significa «libre de contexto»?</summary><p>Que el lado izquierdo de cada regla es una sola variable, de modo que se puede reemplazar por el lado derecho sin mirar qué símbolos tiene alrededor.</p></details><details><summary>¿Qué es un árbol sintáctico y qué relación tiene con las derivaciones?</summary><p>Un árbol con la inicial en la raíz, una variable en cada nodo interno cuyos hijos son la parte derecha de una regla, y la cadena en las hojas. Cada árbol corresponde a una única derivación más a la izquierda.</p></details><details><summary>¿Por qué <code>1+2*3</code> es ambigua con <span class="math">E \to E+E \mid E*E \mid (E) \mid n</span> y no lo es con la gramática de niveles?</summary><p>La primera permite dos árboles, uno que vale 9 y otro que vale 7. En la de niveles, el producto solo puede aparecer dentro de un término, debajo de la suma, así que hay un único árbol, el que vale 7.</p></details><details><summary>¿Cuántos pasos tiene la derivación de una cadena de largo <span class="math">n</span> en forma normal de Chomsky?</summary><p>Exactamente <span class="math">2n - 1</span>: <span class="math">n - 1</span> reglas binarias y <span class="math">n</span> reglas de terminal.</p></details><details><summary>¿Por qué CYK cuesta <span class="math">O(n^3)</span>?</summary><p>La tabla tiene unas <span class="math">n^2/2</span> celdas, y cada celda de largo <span class="math">\ell</span> prueba <span class="math">\ell - 1</span> cortes: en total <span class="math">(n-1)n(n+1)/6</span> pares (celda, corte), cada uno con un trabajo constante para una gramática fija.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la forma normal de Greibach y por qué las reglas que empiezan con un terminal sirven para construir analizadores y autómatas de pila?<small>Pista: busca «Greibach normal form context-free grammar».</small></li><li>¿Qué es el algoritmo de Earley y en qué casos es mejor que CYK?<small>Pista: busca «Earley parser complexity unambiguous grammars».</small></li><li>¿Cómo detectan Yacc o Bison los conflictos de una gramática ambigua y qué hacen con ellos?<small>Pista: busca «Yacc Bison shift/reduce conflict precedence dangling else».</small></li><li>¿Qué es una gramática de atributos y cómo le agrega significado (tipos, valores) al árbol sintáctico?<small>Pista: busca «attribute grammar Knuth semantics parse tree».</small></li><li>¿Cómo reduce Valiant el reconocimiento de lenguajes libres de contexto a la multiplicación de matrices?<small>Pista: busca «Valiant 1975 general context-free recognition in less than cubic time».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://chomsky.info/wp-content/uploads/195609-.pdf" target="_blank" rel="noopener">Three models for the description of language <small>el artículo de Chomsky de 1956, en inglés</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Gram%C3%A1tica_libre_de_contexto" target="_blank" rel="noopener">Gramática libre de contexto <small>el artículo en castellano, con ejemplos y la relación con los autómatas de pila</small></a><a class="vid" href="https://en.wikipedia.org/wiki/CYK_algorithm" target="_blank" rel="noopener">CYK algorithm <small>el algoritmo con su pseudocódigo y la versión probabilística, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Dangling_else" target="_blank" rel="noopener">Dangling else <small>cómo lo resuelven distintos lenguajes, en inglés</small></a><a class="vid" href="https://peps.python.org/pep-0617/" target="_blank" rel="noopener">PEP 617: nuevo analizador PEG para CPython <small>el caso real de esta sección, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const P={
+    amb:{r:'S -> S S | ( S ) | ε',w:'()()()'},
+    noamb:{r:'S -> ( S ) S | ε',w:'()()()'},
+    anbn:{r:'S -> a S b | ε',w:'aaabbb'},
+    expr:{r:'E -> E + E | E * E | ( E ) | 1 | 2 | 3',w:'1+2*3'},
+    exprn:{r:'E -> E + T | T\nT -> T * F | F\nF -> ( E ) | 1 | 2 | 3',w:'1+2*3'},
+    else:{r:'S -> if c then S | if c then S else S | a',w:'if c then if c then a else a'},
+    elsen:{r:'S -> M | U\nM -> if c then M else M | a\nU -> if c then S | if c then M else U',w:'if c then if c then a else a'},
+    pal:{r:'S -> a S a | b S b | a | b | ε',w:'abbba'},
+    mia:{r:'S -> a S b | S S | ε',w:'aabbab'}
+  };
+  const CAP=40,BUDGET=300000;
+  let trees=[],off=0,exceso=false;
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function leer(txt){
+    const g={},orden=[];
+    for(const ln of txt.split('\n')){
+      if(!ln.trim())continue;
+      const m=ln.split(/->|→/);
+      if(m.length!==2)return {err:'La línea «'+esc(ln.trim())+'» no tiene la forma «A → …».'};
+      const A=m[0].trim();if(!A||/\s/.test(A))return {err:'El lado izquierdo «'+esc(A)+'» debe ser una sola variable.'};
+      if(!g[A]){g[A]=[];orden.push(A);}
+      for(const alt of m[1].split('|')){
+        const s=alt.trim().split(/\s+/).filter(x=>x&&x!=='ε'&&x!=='eps');
+        g[A].push(s);
+      }
+    }
+    if(!orden.length)return {err:'Escribe al menos una regla.'};
+    return {g,ini:orden[0]};
+  }
+  function tokens(w,g){
+    if(/\s/.test(w.trim()))return w.trim().split(/\s+/);
+    const t=w.trim();if(!t)return [];
+    // si algún terminal tiene varios caracteres sin espacios, se toma el más largo posible
+    const ts=new Set();Object.values(g).forEach(rs=>rs.forEach(r=>r.forEach(s=>{if(!g[s])ts.add(s);})));
+    const res=[];let i=0;
+    while(i<t.length){
+      let best=null;ts.forEach(s=>{if(t.startsWith(s,i)&&(!best||s.length>best.length))best=s;});
+      if(!best)best=t[i];
+      res.push(best);i+=best.length;
+    }
+    return res;
+  }
+  function buscar(g,ini,w){
+    let pasos=0;exceso=false;
+    function arb(A,i,j,pila){
+      if(++pasos>BUDGET){exceso=true;return [];}
+      const k=A+'|'+i+'|'+j;if(pila.has(k))return [];
+      pila.add(k);
+      let res=[];
+      for(const r of g[A]){
+        const seqs=sec(r,0,i,j,pila);
+        for(const s of seqs){res.push({s:A,k:s.length?s:[{s:'ε',k:null,e:true}]});if(res.length>=CAP)break;}
+        if(res.length>=CAP)break;
+      }
+      pila.delete(k);
+      return res;
+    }
+    function sec(r,p,i,j,pila){
+      if(p===r.length)return i===j?[[]]:[];
+      const X=r[p];let out=[];
+      if(g[X]){
+        for(let m=i;m<=j;m++){
+          const ts=arb(X,i,m,pila);if(!ts.length)continue;
+          const resto=sec(r,p+1,m,j,pila);if(!resto.length)continue;
+          for(const t of ts)for(const q of resto){out.push([t].concat(q));if(out.length>=CAP)return out;}
+        }
+      }else if(i<j&&w[i]===X){
+        for(const q of sec(r,p+1,i+1,j,pila))out.push([{s:X,k:null}].concat(q));
+      }
+      return out;
+    }
+    return arb(ini,0,w.length,new Set());
+  }
+  function valor(n){
+    if(!n.k)return /^\d+$/.test(n.s)?+n.s:null;
+    const h=n.k;
+    if(h.length===1)return valor(h[0]);
+    if(h.length===3){
+      if(h[0].s==='('&&h[2].s===')')return valor(h[1]);
+      const a=valor(h[0]),b=valor(h[2]);if(a===null||b===null)return null;
+      if(h[1].s==='+')return a+b;if(h[1].s==='*')return a*b;if(h[1].s==='-')return a-b;
+    }
+    return null;
+  }
+  function dib(t){
+    let cur=0,maxd=0;const GAP=8;
+    function lay(n,d){
+      n.d=d;maxd=Math.max(maxd,d);
+      if(n.k===null){
+        const w=n.e?20:Math.max(22,9*n.s.length+12);
+        n.x=cur+w/2;cur+=w+GAP;n.w=w;return;
+      }
+      n.k.forEach(c=>lay(c,d+1));n.x=(n.k[0].x+n.k[n.k.length-1].x)/2;n.w=Math.max(26,9*n.s.length+14);
+    }
+    lay(t,0);
+    const H=maxd*46+40,W=Math.max(cur,60);
+    let ln='',nd='';
+    (function rec(n){
+      if(n.k)n.k.forEach(c=>{ln+='<path d="M'+n.x.toFixed(1)+' '+(n.d*46+30)+'L'+c.x.toFixed(1)+' '+(c.d*46+10)+'"/>';rec(c);});
+    })(t);
+    (function rec(n){
+      const y=n.d*46+20;
+      if(n.k===null)nd+='<text class="'+(n.e?'e':'l')+'" x="'+n.x.toFixed(1)+'" y="'+(y+4)+'" text-anchor="middle">'+esc(n.s)+'</text>';
+      else{
+        nd+='<rect x="'+(n.x-n.w/2).toFixed(1)+'" y="'+(y-10)+'" width="'+n.w+'" height="20" rx="10"/><text x="'+n.x.toFixed(1)+'" y="'+(y+4)+'" text-anchor="middle">'+esc(n.s)+'</text>';
+        n.k.forEach(rec);
+      }
+    })(t);
+    return '<svg viewBox="0 0 '+W.toFixed(0)+' '+H+'" role="img" aria-label="Un árbol sintáctico" style="max-width:'+Math.max(W,160).toFixed(0)+'px;margin:0 auto">'+ln+nd+'</svg>';
+  }
+  function derivacion(t){
+    let marco=[t];const pasos=[marco.map(n=>n.s).join(' ')||'ε'];
+    for(let g=0;g<200;g++){
+      const i=marco.findIndex(n=>n.k!==null);if(i<0)break;
+      marco=marco.slice(0,i).concat(marco[i].k.filter(x=>!x.e),marco.slice(i+1));
+      pasos.push(marco.map(n=>n.s).join(' ')||'ε');
+    }
+    return pasos.map((s,i)=>i===pasos.length-1?'<b>'+esc(s)+'</b>':esc(s)).join(' ⇒ ');
+  }
+  function pintar(){
+    const arb=$('#c6l1-arb'),out=$('#c6l1-out');
+    const G=leer($('#c6l1-r').value);
+    if(G.err){arb.innerHTML='';out.innerHTML='<span><span class="warn">'+G.err+'</span></span>';return;}
+    const w=tokens($('#c6l1-w').value,G.g);
+    trees=buscar(G.g,G.ini,w);
+    if(off>=trees.length)off=0;
+    const n=trees.length,mas=n>=CAP?'al menos '+CAP:String(n);
+    const ver=trees.slice(off,off+2);
+    arb.innerHTML=ver.map((t,i)=>{const v=valor(t);return '<div class="c6l1-card"><h4>Árbol '+(off+i+1)+(v!==null?' · vale '+v:'')+'</h4>'+dib(t)+'<div class="c6l1-der">'+derivacion(t)+'</div></div>';}).join('');
+    let m;
+    if(!n)m='<span class="warn">La cadena «'+esc(w.join(' '))+'» no pertenece al lenguaje de esta gramática'+(exceso?' (o la búsqueda se cortó por ser demasiado larga)':'')+': no hay ningún árbol.</span>';
+    else if(n===1)m='<span class="ok">Pertenece, con un solo árbol.</span> Para esta cadena la gramática no es ambigua.';
+    else m='<span class="warn">Ambigua: la cadena tiene '+mas+' árboles distintos.</span> Se muestran los árboles '+(off+1)+' y '+(off+ver.length)+'. Cada uno es una lectura distinta de la misma cadena.';
+    out.innerHTML='<span>'+m+'</span>';
+  }
+  function cargar(){const e=P[$('#c6l1-g').value];$('#c6l1-r').value=e.r;$('#c6l1-w').value=e.w;off=0;pintar();}
+  $('#c6l1-g').addEventListener('change',cargar);
+  $('#c6l1-go').addEventListener('click',()=>{off=0;pintar();});
+  $('#c6l1-w').addEventListener('keydown',e=>{if(e.key==='Enter'){off=0;pintar();}});
+  $('#c6l1-r').addEventListener('input',()=>{$('#c6l1-g').value='mia';});
+  $('#c6l1-otro').addEventListener('click',()=>{if(trees.length>2){off=(off+2)%trees.length;}pintar();});
+  cargar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const G={
+    paren:{ini:'S',bin:[['S','S','S'],['S','L','R'],['S','L','T'],['T','S','R']],ter:{'(':['L'],')':['R']},eps:true,
+           reg:'S → SS | LR | LT\nT → SR\nL → (      R → )\n(la cadena vacía se acepta aparte: S₀ → ε)',w:'(())()'},
+    anbn:{ini:'S',bin:[['S','A','B'],['S','A','T'],['T','S','B']],ter:{a:['A'],b:['B']},eps:false,
+          reg:'S → AB | AT\nT → SB\nA → a      B → b',w:'aaabbb'},
+    pal:{ini:'S',bin:[['S','A','A'],['S','B','B'],['S','A','X'],['S','B','Y'],['X','S','A'],['Y','S','B']],ter:{a:['A'],b:['B']},eps:false,
+         reg:'S → AA | BB | AX | BY\nX → SA      Y → SB\nA → a      B → b',w:'abba'}
+  };
+  let g,w,T,fila,hecho,comp,sel;
+  const ESC=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function cargar(reponer){
+    g=G[$('#c6l2-g').value];$('#c6l2-reg').textContent=g.reg;
+    if(reponer)$('#c6l2-w').value=g.w;
+    reiniciar();
+  }
+  function reiniciar(){
+    w=$('#c6l2-w').value.replace(/\s/g,'');T={};fila=0;hecho=false;comp=0;sel=null;
+    for(let i=0;i<w.length;i++){T[i+'|1']=new Set(g.ter[w[i]]||[]);}
+    fila=w.length?1:0;
+    pintar();
+  }
+  function llenar(l){
+    const n=w.length;
+    for(let i=0;i+l<=n;i++){
+      const c=new Set();
+      for(let k=1;k<l;k++){comp++;
+        for(const [A,B,C] of g.bin)if(T[i+'|'+k].has(B)&&T[(i+k)+'|'+(l-k)].has(C))c.add(A);}
+      T[i+'|'+l]=c;
+    }
+  }
+  function paso(){const n=w.length;if(!n||fila>=n)return;fila++;llenar(fila);}
+  function fuentes(i,l,A){
+    const r=[];
+    for(let k=1;k<l;k++)for(const [X,B,C] of g.bin)if(X===A&&T[i+'|'+k].has(B)&&T[(i+k)+'|'+(l-k)].has(C))r.push({k,B,C,X});
+    return r;
+  }
+  function pintar(){
+    const n=w.length,grid=$('#c6l2-grid');
+    if(!n){grid.innerHTML='';$('#c6l2-out').innerHTML='<span>La cadena vacía no tiene tabla. '+(g.eps?'<span class="ok">Esta gramática la acepta con S₀ → ε.</span>':'<span class="warn">Esta gramática no genera la cadena vacía.</span>')+'</span>';return;}
+    const srcs=new Set();
+    if(sel){const [i,l,A]=sel.split('|');fuentes(+i,+l,A).forEach(f=>{srcs.add(i+'|'+f.k);srcs.add((+i+f.k)+'|'+(l-f.k));});}
+    let h='';
+    for(let l=n;l>=1;l--)for(let i=0;i+l<=n;i++){
+      const k=i+'|'+l,lleno=l<=fila,s=T[k];
+      const txt=lleno?(s&&s.size?[...s].sort().join(' '):'–'):'';
+      const cls='c6l2-c'+(!lleno?' pend':(s&&s.size?'':' vac'))+(lleno&&l===fila&&l>1?' nuev':'')+(sel&&sel.startsWith(i+'|'+l+'|')?' sel':'')+(srcs.has(k)?' src':'');
+      h+='<div class="'+cls+'" data-i="'+i+'" data-l="'+l+'" style="grid-column:'+(2*i+l)+' / span 2;grid-row:'+(n-l+1)+'">'+ESC(txt)+'</div>';
+    }
+    for(let i=0;i<n;i++)h+='<div class="c6l2-t" style="grid-column:'+(2*i+1)+' / span 2;grid-row:'+(n+1)+'">'+ESC(w[i])+'<small>'+(i+1)+'</small></div>';
+    grid.style.gridTemplateColumns='repeat('+(2*n)+',minmax(22px,1fr))';
+    grid.innerHTML=h;
+    const total=(n-1)*n*(n+1)/6;
+    let m='';
+    const listo=fila>=n;
+    if(!listo)m='Fila de largo '+fila+' llena. '+(fila===1?'Es la de los símbolos: cada uno mira qué variable lo produce.':'Cada celda probó todas sus particiones.')+' Comprobaciones de partición hasta ahora: '+comp+' de '+total+'.';
+    else{
+      const ok=T['0|'+n].has(g.ini);
+      m=(ok?'<span class="ok">La cadena pertenece:</span> la celda de arriba contiene '+g.ini+'.':'<span class="warn">La cadena no pertenece:</span> la celda de arriba no contiene '+g.ini+'.')+' Comprobaciones de partición: '+comp+' = (n−1)n(n+1)/6 con n = '+n+'. Con una cadena del doble de largo serían unas 8 veces más.';
+    }
+    if(sel){
+      const [i,l,A]=sel.split('|'),fs=fuentes(+i,+l,A);
+      if(+l===1)m+='<br>'+A+' → '+ESC(w[+i])+' es una regla de la gramática.';
+      else m+='<br>'+A+' sale de '+fs.map(f=>'la partición '+f.k+'+'+(l-f.k)+' con la regla '+f.X+' → '+f.B+f.C).join('; ')+'.';
+    }
+    $('#c6l2-out').innerHTML='<span>'+m+'</span>';
+  }
+  $('#c6l2-grid').addEventListener('click',e=>{
+    const c=e.target.closest('.c6l2-c');if(!c)return;
+    const i=+c.dataset.i,l=+c.dataset.l;if(l>fila)return;
+    const s=T[i+'|'+l];if(!s||!s.size){sel=null;pintar();return;}
+    sel=i+'|'+l+'|'+[...s].sort()[0];pintar();
+  });
+  $('#c6l2-g').addEventListener('change',()=>cargar(true));
+  $('#c6l2-w').addEventListener('input',reiniciar);
+  $('#c6l2-rei').addEventListener('click',reiniciar);
+  $('#c6l2-paso').addEventListener('click',()=>{paso();pintar();});
+  $('#c6l2-todo').addEventListener('click',()=>{while(fila<w.length)paso();pintar();});
+  cargar(true);
+})();
+</script>
+</body>
+</html>

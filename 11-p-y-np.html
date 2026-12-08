@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P y NP · Teoría de la computación · Teoría de la computación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="p-y-np">
+<header class="topbar"><a class="brand" href="index.html">Teoría de la <b>computación</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 11 DE 13</span><h1>Tiempo, P y NP</h1><p class="lede">Hasta aquí la pregunta era si una máquina puede responder. Ahora importa cuánto tarda. Hay problemas que se resuelven con un buen algoritmo en un instante y otros para los que solo se conoce probar todas las posibilidades, que con cien elementos tardaría más que la edad del universo. Lo curioso es que en muchos de estos últimos, si alguien te da la respuesta, comprobarla es rápido. Ese contraste entre encontrar y verificar define las clases P y NP, y la pregunta de si son la misma sigue abierta desde 1971 con un millón de dólares de premio.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Medir el tiempo de una máquina de Turing</h2><div class="prose"><p>Una cerradura de cuatro dígitos se abre probando los 10.000 códigos. Si el amigo que la instaló te susurra el código, abrirla cuesta un intento. Ese contraste entre buscar y comprobar es el hilo de todo el capítulo. Para hablar de él con precisión hace falta primero una regla para medir el trabajo, y la regla es la de siempre: contar pasos de una máquina de Turing, en el peor caso, en función del tamaño de la entrada.</p></div><div class="enunciado enunciado-definicion" id="c11-def-tiempo"><p class="enunciado-t"><b>Definición 11.1</b> <span class="nombre">(tiempo de una máquina que decide)</span></p><p>Sea <span class="math">M</span> una máquina de Turing que se detiene con toda entrada. Su <b>tiempo de ejecución</b> (<i>running time</i>) es la función <span class="math">t_M : \mathbb{N} \to \mathbb{N}</span> tal que <span class="math">t_M(n)</span> es el máximo número de pasos que <span class="math">M</span> da con una entrada de largo <span class="math">n</span>. Un <b>paso</b> es una transición aplicada, incluida la que entra a <span class="math">q_{\text{acepta}}</span> o a <span class="math">q_{\text{rechaza}}</span>. Para una función <span class="math">t</span>, la clase <span class="math">\text{TIME}(t(n))</span> es el conjunto de los lenguajes decididos por alguna máquina de Turing con <span class="math">t_M(n) = O(t(n))</span>.</p></div><div class="prose"><p>La notación <span class="math">O</span> y el modelo de cómputo con costos unitarios están en <a href="https://aaramirez.github.io/algoritmos/01-que-es-un-algoritmo.html" target="_blank" rel="noopener">Algoritmos, capítulo 1</a>; aquí solo la usamos. Veamos la máquina del capítulo 8 que decide <span class="math">\text{ABC} = \{a^n b^n c^n : n \ge 0\}</span>. Con <span class="math">a^n b^n c^n</span> da <span class="math">4n^2 + 3n + 1</span> pasos: <span class="math">\varepsilon</span> en 1, <span class="math">abc</span> en 8, <span class="math">aabbcc</span> en 23, <span class="math">aaabbbccc</span> en 46. La cuenta sale de leer la máquina. Cada una de las <span class="math">n</span> rondas marca una <span class="math">a</span>, una <span class="math">b</span> y una <span class="math">c</span>: ir hasta la <span class="math">c</span> cuesta <span class="math">2n + 1</span> pasos y volver hasta la <span class="math">X</span> más reciente, <span class="math">2n</span>; son <span class="math">4n + 1</span> por ronda, y <span class="math">4n^2 + n</span> en total. Después, la comprobación final, que recorre las <span class="math">Y</span> y las <span class="math">Z</span> hasta el blanco, cuesta <span class="math">2n + 1</span>. Como la entrada mide <span class="math">m = 3n</span>, el tiempo es unos <span class="math">\tfrac{4}{9}m^2</span>: la máquina corre en tiempo <span class="math">O(m^2)</span>, y <span class="math">\text{ABC} \in \text{TIME}(n^2)</span>.</p></div><figure class="fig fig-comparacion" id="11-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 372" style="min-width:700px" role="img" aria-label="Gráfica de los pasos que da la máquina de Turing de a^n b^n c^n con n de 0 a 10: 1, 8, 23, 46, 77, 116, 163, 218, 281, 352 y 431. Los puntos caen sobre la parábola 4n² + 3n + 1. Como el largo de la entrada es m = 3n, el tiempo crece como el cuadrado del largo: tiempo O(m²).">
+<text x="16" y="22" class="t t-xs t-b k-red">MT DE ABC: PASOS QUE DA CON a^n b^n c^n (ENTRADA DE LARGO m = 3n)</text>
+<path d="M90 300.0L790 300.0" class="vida"/><text x="82" y="304.0" class="t t-xs t-mono k-apl" text-anchor="end">0</text>
+<path d="M90 246.7L790 246.7" class="vida"/><text x="82" y="250.7" class="t t-xs t-mono k-apl" text-anchor="end">100</text>
+<path d="M90 193.3L790 193.3" class="vida"/><text x="82" y="197.3" class="t t-xs t-mono k-apl" text-anchor="end">200</text>
+<path d="M90 140.0L790 140.0" class="vida"/><text x="82" y="144.0" class="t t-xs t-mono k-apl" text-anchor="end">300</text>
+<path d="M90 86.7L790 86.7" class="vida"/><text x="82" y="90.7" class="t t-xs t-mono k-apl" text-anchor="end">400</text>
+<path d="M90 300L90 305" class="ln"/><text x="90" y="318" class="t t-xs t-mono" text-anchor="middle">0</text>
+<text x="90" y="332" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<path d="M160 300L160 305" class="ln"/><text x="160" y="318" class="t t-xs t-mono" text-anchor="middle">1</text>
+<text x="160" y="332" class="t t-xs t-mono t-m" text-anchor="middle">3</text>
+<path d="M230 300L230 305" class="ln"/><text x="230" y="318" class="t t-xs t-mono" text-anchor="middle">2</text>
+<text x="230" y="332" class="t t-xs t-mono t-m" text-anchor="middle">6</text>
+<path d="M300 300L300 305" class="ln"/><text x="300" y="318" class="t t-xs t-mono" text-anchor="middle">3</text>
+<text x="300" y="332" class="t t-xs t-mono t-m" text-anchor="middle">9</text>
+<path d="M370 300L370 305" class="ln"/><text x="370" y="318" class="t t-xs t-mono" text-anchor="middle">4</text>
+<text x="370" y="332" class="t t-xs t-mono t-m" text-anchor="middle">12</text>
+<path d="M440 300L440 305" class="ln"/><text x="440" y="318" class="t t-xs t-mono" text-anchor="middle">5</text>
+<text x="440" y="332" class="t t-xs t-mono t-m" text-anchor="middle">15</text>
+<path d="M510 300L510 305" class="ln"/><text x="510" y="318" class="t t-xs t-mono" text-anchor="middle">6</text>
+<text x="510" y="332" class="t t-xs t-mono t-m" text-anchor="middle">18</text>
+<path d="M580 300L580 305" class="ln"/><text x="580" y="318" class="t t-xs t-mono" text-anchor="middle">7</text>
+<text x="580" y="332" class="t t-xs t-mono t-m" text-anchor="middle">21</text>
+<path d="M650 300L650 305" class="ln"/><text x="650" y="318" class="t t-xs t-mono" text-anchor="middle">8</text>
+<text x="650" y="332" class="t t-xs t-mono t-m" text-anchor="middle">24</text>
+<path d="M720 300L720 305" class="ln"/><text x="720" y="318" class="t t-xs t-mono" text-anchor="middle">9</text>
+<text x="720" y="332" class="t t-xs t-mono t-m" text-anchor="middle">27</text>
+<path d="M790 300L790 305" class="ln"/><text x="790" y="318" class="t t-xs t-mono" text-anchor="middle">10</text>
+<text x="790" y="332" class="t t-xs t-mono t-m" text-anchor="middle">30</text>
+<text x="78" y="318" class="t t-xs t-m" text-anchor="end">n</text>
+<text x="78" y="332" class="t t-xs t-m" text-anchor="end">m</text>
+<path d="M90 299.5 L160 295.7 L230 287.7 L300 275.5 L370 258.9 L440 238.1 L510 213.1 L580 183.7 L650 150.1 L720 112.3 L790 70.1" fill="none" stroke="var(--c-apl)" stroke-width="3"/>
+<circle cx="90" cy="299.5" r="4.5" fill="var(--c-apl)"/>
+<circle cx="160" cy="295.7" r="4.5" fill="var(--c-apl)"/>
+<circle cx="230" cy="287.7" r="4.5" fill="var(--c-apl)"/>
+<circle cx="300" cy="275.5" r="4.5" fill="var(--c-apl)"/>
+<circle cx="370" cy="258.9" r="4.5" fill="var(--c-apl)"/>
+<circle cx="440" cy="238.1" r="4.5" fill="var(--c-apl)"/>
+<circle cx="510" cy="213.1" r="4.5" fill="var(--c-apl)"/>
+<circle cx="580" cy="183.7" r="4.5" fill="var(--c-apl)"/>
+<circle cx="650" cy="150.1" r="4.5" fill="var(--c-apl)"/>
+<circle cx="720" cy="112.3" r="4.5" fill="var(--c-apl)"/>
+<circle cx="790" cy="70.1" r="4.5" fill="var(--c-apl)"/>
+<text x="170" y="285.7" class="t t-s t-b t-mono k-apl" text-anchor="start">8</text>
+<text x="240" y="277.7" class="t t-s t-b t-mono k-apl" text-anchor="start">23</text>
+<text x="362" y="246.9" class="t t-s t-b t-mono k-apl" text-anchor="end">77</text>
+<text x="570" y="171.7" class="t t-s t-b t-mono k-apl" text-anchor="end">218</text>
+<text x="780" y="56.1" class="t t-s t-b t-mono k-apl" text-anchor="end">431</text>
+<rect x="130" y="62" width="300" height="64" rx="10" class="caja"/>
+<text x="144" y="84" class="t t-b t-mono">pasos(n) = 4n² + 3n + 1</text>
+<text x="144" y="104" class="t t-s t-m">como m = 3n: unos m²·4/9 pasos</text>
+<text x="144" y="118" class="t t-s t-m">es decir, tiempo O(m²)</text>
+<text x="90" y="358" class="t t-s t-m">n = número de letras de cada tipo; m = largo de la entrada. Los pasos cuentan la transición que entra a qa.</text>
+
+</svg></div><figcaption><b>Los pasos de la máquina de ABC.</b> Eje horizontal: <span class="math">n</span>, de 0 a 10, y debajo el largo <span class="math">m = 3n</span> de la entrada. Eje vertical: los pasos, de 0 a 450. Los puntos (1, 8), (2, 23), (4, 77), (7, 218) y (10, 431) caen sobre la parábola <span class="math">4n^2 + 3n + 1</span>. Un recuadro resume la cuenta: tiempo <span class="math">O(m^2)</span>.</figcaption></figure><div class="prose"><p>Hay una pregunta incómoda: ¿el tiempo depende de qué máquina elegimos? Una máquina con varias cintas hace menos trabajo que una de una sola. Pero la diferencia es pequeña, y se puede acotar.</p></div><div class="enunciado enunciado-teorema" id="c11-multicinta"><p class="enunciado-t"><b>Teorema 11.2</b> <span class="nombre">(una cinta cuesta un cuadrado)</span></p><p>Toda máquina de Turing de <span class="math">k</span> cintas que corre en tiempo <span class="math">t(n) \ge n</span> tiene una equivalente de una sola cinta que corre en tiempo <span class="math">O(t(n)^2)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-multicinta">Teorema 11.2</a></summary><p>Sea <span class="math">M</span> la máquina de <span class="math">k</span> cintas. La de una cinta, <span class="math">S</span>, guarda en la suya el contenido de las <span class="math">k</span> cintas una detrás de otra, separadas por <span class="math">\#</span>, y marca con un punto sobre un símbolo la posición de cada cabeza. Para dar un paso de <span class="math">M</span>, <span class="math">S</span> recorre toda su cinta de izquierda a derecha, lee los <span class="math">k</span> símbolos marcados, y con una segunda pasada actualiza cada cinta y mueve su marca. Si una cabeza llega al borde de su zona, <span class="math">S</span> desplaza hacia la derecha el resto del contenido para abrir un espacio. Después de <span class="math">t</span> pasos de <span class="math">M</span>, ninguna cinta tiene más de <span class="math">t</span> celdas usadas, así que la cinta de <span class="math">S</span> mide a lo sumo <span class="math">k(t+1) + 1 = O(t)</span>. Cada paso de <span class="math">M</span> se simula con <span class="math">O(t)</span> pasos de <span class="math">S</span>, y los <span class="math">t(n)</span> pasos con <span class="math">O(t(n)^2)</span>, más <span class="math">O(n)</span> para armar la cinta inicial. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con el mismo argumento, un modelo de memoria de acceso directo (la RAM, <i>random access machine</i>, de Algoritmos) se simula con una máquina de Turing con otro costo polinomial. La conclusión práctica es la <b>tesis de Church-Turing extendida</b> (<i>extended Church-Turing thesis</i>): todos los modelos deterministas razonables se simulan entre sí con un costo polinomial. No es un teorema, porque «razonable» no está definido, y la computación cuántica del capítulo 13 pone la tesis en duda. Por eso la frontera entre lo que se calcula con trabajo razonable y lo que no se dibuja con polinomios: un polinomio sigue siendo un polinomio al pasar de un modelo a otro.</p><p>Queda un detalle de oficio. El tamaño de la entrada es el largo de su descripción como cadena. Un grafo se escribe con su matriz o con su lista de adyacencia, y las dos descripciones difieren en un factor polinomial, así que da igual. Los números se escriben en binario: el número <span class="math">N</span> ocupa <span class="math">\lceil \log_2 (N+1) \rceil</span> símbolos, no <span class="math">N</span>. Escribirlo en unario lo hace exponencialmente más largo, y un algoritmo que parecía lento se vuelve «rápido» por simple trampa de escritura. En este capítulo, números en binario siempre.</p></div></section>
+<section><h2>La clase P: lo que se resuelve en tiempo polinomial</h2><div class="analogia"><b>Imagínalo así</b><p>Piensa en el cartero que arma su ruta. Con diez cartas más, la ruta tarda un poco más. Un buen algoritmo se parece a eso: al duplicar la entrada, el trabajo se multiplica por un factor fijo (dos, cuatro, ocho). Un mal algoritmo se parece a probar todas las llaves de un llavero que se duplica cada vez que agregas una puerta: al agregar una puerta, el trabajo se duplica; con cien puertas, no hay universo que alcance.</p></div><div class="enunciado enunciado-definicion" id="c11-def-p"><p class="enunciado-t"><b>Definición 11.3</b> <span class="nombre">(la clase P)</span></p><div class="math-display">\text{P} = \bigcup_{k \ge 1} \text{TIME}(n^k).</div></div><div class="prose"><p>Un lenguaje está en <b>P</b> (<i>polynomial time</i>) si alguna máquina de Turing determinista lo decide en tiempo <span class="math">O(n^k)</span> para algún <span class="math">k</span>. La definición tiene tres virtudes. Es robusta: por el teorema anterior no cambia con el modelo. Es cerrada: si encadenas un algoritmo polinomial con otro, o lo llamas un número polinomial de veces, sigue siendo polinomial, porque la suma, el producto y la composición de polinomios son polinomios. Y recoge lo que en la práctica se considera «resolvible»: casi todo algoritmo útil conocido tiene exponente chico, como <span class="math">n</span>, <span class="math">n \log n</span>, <span class="math">n^2</span> o <span class="math">n^3</span>. Es verdad que <span class="math">n^{100}</span> es polinomial y absurdo, pero lo que importa es el abismo entre un polinomio y una exponencial, que verás en el laboratorio de más abajo.</p><p>Ya conoces miembros de P. Los lenguajes regulares se deciden en tiempo <span class="math">n</span> con el autómata finito determinista (AFD, <i>DFA</i>); los libres de contexto, en <span class="math">O(n^3)</span> con el algoritmo CYK (Cocke-Younger-Kasami) del capítulo 6. Dos ejemplos nuevos, con su demostración. El primero es el problema <b>CAMINO</b> (<i>PATH</i>): dado un grafo dirigido <span class="math">G</span> y dos nodos <span class="math">s</span> y <span class="math">t</span>, ¿hay un camino de <span class="math">s</span> a <span class="math">t</span>?</p></div><div class="enunciado enunciado-teorema" id="c11-camino"><p class="enunciado-t"><b>Teorema 11.4</b> <span class="nombre">(CAMINO está en P)</span></p><p>El lenguaje <span class="math">\text{CAMINO}</span> de las ternas <span class="math">\langle G, s, t \rangle</span>, con <span class="math">G</span> un grafo dirigido que tiene un camino de <span class="math">s</span> a <span class="math">t</span>, está en <span class="math">\text{P}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-camino">Teorema 11.4</a></summary><p>Usa la búsqueda en anchura (<a href="https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html" target="_blank" rel="noopener">Algoritmos, capítulo 8</a>). Se marca <span class="math">s</span>. Mientras algún arco <span class="math">(u, v)</span> salga de un nodo marcado <span class="math">u</span> hacia un nodo <span class="math">v</span> sin marcar, se marca <span class="math">v</span>. Al final, se acepta si <span class="math">t</span> quedó marcado. Es correcto: si <span class="math">t</span> es alcanzable por un camino <span class="math">s = u_0, u_1, \ldots, u_r = t</span>, por inducción en <span class="math">i</span> se marca cada <span class="math">u_i</span>; y si <span class="math">t</span> se marca, la cadena de marcas es un camino. Con <span class="math">n</span> nodos, cada vuelta marca uno nuevo o termina, así que hay a lo sumo <span class="math">n</span> vueltas, y cada vuelta revisa a lo sumo <span class="math">n^2</span> pares de nodos. El trabajo total es <span class="math">O(n^3)</span> con la matriz de adyacencia (con lista de adyacencia, <span class="math">O(n + m)</span>), polinomial en el tamaño de <span class="math">G</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El segundo es <b>PRIMOS-ENTRE-SÍ</b> (<i>RELPRIME</i>): dados <span class="math">x</span> e <span class="math">y</span> en binario, ¿su máximo común divisor es 1? Probar todos los divisores tomaría tiempo exponencial en el número de bits. El algoritmo de Euclides, que calcula <span class="math">\gcd(x, y)</span> reemplazando <span class="math">(x, y)</span> por <span class="math">(y, x \bmod y)</span>, es polinomial.</p></div><div class="enunciado enunciado-teorema" id="c11-euclides"><p class="enunciado-t"><b>Teorema 11.5</b> <span class="nombre">(Euclides es polinomial)</span></p><p>Si <span class="math">x &gt; y \ge 1</span>, entonces <span class="math">x \bmod y &lt; x/2</span>. En consecuencia, el algoritmo de Euclides termina en a lo sumo <span class="math">2\log_2 x</span> vueltas, y <span class="math">\text{PRIMOS-ENTRE-SÍ} \in \text{P}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-euclides">Teorema 11.5</a></summary><p>Si <span class="math">y \le x/2</span>, entonces <span class="math">x \bmod y &lt; y \le x/2</span>. Si <span class="math">y &gt; x/2</span>, entonces el cociente es 1 y <span class="math">x \bmod y = x - y &lt; x/2</span>. Cada vuelta reemplaza <span class="math">(x, y)</span> por <span class="math">(y, x \bmod y)</span>, y cada dos vueltas el mayor de los dos números se reduce al menos a la mitad. Por tanto hay a lo sumo <span class="math">2\log_2 x</span> vueltas, lineal en el número de bits de <span class="math">x</span>, y cada vuelta es una división de números de ese tamaño, polinomial. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Cuidado con una trampa común. El problema de la <b>suma de subconjuntos</b> tiene una programación dinámica que corre en <span class="math">O(n \cdot t)</span>, donde <span class="math">t</span> es la meta. Parece polinomial, pero <span class="math">t</span> está escrita en binario con <span class="math">\log_2 t</span> bits, así que <span class="math">t</span> puede ser exponencial en el tamaño de la entrada. Es un algoritmo <b>pseudopolinomial</b> (<i>pseudo-polynomial</i>): polinomial en el valor de los números, no en su largo. El ejercicio 5 lo desarma.</p></div></section>
+<section><h2>La clase NP con verificadores: un certificado que se comprueba rápido</h2><div class="prose"><p>Mira el sudoku del periódico. Resolverlo cuesta; comprobar uno ya resuelto, no: miras las nueve filas, las nueve columnas y las nueve cajas, y listo. A la solución que acompaña la respuesta la llamamos <b>certificado</b> (<i>certificate</i>): una prueba corta de que la respuesta es «sí».</p></div><div class="enunciado enunciado-definicion" id="c11-def-verificador"><p class="enunciado-t"><b>Definición 11.6</b> <span class="nombre">(verificador y NP)</span></p><p>Un <b>verificador</b> (<i>verifier</i>) para un lenguaje <span class="math">L</span> es una máquina de Turing determinista <span class="math">V</span> tal que</p><div class="math-display">w \in L \iff \exists c \; (V \text{ acepta } \langle w, c \rangle),</div><p>donde <span class="math">c</span> es el <b>certificado</b>. Un verificador es <b>polinomial</b> si corre en tiempo polinomial en <span class="math">|w|</span>, y entonces basta mirar certificados con <span class="math">|c| \le |w|^k</span> para algún <span class="math">k</span> fijo: uno más largo no se podría ni leer. La clase <b>NP</b> (<i>nondeterministic polynomial time</i>, tiempo polinomial no determinista) es el conjunto de los lenguajes que tienen un verificador polinomial.</p></div><div class="prose"><p>NP no significa «no polinomial»: ya verás por qué. El ejemplo de siempre es <b>HAMPATH</b> (ruta hamiltoniana, <i>Hamiltonian path</i>): dado un grafo dirigido <span class="math">G</span> y dos nodos <span class="math">s</span> y <span class="math">t</span>, ¿hay un camino de <span class="math">s</span> a <span class="math">t</span> que pase por cada nodo exactamente una vez?</p></div><div class="enunciado enunciado-teorema" id="c11-hampath"><p class="enunciado-t"><b>Teorema 11.7</b> <span class="nombre">(HAMPATH está en NP)</span></p><p><span class="math">\text{HAMPATH} \in \text{NP}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-hampath">Teorema 11.7</a></summary><p>El certificado es una lista de nodos <span class="math">c = (u_1, \ldots, u_n)</span>, que mide <span class="math">n</span> nombres de nodo, polinomial. El verificador comprueba que <span class="math">u_1 = s</span> y <span class="math">u_n = t</span>, que cada nodo del grafo aparece exactamente una vez, y que cada par <span class="math">(u_i, u_{i+1})</span> es un arco. Son <span class="math">O(n^2)</span> comparaciones. Si hay camino hamiltoniano, ese es un certificado que <span class="math">V</span> acepta. Si <span class="math">V</span> acepta algún <span class="math">c</span>, ese <span class="math">c</span> es un camino hamiltoniano. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La figura lo muestra en Ciudad Ejemplo (cada avenida vale por dos arcos), con la versión del agente viajero en forma de pregunta de sí o no: dado un límite <span class="math">k</span>, ¿hay un ciclo que pase por los 8 barrios, sin repetir, con costo total de a lo sumo <span class="math">k</span> km? El certificado es el ciclo C–P–B–R–E–D–V–M–C, y el verificador suma 3 + 6 + 2 + 5 + 3 + 2 + 3 + 2 = 26. Con <span class="math">k = 26</span> la respuesta es sí; con <span class="math">k = 25</span> es no. Como son 5.040 recorridos posibles, la fuerza bruta de la ciudad es instantánea (véase <a href="https://aaramirez.github.io/algoritmos/14-problemas-dificiles.html" target="_blank" rel="noopener">Algoritmos, capítulo 14</a>). Con 30 barrios, serían <span class="math">29!</span>, casi <span class="math">10^{31}</span>.</p></div><figure class="fig fig-esquema" id="11-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 392" style="min-width:760px" role="img" aria-label="Un certificado y su verificador. A la izquierda el mapa de Ciudad Ejemplo con 8 barrios y 14 avenidas, y resaltado el ciclo propuesto Centro, Puerto, Bellavista, San Rafael, Los Cedros, El Prado, La Vega, Mirador y de vuelta a Centro, que suma 26 km. A la derecha, las cuatro comprobaciones del verificador: que la lista empiece y termine en Centro, que cada barrio aparezca una vez, que cada par seguido sea una avenida y que la suma sea 26, no mayor que el límite 26. Son unas 25 operaciones.">
+<text x="16" y="22" class="t t-xs t-b k-red">CERTIFICADO: UN CICLO PROPUESTO EN CIUDAD EJEMPLO</text>
+<path d="M94.6 176.6L69.8 77.4" class="ln" style="stroke:var(--c-apl);stroke-width:4;stroke-dasharray:none"/>
+<rect x="73.2" y="119.0" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="82.2" y="130.0" class="t t-xs t-mono t-b k-apl" text-anchor="middle">3</text>
+<path d="M94.6 176.6L193.8 114.6" class="ln" style="stroke:var(--c-apl);stroke-width:4;stroke-dasharray:none"/>
+<rect x="135.2" y="137.6" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="144.2" y="148.6" class="t t-xs t-mono t-b k-apl" text-anchor="middle">2</text>
+<path d="M94.6 176.6L193.8 213.8" class="ln ln-d" style="opacity:.55"/>
+<rect x="135.2" y="187.2" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="144.2" y="198.2" class="t t-xs t-mono t-m" text-anchor="middle">4</text>
+<path d="M94.6 176.6L119.4 275.8" class="ln ln-d" style="opacity:.55"/>
+<rect x="98.0" y="218.2" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="107.0" y="229.2" class="t t-xs t-mono t-m" text-anchor="middle">5</text>
+<path d="M69.8 77.4L193.8 114.6" class="ln ln-d" style="opacity:.55"/>
+<rect x="122.8" y="88.0" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="131.8" y="99.0" class="t t-xs t-mono t-m" text-anchor="middle">4</text>
+<path d="M69.8 77.4L392.2 77.4" class="ln" style="stroke:var(--c-apl);stroke-width:4;stroke-dasharray:none"/>
+<rect x="222.0" y="69.4" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="231.0" y="80.4" class="t t-xs t-mono t-b k-apl" text-anchor="middle">6</text>
+<path d="M193.8 114.6L193.8 213.8" class="ln" style="stroke:var(--c-apl);stroke-width:4;stroke-dasharray:none"/>
+<rect x="184.8" y="156.2" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="193.8" y="167.2" class="t t-xs t-mono t-b k-apl" text-anchor="middle">3</text>
+<path d="M193.8 213.8L119.4 275.8" class="ln" style="stroke:var(--c-apl);stroke-width:4;stroke-dasharray:none"/>
+<rect x="147.6" y="236.8" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="156.6" y="247.8" class="t t-xs t-mono t-b k-apl" text-anchor="middle">2</text>
+<path d="M193.8 213.8L305.4 164.2" class="ln ln-d" style="opacity:.55"/>
+<rect x="240.6" y="181.0" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="249.6" y="192.0" class="t t-xs t-mono t-m" text-anchor="middle">4</text>
+<path d="M119.4 275.8L317.8 275.8" class="ln" style="stroke:var(--c-apl);stroke-width:4;stroke-dasharray:none"/>
+<rect x="209.6" y="267.8" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="218.6" y="278.8" class="t t-xs t-mono t-b k-apl" text-anchor="middle">3</text>
+<path d="M305.4 164.2L317.8 275.8" class="ln" style="stroke:var(--c-apl);stroke-width:4;stroke-dasharray:none"/>
+<rect x="302.6" y="212.0" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="311.6" y="223.0" class="t t-xs t-mono t-b k-apl" text-anchor="middle">5</text>
+<path d="M305.4 164.2L392.2 77.4" class="ln" style="stroke:var(--c-apl);stroke-width:4;stroke-dasharray:none"/>
+<rect x="339.8" y="112.8" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="348.8" y="123.8" class="t t-xs t-mono t-b k-apl" text-anchor="middle">2</text>
+<path d="M317.8 275.8L392.2 77.4" class="ln ln-d" style="opacity:.55"/>
+<rect x="346.0" y="168.6" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="355.0" y="179.6" class="t t-xs t-mono t-m" text-anchor="middle">6</text>
+<path d="M193.8 114.6L305.4 164.2" class="ln ln-d" style="opacity:.55"/>
+<rect x="240.6" y="131.4" width="18" height="14" rx="4" class="caja" style="stroke:none"/><text x="249.6" y="142.4" class="t t-xs t-mono t-m" text-anchor="middle">7</text>
+<circle cx="69.8" cy="77.4" r="15" class="c-red" stroke-width="1.6"/><text x="69.8" y="81.4" class="t t-s t-b k-red" text-anchor="middle">P</text>
+<text x="69.8" y="55.4" class="t t-xs t-m" text-anchor="middle">Puerto</text>
+<circle cx="193.8" cy="114.6" r="15" class="c-red" stroke-width="1.6"/><text x="193.8" y="118.6" class="t t-s t-b k-red" text-anchor="middle">M</text>
+<text x="193.8" y="92.6" class="t t-xs t-m" text-anchor="middle">Mirador</text>
+<circle cx="392.2" cy="77.4" r="15" class="c-red" stroke-width="1.6"/><text x="392.2" y="81.4" class="t t-s t-b k-red" text-anchor="middle">B</text>
+<text x="392.2" y="55.4" class="t t-xs t-m" text-anchor="middle">Bellavista</text>
+<circle cx="305.4" cy="164.2" r="15" class="c-red" stroke-width="1.6"/><text x="305.4" y="168.2" class="t t-s t-b k-red" text-anchor="middle">R</text>
+<text x="305.4" y="192.2" class="t t-xs t-m" text-anchor="middle">San Rafael</text>
+<circle cx="94.6" cy="176.6" r="15" class="c-red" stroke-width="1.6"/><text x="94.6" y="180.6" class="t t-s t-b k-red" text-anchor="middle">C</text>
+<text x="94.6" y="204.6" class="t t-xs t-m" text-anchor="middle">Centro</text>
+<circle cx="193.8" cy="213.8" r="15" class="c-red" stroke-width="1.6"/><text x="193.8" y="217.8" class="t t-s t-b k-red" text-anchor="middle">V</text>
+<text x="193.8" y="241.8" class="t t-xs t-m" text-anchor="middle">La Vega</text>
+<circle cx="119.4" cy="275.8" r="15" class="c-red" stroke-width="1.6"/><text x="119.4" y="279.8" class="t t-s t-b k-red" text-anchor="middle">D</text>
+<text x="119.4" y="303.8" class="t t-xs t-m" text-anchor="middle">El Prado</text>
+<circle cx="317.8" cy="275.8" r="15" class="c-red" stroke-width="1.6"/><text x="317.8" y="279.8" class="t t-s t-b k-red" text-anchor="middle">E</text>
+<text x="317.8" y="303.8" class="t t-xs t-m" text-anchor="middle">Los Cedros</text>
+<text x="16" y="372" class="t t-s t-m">En trazo grueso, el certificado: C–P–B–R–E–D–V–M–C. Los números son km.</text>
+<rect x="520" y="40" width="344" height="320" rx="12" class="caja"/>
+<text x="536" y="62" class="t t-xs t-b k-apl">EL VERIFICADOR V(w, c)</text>
+<text x="536" y="82" class="t t-s">w = el mapa y el límite k = 26</text>
+<text x="536" y="98" class="t t-s">c = la lista de 9 barrios</text>
+<rect x="536" y="122" width="312" height="46" rx="8" class="c-enl"/><text x="552" y="142" class="t t-s t-b">1.  c empieza y termina igual</text>
+<text x="552" y="158" class="t t-xs t-m">1 comparación</text>
+<rect x="536" y="176" width="312" height="46" rx="8" class="c-enl"/><text x="552" y="196" class="t t-s t-b">2.  los 8 barrios aparecen una vez</text>
+<text x="552" y="212" class="t t-xs t-m">8 búsquedas</text>
+<rect x="536" y="230" width="312" height="46" rx="8" class="c-enl"/><text x="552" y="250" class="t t-s t-b">3.  cada par seguido es una avenida</text>
+<text x="552" y="266" class="t t-xs t-m">8 consultas</text>
+<rect x="536" y="284" width="312" height="46" rx="8" class="c-enl"/><text x="552" y="304" class="t t-s t-b">4.  3+6+2+5+3+2+3+2 = 26 ≤ 26</text>
+<text x="552" y="320" class="t t-xs t-m">8 sumas</text>
+<text x="536" y="354" class="t t-s t-b k-enl">Unas 25 operaciones: crece como k·n,</text>
+<text x="536" y="370" class="t t-s t-m">no como el número de ciclos posibles (7! = 5.040).</text>
+
+</svg></div><figcaption><b>Un certificado y su verificador.</b> A la izquierda, el mapa de Ciudad Ejemplo con sus 14 avenidas y su largo en km; en trazo grueso rosa, el ciclo propuesto, el certificado. A la derecha, el verificador <span class="math">V(w, c)</span> en cuatro pasos: que la lista empiece y termine en el mismo barrio, que cada barrio aparezca una vez, que cada par seguido sea una avenida y que la suma sea a lo sumo <span class="math">k = 26</span>. Son unas 25 operaciones, y no dependen de cuántos ciclos posibles hay.</figcaption></figure><div class="enunciado enunciado-teorema" id="c11-p-np"><p class="enunciado-t"><b>Teorema 11.8</b> <span class="nombre">(P está dentro de NP)</span></p><p><span class="math">\text{P} \subseteq \text{NP}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-p-np">Teorema 11.8</a></summary><p>Si <span class="math">L \in \text{P}</span>, decidida por <span class="math">M</span>, el verificador <span class="math">V</span> ignora el certificado: con la entrada <span class="math">\langle w, c \rangle</span> corre <span class="math">M</span> sobre <span class="math">w</span> y responde lo que <span class="math">M</span> responda. Corre en tiempo polinomial, y <span class="math">w \in L</span> si y solo si <span class="math">V</span> acepta <span class="math">\langle w, c \rangle</span> para algún (cualquier) <span class="math">c</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Un verificador no dice cómo encontrar el certificado, solo cómo reconocerlo. Esa es toda la diferencia.</p></div><div class="lab" id="11-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Encontrar frente a verificar: resuelve un sudoku y luego comprueba una solución dada, con lo que cuesta cada uno</h3></div><p class="hint">Elige un sudoku y pulsa «Resolver por fuerza bruta»: el laboratorio prueba dígitos casilla por casilla, retrocede cuando se equivoca y cuenta cada intento. Después pulsa «Comprobar»: verifica la cuadrícula actual con las 27 reglas (9 filas, 9 columnas, 9 cajas) y cuenta las lecturas. Cambia una casilla con un clic y mira qué regla falla. Compara el fácil, el difícil y el adversario, que desborda el tope de intentos.</p><style>
+[id="11-lab-1"] svg{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+[id="11-lab-1"] .l111-g{fill:none;stroke:var(--line);stroke-width:1}
+[id="11-lab-1"] .l111-gg{fill:none;stroke:var(--muted);stroke-width:2.4}
+[id="11-lab-1"] .l111-c{fill:transparent;cursor:pointer}
+[id="11-lab-1"] .l111-c:hover{fill:var(--accent-soft)}
+[id="11-lab-1"] .l111-mal{fill:var(--warm-soft)}
+[id="11-lab-1"] .l111-d{font:700 26px var(--f-mono);fill:var(--ink);text-anchor:middle;pointer-events:none}
+[id="11-lab-1"] .l111-d.l111-s{fill:var(--c-red);font-weight:500}
+[id="11-lab-1"] .l111-d.l111-u{fill:var(--c-apl);font-weight:600}
+[id="11-lab-1"] .l111-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:10px}
+[id="11-lab-1"] .l111-cuenta{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:2px}
+[id="11-lab-1"] .l111-cuenta b{font:700 1.25rem var(--f-mono);color:var(--accent)}
+[id="11-lab-1"] .l111-cuenta span{font:500 .78rem var(--f-display);color:var(--muted)}
+</style>
+<div class="opciones">
+  <label>Sudoku
+    <select id="l111-p">
+      <option value="f">Fácil (30 pistas)</option>
+      <option value="d">Difícil (21 pistas)</option>
+      <option value="a">Adversario (17 pistas, hecho contra la fuerza bruta)</option>
+    </select>
+  </label>
+</div>
+<div class="btns" style="margin:8px 0">
+  <button type="button" class="primary" id="l111-res">Resolver por fuerza bruta</button>
+  <button type="button" id="l111-ver">Comprobar la cuadrícula</button>
+  <button type="button" id="l111-sol">Cargar la solución</button>
+  <button type="button" id="l111-rei">Volver a las pistas</button>
+</div>
+<svg id="l111-sv" viewBox="0 0 450 450" role="img" aria-label="Cuadrícula de sudoku de 9 por 9; un clic en una casilla libre cambia su dígito"></svg>
+<div class="l111-cols">
+  <div class="l111-cuenta"><span>Resolver: intentos de dígito</span><b id="l111-n1">–</b></div>
+  <div class="l111-cuenta"><span>Resolver: milisegundos (en tu equipo)</span><b id="l111-t1">–</b></div>
+  <div class="l111-cuenta"><span>Comprobar: lecturas de casilla</span><b id="l111-n2">–</b></div>
+</div>
+<div class="readout texto" id="l111-out" aria-live="polite" style="margin-top:10px"></div></div></section>
+<section><h2>NP con máquinas no deterministas: la misma clase</h2><div class="prose"><p>En el capítulo 3 el no determinismo era un autómata que «adivina». Con las máquinas de Turing pasa lo mismo: una <b>máquina de Turing no determinista</b> (<i>nondeterministic Turing machine</i>, MT no determinista) tiene una función de transición con varias opciones, <span class="math">\delta : Q \times \Gamma \to \mathcal{P}(Q \times \Gamma \times \{\text{I}, \text{D}\})</span>, y acepta si <b>alguna</b> rama de su computación llega a <span class="math">q_{\text{acepta}}</span>. Su tiempo es la profundidad de su rama más larga, y <span class="math">\text{NTIME}(t(n))</span> es la clase de lenguajes decididos por una MT no determinista de ese tiempo, con todas las ramas detenidas.</p></div><div class="enunciado enunciado-teorema" id="c11-ntm"><p class="enunciado-t"><b>Teorema 11.9</b> <span class="nombre">(dos definiciones de NP)</span></p><p><span class="math">\text{NP} = \bigcup_{k \ge 1} \text{NTIME}(n^k)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-ntm">Teorema 11.9</a></summary><p>(<span class="math">\subseteq</span>) Sea <span class="math">V</span> un verificador de <span class="math">L</span> con certificados de largo a lo sumo <span class="math">n^k</span> y tiempo <span class="math">n^k</span>. La MT no determinista <span class="math">N</span>, con entrada <span class="math">w</span>, escribe en una cinta un certificado: en cada paso elige entre escribir un símbolo del alfabeto o parar, hasta <span class="math">|w|^k</span> símbolos, y luego corre <span class="math">V</span> sobre <span class="math">\langle w, c \rangle</span>. Todas las ramas son polinomiales, y una rama acepta si y solo si algún <span class="math">c</span> hace que <span class="math">V</span> acepte: <span class="math">N</span> decide <span class="math">L</span> en tiempo polinomial.</p><p>(<span class="math">\supseteq</span>) Sea <span class="math">N</span> una MT no determinista que decide <span class="math">L</span> en tiempo <span class="math">n^k</span>, con a lo sumo <span class="math">b</span> opciones en cada paso. Cada rama de largo a lo sumo <span class="math">n^k</span> queda determinada por la sucesión de sus elecciones, un número entre 1 y <span class="math">b</span> por paso. Esa sucesión es el certificado, de largo <span class="math">O(n^k)</span>. El verificador <span class="math">V</span>, con <span class="math">\langle w, c \rangle</span>, simula <span class="math">N</span> sobre <span class="math">w</span> siguiendo en cada paso la elección que dice <span class="math">c</span>, y acepta si la simulación llega a <span class="math">q_{\text{acepta}}</span>. Corre en tiempo polinomial, y <span class="math">w \in L</span> si y solo si alguna rama acepta, es decir, si y solo si algún certificado hace que <span class="math">V</span> acepte. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Los dos puntos de vista son la misma idea. Con un verificador, la prueba la trae alguien de afuera; con una máquina no determinista, la máquina la adivina; y el certificado es la secuencia de las elecciones acertadas. La figura las junta.</p></div><figure class="fig fig-esquema" id="11-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 340" style="min-width:760px" role="img" aria-label="Dos maneras de ver la clase NP. A la izquierda, un verificador determinista que recibe la instancia w y un certificado c y acepta o rechaza en tiempo polinomial. A la derecha, el árbol de computación de una máquina no determinista que en cada paso elige entre dos transiciones: ocho ramas de profundidad tres, de las cuales solo la de las elecciones 1, 0, 1 llega al estado de aceptación. Esa secuencia de elecciones es el certificado.">
+<defs><marker id="c11d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">VERIFICADOR  =  MÁQUINA NO DETERMINISTA</text>
+<rect x="30" y="70" width="170" height="90" rx="10" class="c-apl"/><text x="115" y="100" class="t t-b" text-anchor="middle">verificador V</text>
+<text x="115" y="120" class="t t-s t-m" text-anchor="middle">determinista,</text>
+<text x="115" y="134" class="t t-s t-m" text-anchor="middle">tiempo polinomial</text>
+<text x="115" y="150" class="t t-xs t-m" text-anchor="middle">en |w|</text>
+<text x="115" y="52" class="t t-s t-mono" text-anchor="middle">w  (la instancia)</text>
+<path d="M115 56L115 68" class="ln" marker-end="url(#c11d3-m)"/>
+<text x="30" y="196" class="t t-s t-mono">c  (el certificado)</text>
+<path d="M80 184L80 164" class="ln" marker-end="url(#c11d3-m)"/>
+<path d="M200 115L236 115" class="ln" marker-end="url(#c11d3-m)"/>
+<text x="244" y="120" class="t t-s">acepta o rechaza</text>
+<text x="30" y="232" class="t t-s t-b">w ∈ L  ⇔  existe c con |c| ≤ |w|^k</text>
+<text x="30" y="248" class="t t-s t-b">tal que V acepta (w, c)</text>
+<text x="30" y="276" class="t t-s t-m">Quien adivina el certificado </text>
+<text x="30" y="290" class="t t-s t-m">no paga: solo se paga la comprobación.</text>
+<text x="470" y="52" class="t t-s t-b k-tra">N: en cada paso elige entre dos transiciones</text>
+<path d="M640 80L490 142" class="ln"/><text x="556.0" y="111.0" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<path d="M490 142L415.0 204" class="ln"/><text x="443.5" y="173.0" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<path d="M415.0 204L377.5 266" class="ln"/><text x="387.2" y="235.0" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<circle cx="377.5" cy="266" r="9" class="caja" stroke-width="1.2"/><text x="377.5" y="270" class="t t-xs t-mono t-b t-m" text-anchor="middle">qr</text>
+<path d="M415.0 204L452.5 266" class="ln"/><text x="442.8" y="235.0" class="t t-xs t-mono t-m" text-anchor="middle">1</text>
+<circle cx="452.5" cy="266" r="9" class="caja" stroke-width="1.2"/><text x="452.5" y="270" class="t t-xs t-mono t-b t-m" text-anchor="middle">qr</text>
+<circle cx="415.0" cy="204" r="5" class="c-tra"/><path d="M490 142L565.0 204" class="ln"/><text x="536.5" y="173.0" class="t t-xs t-mono t-m" text-anchor="middle">1</text>
+<path d="M565.0 204L527.5 266" class="ln"/><text x="537.2" y="235.0" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<circle cx="527.5" cy="266" r="9" class="caja" stroke-width="1.2"/><text x="527.5" y="270" class="t t-xs t-mono t-b t-m" text-anchor="middle">qr</text>
+<path d="M565.0 204L602.5 266" class="ln"/><text x="592.8" y="235.0" class="t t-xs t-mono t-m" text-anchor="middle">1</text>
+<circle cx="602.5" cy="266" r="9" class="caja" stroke-width="1.2"/><text x="602.5" y="270" class="t t-xs t-mono t-b t-m" text-anchor="middle">qr</text>
+<circle cx="565.0" cy="204" r="5" class="c-tra"/><circle cx="490" cy="142" r="5" class="c-tra"/><path d="M640 80L790 142" class="ln" style="stroke:var(--c-enl);stroke-width:3.2"/><text x="724.0" y="111.0" class="t t-xs t-mono k-enl t-b" text-anchor="middle">1</text>
+<path d="M790 142L715.0 204" class="ln" style="stroke:var(--c-enl);stroke-width:3.2"/><text x="743.5" y="173.0" class="t t-xs t-mono k-enl t-b" text-anchor="middle">0</text>
+<path d="M715.0 204L677.5 266" class="ln"/><text x="687.2" y="235.0" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<circle cx="677.5" cy="266" r="9" class="caja" stroke-width="1.2"/><text x="677.5" y="270" class="t t-xs t-mono t-b t-m" text-anchor="middle">qr</text>
+<path d="M715.0 204L752.5 266" class="ln" style="stroke:var(--c-enl);stroke-width:3.2"/><text x="742.8" y="235.0" class="t t-xs t-mono k-enl t-b" text-anchor="middle">1</text>
+<circle cx="752.5" cy="266" r="9" class="c-enl" stroke-width="2.4"/><text x="752.5" y="270" class="t t-xs t-mono t-b k-enl" text-anchor="middle">qa</text>
+<circle cx="715.0" cy="204" r="5" class="c-tra"/><path d="M790 142L865.0 204" class="ln"/><text x="836.5" y="173.0" class="t t-xs t-mono t-m" text-anchor="middle">1</text>
+<path d="M865.0 204L827.5 266" class="ln"/><text x="837.2" y="235.0" class="t t-xs t-mono t-m" text-anchor="middle">0</text>
+<circle cx="827.5" cy="266" r="9" class="caja" stroke-width="1.2"/><text x="827.5" y="270" class="t t-xs t-mono t-b t-m" text-anchor="middle">qr</text>
+<path d="M865.0 204L902.5 266" class="ln"/><text x="892.8" y="235.0" class="t t-xs t-mono t-m" text-anchor="middle">1</text>
+<circle cx="902.5" cy="266" r="9" class="caja" stroke-width="1.2"/><text x="902.5" y="270" class="t t-xs t-mono t-b t-m" text-anchor="middle">qr</text>
+<circle cx="865.0" cy="204" r="5" class="c-tra"/><circle cx="790" cy="142" r="5" class="c-tra"/><circle cx="640" cy="80" r="5" class="c-tra"/><text x="470" y="300" class="t t-s t-b k-enl">Camino que acepta: 1, 0, 1  =  el certificado c = 101</text>
+<text x="470" y="318" class="t t-s t-m">Profundidad: n^k pasos (polinomial). Ramas: 2^(n^k) (exponencial).</text>
+
+</svg></div><figcaption><b>Verificador y máquina no determinista.</b> A la izquierda, el verificador: recibe la instancia <span class="math">w</span> y el certificado <span class="math">c</span>, y acepta o rechaza en tiempo polinomial. A la derecha, el árbol de una máquina no determinista que en cada paso elige entre dos transiciones: ocho ramas, de las cuales solo la de las elecciones 1, 0, 1 llega a <span class="math">q_a</span>. Esa sucesión de elecciones es el certificado de la izquierda. Abajo, la advertencia: la profundidad es polinomial, pero el número de ramas es exponencial.</figcaption></figure><div class="prose"><p>Una máquina no determinista no es una computadora real. Es un artificio para definir una clase: para simularla de verdad hay que recorrer todas sus ramas. Eso da la cota más simple que se conoce, con la clase <b>EXPTIME</b> (tiempo exponencial, <i>exponential time</i>).</p></div><div class="enunciado enunciado-teorema" id="c11-np-exp"><p class="enunciado-t"><b>Teorema 11.10</b> <span class="nombre">(NP cabe en tiempo exponencial)</span></p><p><span class="math">\text{NP} \subseteq \text{EXPTIME} = \bigcup_{k \ge 1} \text{TIME}(2^{n^k})</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-np-exp">Teorema 11.10</a></summary><p>Sea <span class="math">V</span> un verificador de <span class="math">L \in \text{NP}</span> con certificados de largo a lo sumo <span class="math">n^k</span> sobre un alfabeto de <span class="math">s</span> símbolos. La máquina determinista que, con entrada <span class="math">w</span>, prueba todos los certificados de largo a lo sumo <span class="math">|w|^k</span> y corre <span class="math">V</span> con cada uno decide <span class="math">L</span>. Hay a lo sumo <span class="math">s^{n^k + 1} = 2^{O(n^k)}</span> certificados, y cada uno cuesta un tiempo polinomial: en total, <span class="math">2^{O(n^k)}</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Así queda la cadena <span class="math">\text{P} \subseteq \text{NP} \subseteq \text{EXPTIME}</span>. Se sabe, por el teorema de jerarquía que verás en el capítulo 13, que <span class="math">\text{P} \neq \text{EXPTIME}</span>, así que al menos una de las dos inclusiones es estricta. Cuál, nadie lo sabe.</p></div></section>
+<section><h2>Ejemplos: ruta hamiltoniana, clique, suma de subconjuntos y el acertijo de la cebra</h2><div class="prose"><p>Un lenguaje de NP se reconoce por su certificado. Esta lista junta los que más aparecerán.</p><ul><li><b>HAMPATH.</b> Instancia: un grafo dirigido, <span class="math">s</span> y <span class="math">t</span>. Certificado: la lista de nodos del camino. El verificador comprueba que cada nodo aparece una vez y que cada par seguido es un arco.</li><li><b>CLIQUE.</b> Instancia: un grafo <span class="math">G</span> y un entero <span class="math">k</span>. Certificado: <span class="math">k</span> nodos. Se comprueba que los <span class="math">\binom{k}{2}</span> pares están unidos.</li><li><b>Suma de subconjuntos</b> (<i>SUBSET-SUM</i>). Instancia: una lista (multiconjunto) de números <span class="math">x_1, \ldots, x_n</span>, que pueden repetirse, y una meta <span class="math">t</span>. Certificado: los índices elegidos. Se comprueba que suman exactamente <span class="math">t</span>.</li><li><b>SAT</b> (<i>satisfiability</i>, satisfacibilidad). Instancia: una fórmula en forma normal conjuntiva. Certificado: una valuación. Se comprueba que cada cláusula tiene un literal verdadero.</li><li><b>Sudoku y la cebra.</b> Instancia: las pistas. Certificado: el tablero lleno. Se comprueban las reglas y las pistas.</li></ul><p>Una <b>clique</b> (<i>clique</i>) de un grafo es un conjunto de nodos unidos todos de a dos. En Ciudad Ejemplo, Bellavista, Los Cedros y San Rafael forman una clique de tamaño 3, porque B–E (6 km), B–R (2) y E–R (5) son avenidas. Hay cinco triángulos en total, y ninguna clique de tamaño 4: hay <span class="math">\binom{8}{4} = 70</span> candidatas y ninguna pasa. Verificar <span class="math">\{B, E, R\}</span> cuesta 3 consultas; refutar el 4 por fuerza bruta cuesta 70. En la suma de subconjuntos con <span class="math">\{4, 11, 16, 21, 27\}</span>, la meta 25 la cumple <span class="math">\{4, 21\}</span>, un certificado que se comprueba con una suma; la meta 26 no tiene ninguno, y para saberlo hay que mirar los 32 subconjuntos.</p><p>Hay dos «sí» muy conocidos de este capítulo. El <b>sudoku</b> de <span class="math">9 \times 9</span> está en NP por la razón de arriba: el tablero lleno es el certificado y se comprueba con 27 lecturas de 9 casillas. Algoritmos, capítulo 14, lo resuelve con <a href="https://aaramirez.github.io/algoritmos/14-problemas-dificiles.html" target="_blank" rel="noopener">retroceso</a>, y Lógica simbólica, capítulo 9, <a href="https://aaramirez.github.io/logica-simbolica/09-sat.html" target="_blank" rel="noopener">lo codifica como fórmula SAT</a> con 729 variables; ahí también está el <b>acertijo de la cebra</b>, con cinco casas, cinco atributos y 14 pistas, resuelto en milisegundos. Ampliado a tableros o casas de tamaño <span class="math">n</span>, cualquiera de los dos tiene un verificador polinomial y pertenece a NP.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Encontrar frente a verificar en Ciudad Ejemplo</h3></div><p>Vas a escribir tres verificadores (ciclo de Hamilton, clique y suma de subconjuntos), tres buscadores por fuerza bruta y comparar cuántas candidatas prueba cada buscador con lo que cuesta verificar una. Usa la carpeta <code>teoria</code> y el entorno virtual del capítulo 8; no instala nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>c11_verificar.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Encontrar frente a verificar: tres problemas de NP en Ciudad Ejemplo.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c11_verificar.py [n_barrios]     (por defecto 9; el recorrido por fuerza bruta crece como (n-1)!)</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">import time</span>
+<span class="ln">from math import factorial</span>
+<span class="ln">from itertools import combinations, permutations</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln"># La ciudad: avenida -&gt; km (el grafo G de Ciudad Ejemplo)</span>
+<span class="ln">AVENIDAS = {("C", "P"): 3, ("C", "M"): 2, ("C", "V"): 4, ("C", "D"): 5, ("P", "M"): 4, ("P", "B"): 6, ("M", "V"): 3,</span>
+<span class="ln">            ("V", "D"): 2, ("V", "R"): 4, ("D", "E"): 3, ("R", "E"): 5, ("R", "B"): 2, ("E", "B"): 6, ("M", "R"): 7}</span>
+<span class="ln">KM = {}</span>
+<span class="ln">for (u, v), w in AVENIDAS.items():</span>
+<span class="ln">    KM[u, v] = KM[v, u] = w</span>
+<span class="ln">BARRIOS = sorted({b for par in AVENIDAS for b in par})</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># ---------- los tres verificadores (tiempo polinomial) ----------</span>
+<span class="ln">def verifica_ciclo(c, k):</span>
+<span class="ln">    """c: lista de barrios que empieza y termina igual. ¿Es un ciclo de Hamilton de costo &lt;= k?"""</span>
+<span class="ln">    if len(c) != len(BARRIOS) + 1 or c[0] != c[-1] or set(c) != set(BARRIOS):</span>
+<span class="ln">        return False</span>
+<span class="ln">    if any((a, b) not in KM for a, b in zip(c, c[1:])):</span>
+<span class="ln">        return False</span>
+<span class="ln">    return sum(KM[a, b] for a, b in zip(c, c[1:])) &lt;= k</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def verifica_clique(s, k):</span>
+<span class="ln">    """s: conjunto de barrios. ¿Son k barrios todos unidos de a dos por una avenida?"""</span>
+<span class="ln">    return len(set(s)) == k and all((a, b) in KM for a, b in combinations(sorted(set(s)), 2))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def verifica_suma(numeros, t, indices):</span>
+<span class="ln">    """indices: posiciones elegidas. ¿Suman exactamente t?"""</span>
+<span class="ln">    return len(set(indices)) == len(indices) and sum(numeros[i] for i in indices) == t</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># ---------- los tres buscadores (fuerza bruta) ----------</span>
+<span class="ln">def busca_ciclo(k):</span>
+<span class="ln">    probados = 0</span>
+<span class="ln">    for p in permutations(BARRIOS[1:]):</span>
+<span class="ln">        probados += 1</span>
+<span class="ln">        c = [BARRIOS[0], *p, BARRIOS[0]]</span>
+<span class="ln">        if verifica_ciclo(c, k):</span>
+<span class="ln">            return c, probados</span>
+<span class="ln">    return None, probados</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def busca_clique(k):</span>
+<span class="ln">    probados = 0</span>
+<span class="ln">    for s in combinations(BARRIOS, k):</span>
+<span class="ln">        probados += 1</span>
+<span class="ln">        if verifica_clique(s, k):</span>
+<span class="ln">            return s, probados</span>
+<span class="ln">    return None, probados</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def busca_suma(numeros, t):</span>
+<span class="ln">    probados = 0</span>
+<span class="ln">    for r in range(len(numeros) + 1):</span>
+<span class="ln">        for ind in combinations(range(len(numeros)), r):</span>
+<span class="ln">            probados += 1</span>
+<span class="ln">            if verifica_suma(numeros, t, ind):</span>
+<span class="ln">                return [numeros[i] for i in ind], probados</span>
+<span class="ln">    return None, probados</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">print("1. Verificar un certificado dado")</span>
+<span class="ln">print("   ciclo C-P-B-R-E-D-V-M-C con k = 26:", verifica_ciclo(list("CPBREDVMC"), 26))</span>
+<span class="ln">print("   el mismo con k = 25:             ", verifica_ciclo(list("CPBREDVMC"), 25))</span>
+<span class="ln">print("   clique {B, E, R}, k = 3:          ", verifica_clique("BER", 3))</span>
+<span class="ln">print("   suma: [4, 11, 16, 21, 27], t = 25, posiciones 0 y 3:", verifica_suma([4, 11, 16, 21, 27], 25, [0, 3]))</span>
+<span class="ln"></span>
+<span class="ln">print("\n2. Encontrar el certificado (cuántas candidatas se probaron)")</span>
+<span class="ln">for k in (26, 25):</span>
+<span class="ln">    c, n = busca_ciclo(k)</span>
+<span class="ln">    print(f"   ciclo con costo &lt;= {k}: {'-'.join(c) if c else 'no hay'}  ({n} candidatas de {5040})")</span>
+<span class="ln">for k in (3, 4):</span>
+<span class="ln">    s, n = busca_clique(k)</span>
+<span class="ln">    print(f"   clique de {k}: {''.join(s) if s else 'no hay'}  ({n} candidatos)")</span>
+<span class="ln">for t in (25, 26):</span>
+<span class="ln">    s, n = busca_suma([4, 11, 16, 21, 27], t)</span>
+<span class="ln">    print(f"   suma {t}: {s if s is not None else 'no hay'}  ({n} subconjuntos de 32)")</span>
+<span class="ln"></span>
+<span class="ln">print("\n3. La brecha crece: ciclo de Hamilton en n barrios con avenidas entre todos (costo = |i - j|)")</span>
+<span class="ln">tope = int(sys.argv[1]) if len(sys.argv) &gt; 1 else 9</span>
+<span class="ln">for n in range(5, tope + 1):</span>
+<span class="ln">    costo = lambda c: sum(abs(a - b) for a, b in zip(c, c[1:]))</span>
+<span class="ln">    t0 = time.perf_counter()</span>
+<span class="ln">    mejor = min(costo([0, *p, 0]) for p in permutations(range(1, n)))</span>
+<span class="ln">    t_busca = time.perf_counter() - t0</span>
+<span class="ln">    c = [0, *range(1, n), 0]</span>
+<span class="ln">    t0 = time.perf_counter()</span>
+<span class="ln">    for _ in range(1000):</span>
+<span class="ln">        costo(c)</span>
+<span class="ln">    t_verif = (time.perf_counter() - t0) / 1000</span>
+<span class="ln">    print(f"   n = {n:2d}: {factorial(n - 1):&gt;8d} recorridos, "</span>
+<span class="ln">          f"buscar {t_busca * 1000:9.1f} ms, verificar uno {t_verif * 1e6:5.1f} µs")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 101 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c11_verificar.py</code>.</span></li><li><span>Corre <code>python c11_verificar.py 10</code> y compara el último renglón con el de <span class="math">n = 9</span>.</span></li><li><span>Cambia en el programa la meta del ciclo de 26 a 27 y a 25.</span></li></ol><p><b>Qué observar:</b> los tres verificadores responden al instante, con unas decenas de operaciones. Los buscadores no: el ciclo con costo a lo sumo 26 aparece después de unos 3.000 de 5.040 recorridos y, con 25, tiene que mirar los 5.040 para decir que no existe; la clique de 4 obliga a mirar las 70 candidatas; y la suma 26, los 32 subconjuntos. En la tercera parte, el número de recorridos se multiplica por <span class="math">n - 1</span> en cada fila (24, 120, 720, 5.040, 40.320, 362.880) y el tiempo de buscar crece casi igual, mientras que verificar un recorrido tarda unos microsegundos, casi sin cambio. Los tiempos dependen de la máquina; las cuentas de recorridos, no.</p></div><div class="caso"><b>Un caso real</b><p>Un operador FTTH de la región planifica la ruta de una cuadrilla que debe pasar por todos los barrios de una ciudad una sola vez. Revisar una ruta propuesta es trabajo de un minuto en una hoja de cálculo: se suman los kilómetros y se mira que no falte ni sobre ningún barrio. Encontrar la mejor entre las rutas posibles con 20 barrios implicaría mirar unos <span class="math">10^{17}</span> recorridos. La planificación real no los recorre: usa una heurística que entrega una buena ruta, no necesariamente la mejor, y el verificador sirve para comparar rutas entre sí. Es el patrón de casi todo problema de NP en la práctica.</p></div></section>
+<section><h2>P frente a NP: por qué importa y qué pasaría si fueran iguales</h2><div class="prose"><p>Todo lo que se resuelve en tiempo polinomial se verifica en tiempo polinomial: <span class="math">\text{P} \subseteq \text{NP}</span>. La pregunta es la inversa: ¿todo lo que se verifica rápido se puede resolver rápido? Es la pregunta <b>P frente a NP</b> (<i>P versus NP</i>), y se formuló con claridad en 1971, en el artículo de Stephen Cook sobre la teoría de la complejidad de demostrar teoremas. Leonid Levin la planteó de forma independiente en la Unión Soviética en esos años. Antes, en 1956, Kurt Gödel le había preguntado en una carta a John von Neumann si la búsqueda de demostraciones de longitud <span class="math">n</span> en lógica se podía hacer en tiempo lineal o cuadrático en <span class="math">n</span>: una pregunta muy cercana, cuya respuesta afirmativa implicaría <span class="math">\text{P} = \text{NP}</span>. En 2000, el Instituto Clay la incluyó entre los siete problemas del milenio, con un millón de dólares para quien la resuelva.</p><p>¿Por qué importa tanto? Imagina que <span class="math">\text{P} = \text{NP}</span> con un algoritmo de exponente razonable. Todo problema cuya solución se pueda reconocer se podría también encontrar: el horario óptimo, la ruta más corta de visita, el plegamiento de una proteína de energía mínima, la demostración de un teorema siempre que exista una de longitud acotada. Y por la otra cara: la criptografía de clave pública, cuya seguridad descansa en que ciertos problemas son fáciles de verificar y difíciles de resolver, se vendría abajo en su mayor parte (el capítulo 13 vuelve sobre esto). Casi todos los investigadores piensan que <span class="math">\text{P} \ne \text{NP}</span>: en la encuesta de William Gasarch de 2019, 109 de 124 respuestas (88 %) fueron por esa opción. Pero nadie tiene una demostración.</p><p>Dos precisiones que se olvidan. La primera: <span class="math">\text{P} = \text{NP}</span> no garantiza algoritmos útiles. Una demostración podría dar un algoritmo de tiempo <span class="math">n^{1000}</span>, o no dar ninguno, solo probar que existe. La segunda: aun si <span class="math">\text{P} \ne \text{NP}</span>, no se sabe qué problemas concretos están fuera de P. Un resultado de Richard Ladner de 1975 dice que, si <span class="math">\text{P} \ne \text{NP}</span>, entre P y los problemas más difíciles de NP hay problemas de dificultad intermedia. Candidatos famosos: factorizar enteros y decidir si dos grafos son isomorfos, que László Babai llevó en 2015 a tiempo casi polinomial. Y las técnicas conocidas para atacar la pregunta (relativización, pruebas naturales, algebrización) se sabe que no bastan por sí solas.</p></div><div class="lab" id="11-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Crecimiento polinomial y exponencial: mueve <span class="math">n</span> y mira cuándo <span class="math">2^n</span> deja atrás a <span class="math">n^3</span></h3></div><p class="hint">Mueve el deslizador de <span class="math">n</span> y mira <span class="math">n^2</span>, <span class="math">n^3</span>, <span class="math">2^n</span> y <span class="math">n!</span> como pasos y como tiempo a <span class="math">10^9</span> operaciones por segundo. Busca el primer <span class="math">n</span> a partir del cual <span class="math">2^n</span> supera a <span class="math">n^3</span>, y comprueba que desde ahí no vuelve atrás. Después cambia la velocidad de la máquina, de <span class="math">10^9</span> a <span class="math">10^{12}</span> operaciones por segundo, y mira cuánto crece el tamaño que se resuelve en una hora: mucho con <span class="math">n^3</span>, casi nada con <span class="math">2^n</span>.</p><style>
+[id="11-lab-2"] svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px}
+[id="11-lab-2"] table{width:100%;border-collapse:collapse;font:500 .86rem var(--f-mono);margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:8px}
+[id="11-lab-2"] th{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+[id="11-lab-2"] th:first-child,[id="11-lab-2"] td:first-child{text-align:left}
+[id="11-lab-2"] td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--grid);overflow-wrap:anywhere}
+[id="11-lab-2"] tr:last-child td{border-bottom:0}
+[id="11-lab-2"] td.l112-ex{color:var(--c-apl);font-weight:700}
+[id="11-lab-2"] .l112-fila{overflow-x:auto}
+</style>
+<div class="opciones">
+  <label><span>Tamaño de la entrada n = <output id="l112-nv">20</output></span><input type="range" id="l112-n" min="1" max="100" step="1" value="20"></label>
+  <label>Velocidad de la máquina
+    <select id="l112-v">
+      <option value="1e9">10⁹ operaciones por segundo</option>
+      <option value="1e12">10¹² operaciones por segundo (mil veces más rápida)</option>
+    </select>
+  </label>
+</div>
+<div class="l112-fila">
+<table aria-label="Pasos y tiempo para el n elegido">
+  <thead><tr><th>Cota</th><th>Pasos</th><th>Tiempo</th></tr></thead>
+  <tbody id="l112-tb"></tbody>
+</table>
+</div>
+<svg id="l112-sv" viewBox="0 0 880 330" role="img" aria-label="Gráfica logarítmica de n al cuadrado, n al cubo, dos a la n y n factorial, con el n elegido marcado"></svg>
+<div class="readout texto" id="l112-out" aria-live="polite" style="margin-top:10px"></div></div><div class="prose"><p>Una moraleja de ese laboratorio: una computadora mil veces más rápida resuelve, en una hora, un <span class="math">n</span> unas 10 veces mayor si el algoritmo es cúbico, pero solo unas 10 posiciones más (de 41 a 51) si es de tipo <span class="math">2^n</span>. Esperar a que el hardware mejore no cura la exponencial.</p></div><figure class="fig fig-comparacion" id="11-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 362" style="min-width:720px" role="img" aria-label="Gráfica en escala logarítmica del crecimiento de n al cuadrado, n al cubo y dos a la n para n de 1 a 60. Las dos primeras son curvas que casi se aplanan; dos a la n es una recta que sube sin freno. Se cruzan con n al cubo en n igual a 10, donde dos a la diez vale 1.024 y diez al cubo vale 1.000. Líneas punteadas marcan lo que cabe en un segundo, un día y un año a mil millones de operaciones por segundo: n al cubo con n igual a 60 queda muy abajo; dos a la 60 supera el año.">
+<text x="16" y="22" class="t t-xs t-b k-red">n², n³ Y 2ⁿ, EN ESCALA LOGARÍTMICA (CADA RAYA ES UN FACTOR DE 10)</text>
+<path d="M90 300.0L790 300.0" class="vida"/><text x="82" y="304.0" class="t t-xs t-mono" text-anchor="end">10^0</text>
+<path d="M90 240.0L790 240.0" class="vida"/><text x="82" y="244.0" class="t t-xs t-mono" text-anchor="end">10^5</text>
+<path d="M90 180.0L790 180.0" class="vida"/><text x="82" y="184.0" class="t t-xs t-mono" text-anchor="end">10^10</text>
+<path d="M90 120.0L790 120.0" class="vida"/><text x="82" y="124.0" class="t t-xs t-mono" text-anchor="end">10^15</text>
+<path d="M90 60.0L790 60.0" class="vida"/><text x="82" y="64.0" class="t t-xs t-mono" text-anchor="end">10^20</text>
+<path d="M90.0 300L90.0 305" class="ln"/><text x="90.0" y="320" class="t t-xs t-mono" text-anchor="middle">0</text>
+<path d="M206.7 300L206.7 305" class="ln"/><text x="206.7" y="320" class="t t-xs t-mono" text-anchor="middle">10</text>
+<path d="M323.3 300L323.3 305" class="ln"/><text x="323.3" y="320" class="t t-xs t-mono" text-anchor="middle">20</text>
+<path d="M440.0 300L440.0 305" class="ln"/><text x="440.0" y="320" class="t t-xs t-mono" text-anchor="middle">30</text>
+<path d="M556.7 300L556.7 305" class="ln"/><text x="556.7" y="320" class="t t-xs t-mono" text-anchor="middle">40</text>
+<path d="M673.3 300L673.3 305" class="ln"/><text x="673.3" y="320" class="t t-xs t-mono" text-anchor="middle">50</text>
+<path d="M790.0 300L790.0 305" class="ln"/><text x="790.0" y="320" class="t t-xs t-mono" text-anchor="middle">60</text>
+<text x="440" y="346" class="t t-s" text-anchor="middle">n (tamaño de la entrada)</text>
+<path d="M90 192.0L790 192.0" style="stroke:var(--warm);stroke-width:1.2;stroke-dasharray:6 4"/><text x="796" y="196.0" class="t t-xs t-m">1 segundo a 10⁹ operaciones por segundo</text>
+<path d="M90 132.8L790 132.8" style="stroke:var(--warm);stroke-width:1.2;stroke-dasharray:6 4"/><text x="796" y="136.8" class="t t-xs t-m">1 día</text>
+<path d="M90 102.0L790 102.0" style="stroke:var(--warm);stroke-width:1.2;stroke-dasharray:6 4"/><text x="796" y="106.0" class="t t-xs t-m">1 año</text>
+<path d="M101.7 300.0 L113.3 292.8 L125.0 288.5 L136.7 285.6 L148.3 283.2 L160.0 281.3 L171.7 279.7 L183.3 278.3 L195.0 277.1 L206.7 276.0 L218.3 275.0 L230.0 274.1 L241.7 273.3 L253.3 272.5 L265.0 271.8 L276.7 271.1 L288.3 270.5 L300.0 269.9 L311.7 269.3 L323.3 268.8 L335.0 268.3 L346.7 267.8 L358.3 267.3 L370.0 266.9 L381.7 266.4 L393.3 266.0 L405.0 265.6 L416.7 265.3 L428.3 264.9 L440.0 264.5 L451.7 264.2 L463.3 263.9 L475.0 263.6 L486.7 263.2 L498.3 262.9 L510.0 262.6 L521.7 262.4 L533.3 262.1 L545.0 261.8 L556.7 261.6 L568.3 261.3 L580.0 261.0 L591.7 260.8 L603.3 260.6 L615.0 260.3 L626.7 260.1 L638.3 259.9 L650.0 259.7 L661.7 259.4 L673.3 259.2 L685.0 259.0 L696.7 258.8 L708.3 258.6 L720.0 258.4 L731.7 258.2 L743.3 258.0 L755.0 257.9 L766.7 257.7 L778.3 257.5 L790.0 257.3" fill="none" stroke="var(--c-red)" stroke-width="3"/>
+<path d="M101.7 300.0 L113.3 289.2 L125.0 282.8 L136.7 278.3 L148.3 274.8 L160.0 272.0 L171.7 269.6 L183.3 267.5 L195.0 265.6 L206.7 264.0 L218.3 262.5 L230.0 261.1 L241.7 259.9 L253.3 258.7 L265.0 257.7 L276.7 256.7 L288.3 255.7 L300.0 254.8 L311.7 254.0 L323.3 253.2 L335.0 252.4 L346.7 251.7 L358.3 251.0 L370.0 250.3 L381.7 249.7 L393.3 249.1 L405.0 248.5 L416.7 247.9 L428.3 247.4 L440.0 246.8 L451.7 246.3 L463.3 245.8 L475.0 245.3 L486.7 244.9 L498.3 244.4 L510.0 244.0 L521.7 243.5 L533.3 243.1 L545.0 242.7 L556.7 242.3 L568.3 241.9 L580.0 241.6 L591.7 241.2 L603.3 240.8 L615.0 240.5 L626.7 240.1 L638.3 239.8 L650.0 239.5 L661.7 239.2 L673.3 238.8 L685.0 238.5 L696.7 238.2 L708.3 237.9 L720.0 237.6 L731.7 237.3 L743.3 237.1 L755.0 236.8 L766.7 236.5 L778.3 236.2 L790.0 236.0" fill="none" stroke="var(--c-tra)" stroke-width="3"/>
+<path d="M101.7 296.4 L113.3 292.8 L125.0 289.2 L136.7 285.6 L148.3 281.9 L160.0 278.3 L171.7 274.7 L183.3 271.1 L195.0 267.5 L206.7 263.9 L218.3 260.3 L230.0 256.7 L241.7 253.0 L253.3 249.4 L265.0 245.8 L276.7 242.2 L288.3 238.6 L300.0 235.0 L311.7 231.4 L323.3 227.8 L335.0 224.1 L346.7 220.5 L358.3 216.9 L370.0 213.3 L381.7 209.7 L393.3 206.1 L405.0 202.5 L416.7 198.9 L428.3 195.2 L440.0 191.6 L451.7 188.0 L463.3 184.4 L475.0 180.8 L486.7 177.2 L498.3 173.6 L510.0 170.0 L521.7 166.3 L533.3 162.7 L545.0 159.1 L556.7 155.5 L568.3 151.9 L580.0 148.3 L591.7 144.7 L603.3 141.1 L615.0 137.4 L626.7 133.8 L638.3 130.2 L650.0 126.6 L661.7 123.0 L673.3 119.4 L685.0 115.8 L696.7 112.2 L708.3 108.5 L720.0 104.9 L731.7 101.3 L743.3 97.7 L755.0 94.1 L766.7 90.5 L778.3 86.9 L790.0 83.3" fill="none" stroke="var(--c-apl)" stroke-width="3"/>
+<text x="784.0" y="249.3" class="t t-s t-b k-red" text-anchor="end">n²</text>
+<text x="784.0" y="228.0" class="t t-s t-b k-tra" text-anchor="end">n³</text>
+<text x="550.6666666666667" y="145.5" class="t t-s t-b k-apl" text-anchor="end">2ⁿ</text>
+<circle cx="206.7" cy="264.0" r="7" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="218.7" y="252.0" class="t t-s t-b">n = 10: 2ⁿ = 1.024 pasa a n³ = 1.000</text>
+
+</svg></div><figcaption><b>Polinomio frente a exponencial.</b> Escala logarítmica, con <span class="math">n</span> de 1 a 60. Las curvas de <span class="math">n^2</span> (azul) y de <span class="math">n^3</span> (morado) se aplanan; <span class="math">2^n</span> (rosa) es una recta que sube sin freno. Se cruzan con <span class="math">n^3</span> en <span class="math">n = 10</span>, donde <span class="math">2^{10} = 1.024</span> pasa a <span class="math">10^3 = 1.000</span>. Tres líneas punteadas marcan lo que cabe en un segundo, un día y un año a <span class="math">10^9</span> operaciones por segundo: <span class="math">2^{60}</span> pasa del año; <span class="math">60^3</span> queda muy por debajo del segundo.</figcaption></figure></section>
+<section><h2>coNP y la asimetría entre probar sí y probar no</h2><div class="prose"><p>Todos los verificadores de arriba prueban un «sí». Para un «no» no hay nada parecido. ¿Cuál es el certificado de que un grafo <b>no</b> tiene un ciclo de Hamilton, o de que una fórmula <b>no</b> tiene modelo? Para una fórmula insatisfacible, Lógica simbólica <a href="https://aaramirez.github.io/logica-simbolica/09-sat.html" target="_blank" rel="noopener">muestra demostraciones de resolución</a>, pero pueden ser enormes. La clase de los problemas en que lo que se verifica rápido es el «no» tiene su nombre.</p></div><div class="enunciado enunciado-definicion" id="c11-def-conp"><p class="enunciado-t"><b>Definición 11.11</b> <span class="nombre">(la clase coNP)</span></p><p>Para un lenguaje <span class="math">L</span>, su complemento es <span class="math">\overline{L} = \Sigma^* \setminus L</span>. La clase <b>coNP</b> es <span class="math">\{L : \overline{L} \in \text{NP}\}</span>. Dicho con verificadores: <span class="math">L \in \text{coNP}</span> si hay un verificador polinomial <span class="math">V</span> con <span class="math">w \notin L \iff \exists c \;(V \text{ acepta } \langle w, c \rangle)</span>. Es decir, cada instancia de «no» tiene un certificado corto.</p></div><div class="prose"><p>Ejemplos: UNSAT (<i>unsatisfiable</i>, fórmulas sin modelo) y TAUT (<i>tautology</i>, fórmulas siempre verdaderas) están en coNP, porque su complemento está en NP: un modelo, un contraejemplo, es un certificado corto. <span class="math">\text{P} \subseteq \text{NP} \cap \text{coNP}</span>, porque P se cierra bajo el complemento (basta cambiar las respuestas de la máquina). No se sabe si <span class="math">\text{NP} = \text{coNP}</span>; casi todos creen que no. Hay una relación sencilla con la pregunta anterior.</p></div><div class="enunciado enunciado-teorema" id="c11-p-conp"><p class="enunciado-t"><b>Teorema 11.12</b> <span class="nombre">(P = NP arrastra a coNP)</span></p><p>Si <span class="math">\text{P} = \text{NP}</span>, entonces <span class="math">\text{NP} = \text{coNP}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c11-p-conp">Teorema 11.12</a></summary><p>Sea <span class="math">L \in \text{coNP}</span>. Entonces <span class="math">\overline{L} \in \text{NP} = \text{P}</span>. Como P se cierra bajo el complemento, <span class="math">L = \overline{\overline{L}} \in \text{P} = \text{NP}</span>. Así, <span class="math">\text{coNP} \subseteq \text{NP}</span>. Recíprocamente, si <span class="math">L \in \text{NP} = \text{P}</span>, entonces <span class="math">\overline{L} \in \text{P} = \text{NP}</span>, y por definición <span class="math">L \in \text{coNP}</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El caso de los números primos cuenta bien la historia. Decidir si <span class="math">N</span> es <b>compuesto</b> está en NP: el certificado es un divisor propio. Así que <b>PRIMOS</b> está en coNP. En 1975, Vaughan Pratt mostró que también está en NP, con un certificado corto de primalidad: PRIMOS <span class="math">\in \text{NP} \cap \text{coNP}</span>, y por eso no parecía ser NP-difícil. En 2002, Manindra Agrawal, Neeraj Kayal y Nitin Saxena demostraron que PRIMOS está en P. Con la factorización, en cambio, no se sabe: su versión de decisión («¿<span class="math">N</span> tiene un divisor <span class="math">d</span> con <span class="math">1 &lt; d &lt; k</span>?») está en <span class="math">\text{NP} \cap \text{coNP}</span>, y nadie conoce un algoritmo polinomial.</p></div><figure class="fig fig-mapa" id="11-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 360" style="min-width:760px" role="img" aria-label="Mapa de las clases de complejidad en tiempo de este capítulo. La clase EXPTIME, tiempo exponencial, contiene a NP y a coNP, que se solapan; dentro de la intersección está P. En NP están SAT, CLIQUE, HAMPATH, suma de subconjuntos, el sudoku y la cebra; en coNP están UNSAT y las tautologías; en P, CAMINO, el máximo común divisor y los números primos. La factorización como problema de decisión está en NP intersección coNP. Las preguntas abiertas son si P es igual a NP, si NP es igual a coNP y si P es igual a NP intersección coNP.">
+<text x="16" y="22" class="t t-xs t-b k-red">EL MAPA HASTA AQUÍ</text>
+<ellipse cx="440" cy="190" rx="410" ry="165" class="caja" style="stroke-width:2"/><text x="440" y="52" class="t t-s t-b" text-anchor="middle">EXPTIME  (tiempo exponencial: todo lo anterior, y más)</text>
+<ellipse cx="340" cy="195" rx="230" ry="120" class="c-tra" style="fill-opacity:.55"/><ellipse cx="540" cy="195" rx="230" ry="120" class="c-apl" style="fill-opacity:.55"/><ellipse cx="440" cy="190" rx="92" ry="58" class="c-enl"/><text x="440" y="180" class="t t-b" text-anchor="middle" style="font-size:20px">P</text>
+<text x="440" y="200" class="t t-s" text-anchor="middle">tiempo polinomial</text>
+<text x="440" y="216" class="t t-xs" text-anchor="middle">CAMINO, MCD, PRIMOS</text>
+<text x="270" y="120" class="t t-b k-tra" text-anchor="middle" style="font-size:20px">NP</text>
+<text x="262" y="190" class="t t-s" text-anchor="middle">SAT, CLIQUE,</text>
+<text x="262" y="206" class="t t-s" text-anchor="middle">HAMPATH,</text>
+<text x="262" y="222" class="t t-s" text-anchor="middle">suma de subconjuntos,</text>
+<text x="262" y="238" class="t t-s" text-anchor="middle">sudoku, la cebra</text>
+<text x="262" y="262" class="t t-xs t-m" text-anchor="middle">(verificar es rápido)</text>
+<text x="610" y="120" class="t t-b k-apl" text-anchor="middle" style="font-size:20px">coNP</text>
+<text x="618" y="190" class="t t-s" text-anchor="middle">UNSAT,</text>
+<text x="618" y="206" class="t t-s" text-anchor="middle">TAUT (tautología)</text>
+<text x="618" y="222" class="t t-s" text-anchor="middle">«ningún ciclo cumple»</text>
+<text x="618" y="262" class="t t-xs t-m" text-anchor="middle">(refutar es rápido)</text>
+<text x="440" y="266" class="t t-xs t-b" text-anchor="middle">NP ∩ coNP</text>
+<text x="440" y="280" class="t t-xs" text-anchor="middle">factorización (decisión)</text>
+<text x="440" y="336" class="t t-s t-b k-fis" text-anchor="middle">Abiertas: ¿P = NP?   ¿NP = coNP?   ¿P = NP ∩ coNP?   Se sabe P ⊆ NP ∩ coNP y NP, coNP ⊆ EXPTIME.</text>
+
+</svg></div><figcaption><b>El mapa hasta aquí.</b> La clase EXPTIME contiene a NP y a coNP, que se solapan. En la intersección está P, con CAMINO, el máximo común divisor y los primos. En NP están SAT, CLIQUE, HAMPATH, la suma de subconjuntos, el sudoku y la cebra; en coNP, UNSAT y las tautologías. La factorización, como pregunta de sí o no, vive en <span class="math">\text{NP} \cap \text{coNP}</span>. Abajo, las tres preguntas abiertas: <span class="math">\text{P} = \text{NP}</span>, <span class="math">\text{NP} = \text{coNP}</span> y <span class="math">\text{P} = \text{NP} \cap \text{coNP}</span>.</figcaption></figure><div class="ml"><b>En la práctica</b><p><b>Verificar es la parte que se automatiza.</b> Los solucionadores SAT modernos (programas que deciden satisfacibilidad), como Kissat o CaDiCaL, escriben en formato DRAT (<i>deletion resolution asymmetric tautology</i>) una demostración de cada «no» que responden, y un verificador independiente y pequeño la comprueba: es el patrón de coNP hecho producto. Del lado de los primos, las bibliotecas de criptografía generan los primos de las claves con la prueba probabilista de Miller-Rabin, porque es mucho más rápida que el algoritmo de Agrawal, Kayal y Saxena (AKS), aunque este demuestre que el problema está en P. Y las pruebas sucintas (<i>SNARK</i>, <i>succinct non-interactive argument of knowledge</i>) que usan algunas cadenas de bloques se apoyan en que comprobar una prueba cuesta mucho menos que producirla.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c11-ejr-1"><p class="enunciado-t"><b>Ejercicio 11.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>La máquina de ABC da <span class="math">4n^2 + 3n + 1</span> pasos con <span class="math">a^n b^n c^n</span>. ¿Cuántos pasos da con <span class="math">n = 8</span>? ¿Y cuántas veces más que con <span class="math">n = 4</span>? ¿Qué sugiere eso sobre el exponente?</p></div><details class="pista"><summary>Pista</summary><p>Sustituye en la fórmula. Para la comparación, divide los dos resultados.</p></details><details class="solucion"><summary>Solución</summary><p>Con <span class="math">n = 8</span>: <span class="math">4 \cdot 64 + 24 + 1 = 281</span> pasos. Con <span class="math">n = 4</span> son 77 pasos. La razón es <span class="math">281/77 \approx 3{,}65</span>, cerca de 4: al duplicar <span class="math">n</span> (y con él el largo de la entrada), el trabajo se multiplica por casi cuatro. Es lo que corresponde a un tiempo cuadrático, <span class="math">2^2 = 4</span>.</p></details><div class="ejercicio" id="c11-ejr-2"><p class="enunciado-t"><b>Ejercicio 11.2</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>¿Es C–M–P–B–R–E–D–V–C un certificado válido para el agente viajero de Ciudad Ejemplo con <span class="math">k = 28</span>? ¿Y con <span class="math">k = 27</span>? Escribe qué comprueba el verificador y cuántas avenidas consulta.</p></div><details class="pista"><summary>Pista</summary><p>Mira los pares seguidos y busca cada avenida en la tabla del capítulo.</p></details><details class="solucion"><summary>Solución</summary><p>Los pares seguidos son C–M (2 km), M–P (4), P–B (6), B–R (2), R–E (5), E–D (3), D–V (2) y V–C (4): las 8 son avenidas, y los 8 barrios aparecen una vez. La suma es <span class="math">2 + 4 + 6 + 2 + 5 + 3 + 2 + 4 = 28</span>. Es un certificado válido con <span class="math">k = 28</span> y no con <span class="math">k = 27</span>. El verificador consulta 8 avenidas y hace 8 sumas, más la comprobación de que no se repite ni falta ningún barrio.</p></details><div class="ejercicio" id="c11-ejr-3"><p class="enunciado-t"><b>Ejercicio 11.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que NP es cerrada bajo la unión y bajo la intersección: si <span class="math">L_1, L_2 \in \text{NP}</span>, entonces <span class="math">L_1 \cup L_2</span> y <span class="math">L_1 \cap L_2</span> están en NP. Escribe el certificado en cada caso.</p></div><details class="pista"><summary>Pista</summary><p>Para la intersección, el certificado es un par. Para la unión, además de un certificado, hay que decir de cuál de los dos lenguajes es.</p></details><details class="solucion"><summary>Solución</summary><p>Sean <span class="math">V_1</span> y <span class="math">V_2</span> verificadores polinomiales de <span class="math">L_1</span> y <span class="math">L_2</span>. Intersección: el certificado es el par <span class="math">\langle c_1, c_2 \rangle</span>, y <span class="math">V</span> acepta <span class="math">\langle w, \langle c_1, c_2 \rangle \rangle</span> si <span class="math">V_1</span> acepta <span class="math">\langle w, c_1 \rangle</span> y <span class="math">V_2</span> acepta <span class="math">\langle w, c_2 \rangle</span>. El largo es la suma de los dos y el tiempo, la suma de los dos. Unión: el certificado es <span class="math">\langle i, c \rangle</span> con <span class="math">i \in \{1, 2\}</span>, y <span class="math">V</span> corre <span class="math">V_i</span> sobre <span class="math">\langle w, c \rangle</span>. En ambos casos, <span class="math">w</span> está en el lenguaje si y solo si algún certificado hace que <span class="math">V</span> acepte, y el tiempo sigue siendo polinomial.</p></details><div class="ejercicio" id="c11-ejr-4"><p class="enunciado-t"><b>Ejercicio 11.4</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra por inducción que <span class="math">2^n &gt; n^3</span> para todo <span class="math">n \ge 10</span>. ¿Por qué falla con <span class="math">n = 9</span>?</p></div><details class="pista"><summary>Pista</summary><p>En el paso inductivo, compara <span class="math">(1 + 1/n)^3</span> con 2 usando <span class="math">n \ge 10</span>.</p></details><details class="solucion"><summary>Solución</summary><p>Base: <span class="math">2^{10} = 1.024 &gt; 1.000 = 10^3</span>. Paso: sea <span class="math">n \ge 10</span> con <span class="math">2^n &gt; n^3</span>. Entonces <span class="math">2^{n+1} = 2 \cdot 2^n &gt; 2n^3</span>. Basta ver que <span class="math">2n^3 \ge (n+1)^3</span>, es decir, <span class="math">(1 + 1/n)^3 \le 2</span>. Con <span class="math">n \ge 10</span>, <span class="math">(1 + 1/n)^3 \le (1{,}1)^3 = 1{,}331 &lt; 2</span>. Por tanto <span class="math">2^{n+1} &gt; (n+1)^3</span>. Con <span class="math">n = 9</span>: <span class="math">2^9 = 512 &lt; 729 = 9^3</span>, así que la base no se cumple, y el cruce está justo en <span class="math">n = 10</span>.</p></details><div class="ejercicio" id="c11-ejr-5"><p class="enunciado-t"><b>Ejercicio 11.5</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>La programación dinámica de la suma de subconjuntos corre en tiempo <span class="math">O(n \cdot t)</span>, con la meta <span class="math">t</span> escrita en binario. Explica por qué eso no demuestra que <span class="math">\text{SUBSET-SUM} \in \text{P}</span>. Da una familia de instancias, de largo <span class="math">L</span> creciente, donde la tabla tenga al menos <span class="math">2^{L/11}</span> celdas.</p></div><details class="pista"><summary>Pista</summary><p>¿Cuántos símbolos ocupa <span class="math">t</span> en la entrada? Fija <span class="math">n = 10</span> y deja crecer el número de bits de cada número.</p></details><details class="solucion"><summary>Solución</summary><p>El tamaño de la entrada es el largo de su escritura: <span class="math">n</span> números de a lo sumo <span class="math">b</span> bits y una meta <span class="math">t</span> de <span class="math">\log_2 t</span> bits. Un tiempo polinomial tendría que ser polinomial en ese largo, no en el valor de <span class="math">t</span>. Una familia: <span class="math">n = 10</span> números de <span class="math">b</span> bits cada uno y una meta <span class="math">t</span> de <span class="math">b</span> bits, con <span class="math">t \ge 2^{b-1}</span>. La entrada mide <span class="math">L = 11b</span> símbolos, y el algoritmo llena una tabla de <span class="math">n \cdot t \ge 5 \cdot 2^{b}</span> celdas, que es más de <span class="math">2^{L/11}</span>: exponencial en <span class="math">L</span>. Para la meta en unario, en cambio, el algoritmo sí es polinomial en el largo, y por eso se llama pseudopolinomial: el truco de cambiar el sistema de numeración cambia la clase de un algoritmo, pero no la del problema.</p></details><div class="ejercicio" id="c11-ejr-6"><p class="enunciado-t"><b>Ejercicio 11.6</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Sea <span class="math">\text{PRIMOS}</span> el conjunto de los primos y <span class="math">\text{COMPUESTOS}</span> el conjunto de los <span class="math">N \ge 2</span> que no son primos, con <span class="math">N</span> en binario. Demuestra que <span class="math">\text{COMPUESTOS} \in \text{NP}</span> y concluye que <span class="math">\text{PRIMOS} \in \text{coNP}</span>, sin el teorema de AKS.</p></div><details class="pista"><summary>Pista</summary><p>El certificado de que <span class="math">N</span> es compuesto es un divisor.</p></details><details class="solucion"><summary>Solución</summary><p>Un número <span class="math">N \ge 2</span> es compuesto si tiene un divisor <span class="math">d</span> con <span class="math">1 &lt; d &lt; N</span>. El certificado es <span class="math">d</span>, que ocupa a lo sumo tantos bits como <span class="math">N</span>; el verificador divide <span class="math">N</span> entre <span class="math">d</span> en tiempo polinomial en el número de bits y acepta si el resto es 0 y <span class="math">1 &lt; d &lt; N</span>. Entonces <span class="math">\text{COMPUESTOS} \in \text{NP}</span>. El complemento de COMPUESTOS (dentro de los <span class="math">N \ge 2</span>) es PRIMOS, así que <span class="math">\text{PRIMOS} \in \text{coNP}</span>.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>El tiempo de una máquina de Turing se cuenta en pasos, en el peor caso y en función del largo de la entrada, y las clases se definen con polinomios porque un polinomio sigue siendo polinomio al cambiar de modelo. P es lo que se resuelve en tiempo polinomial. NP es lo que se verifica en tiempo polinomial: tiene un certificado corto que un verificador comprueba, o, lo mismo, lo decide una máquina no determinista que adivina el certificado. Se sabe que <span class="math">\text{P} \subseteq \text{NP} \subseteq \text{EXPTIME}</span>, y que el contraste entre buscar y comprobar aparece en problemas tan distintos como el sudoku, la clique, la suma de subconjuntos y el ciclo de Hamilton en Ciudad Ejemplo. coNP es la clase simétrica, donde se verifica el «no». Y la pregunta de si buscar es en el fondo más difícil que comprobar sigue abierta. NP es lo que se verifica rápido; P es lo que se resuelve rápido; nadie sabe si son lo mismo.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuántos pasos da la máquina de ABC con <span class="math">aabbcc</span> y cómo crece con <span class="math">n</span>?</summary><p>23 pasos. Con <span class="math">a^n b^n c^n</span> da <span class="math">4n^2 + 3n + 1</span>, así que crece como el cuadrado de <span class="math">n</span> y de la longitud de la entrada: tiempo <span class="math">O(n^2)</span>.</p></details><details><summary>¿Por qué se usan polinomios y no una constante para definir P?</summary><p>Porque un polinomio sigue siendo polinomio al pasar de un modelo de cómputo a otro (una cinta cuesta un cuadrado), y la suma, el producto y la composición de polinomios son polinomios. Una constante exacta dependería de la máquina.</p></details><details><summary>¿Qué es un certificado y por qué debe ser corto?</summary><p>Una prueba de que la respuesta es «sí» que un verificador comprueba en tiempo polinomial. Debe medir a lo sumo un polinomio en el largo de la entrada; uno más largo no se podría ni leer en tiempo polinomial.</p></details><details><summary>¿Por qué NP no significa «no polinomial»?</summary><p>Significa tiempo polinomial no determinista: se decide en tiempo polinomial con una máquina que adivina. P está dentro de NP, así que NP incluye problemas fáciles.</p></details><details><summary>¿Por qué <span class="math">\text{NP} \subseteq \text{EXPTIME}</span>?</summary><p>Se prueban todos los certificados de largo polinomial, que son <span class="math">2^{O(n^k)}</span>, y cada uno se verifica en tiempo polinomial.</p></details><details><summary>¿Cuál es la relación entre <span class="math">\text{P} = \text{NP}</span> y <span class="math">\text{NP} = \text{coNP}</span>?</summary><p>Si <span class="math">\text{P} = \text{NP}</span>, entonces <span class="math">\text{NP} = \text{coNP}</span>, porque P se cierra bajo el complemento. La inversa no se sabe.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la hipótesis del tiempo exponencial (ETH, <i>exponential time hypothesis</i>) y qué afirma sobre 3-SAT?<small>Pista: busca «exponential time hypothesis Impagliazzo Paturi».</small></li><li>¿Qué dice el teorema de Baker, Gill y Solovay y por qué las demostraciones que «relativizan» no pueden resolver P frente a NP?<small>Pista: busca «relativization oracle P NP Baker Gill Solovay».</small></li><li>¿Cómo demostraron Agrawal, Kayal y Saxena que PRIMOS está en P?<small>Pista: busca «PRIMES is in P AKS 2002».</small></li><li>¿Qué es la clase BPP (<i>bounded-error probabilistic polynomial time</i>) de los algoritmos aleatorios y qué lugar ocupa entre P y NP, como en la prueba de Miller-Rabin?<small>Pista: busca «BPP complexity class Miller-Rabin».</small></li><li>¿Qué son las «pruebas naturales» de Razborov y Rudich y por qué frenan las demostraciones de que P es distinto de NP?<small>Pista: busca «natural proofs barrier Razborov Rudich».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.claymath.org/millennium/p-vs-np/" target="_blank" rel="noopener">El problema P frente a NP (Instituto Clay) <small>la descripción oficial del problema del milenio, en inglés</small></a><a class="vid" href="https://www.scottaaronson.com/papers/pnp.pdf" target="_blank" rel="noopener">P ?= NP, de Scott Aaronson <small>un panorama muy legible de por qué la pregunta es tan difícil, en inglés</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Clases_de_complejidad_P_y_NP" target="_blank" rel="noopener">Clases de complejidad P y NP <small>el artículo en castellano, con ejemplos y la historia</small></a><a class="vid" href="https://www.cs.umd.edu/~gasarch/BLOGPAPERS/pollpaper3.pdf" target="_blank" rel="noopener">The Third P =? NP Poll, de William Gasarch <small>la encuesta de 2019 a investigadores sobre la respuesta, en inglés</small></a><a class="vid" href="https://complexityzoo.net/Complexity_Zoo" target="_blank" rel="noopener">Complexity Zoo <small>el catálogo de las clases de complejidad, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const TOPE=5000000;
+  const P={
+    f:{p:'530070000600195000098000060800060003400803001700020006060000280000419005000080079',s:'534678912672195348198342567859761423426853791713924856961537284287419635345286179',py:4208},
+    d:{p:'800000000003600000070090200050007000000045700000100030001000068008500010090000400',s:'812753649943682175675491283154237896369845721287169534521974368438526917796318452',py:49558},
+    a:{p:'000000000000003085001020000000507000004000100090000000500000073002010000000040009',s:'987654321246173985351928746128537694634892157795461832519286473472319568863745219',py:69175316}
+  };
+  const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  let dados,g,mal=new Set();
+  function cargar(){const k=q('#l111-p').value;dados=P[k].p.split('').map(Number);g=dados.slice();mal=new Set();
+    q('#l111-n1').textContent='–';q('#l111-t1').textContent='–';q('#l111-n2').textContent='–';
+    const pistas=dados.filter(x=>x).length;
+    q('#l111-out').innerHTML='<div>Sudoku con <b>'+pistas+' pistas</b>. Pulsa <b>Resolver por fuerza bruta</b> para ver cuánto cuesta encontrar la solución, o haz clic en una casilla libre para poner un dígito y pulsa <b>Comprobar</b>.</div>';
+    pintar();}
+  function pintar(){
+    let h='';
+    for(let i=0;i<81;i++){const r=Math.floor(i/9),c=i%9;
+      h+='<rect class="l111-c'+(mal.has(i)?' l111-mal':'')+'" data-i="'+i+'" x="'+(c*50)+'" y="'+(r*50)+'" width="50" height="50"/>';}
+    for(let k=0;k<=9;k++){const w=k%3===0?'l111-gg':'l111-g';
+      h+='<path class="'+w+'" d="M'+(k*50)+' 0V450M0 '+(k*50)+'H450"/>';}
+    for(let i=0;i<81;i++){if(!g[i])continue;const r=Math.floor(i/9),c=i%9;
+      h+='<text class="l111-d'+(dados[i]?'':' l111-u')+'" x="'+(c*50+25)+'" y="'+(r*50+36)+'">'+g[i]+'</text>';}
+    q('#l111-sv').innerHTML=h;}
+  q('#l111-sv').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t)return;const i=+t.dataset.i;
+    if(dados[i])return;g[i]=(g[i]+1)%10;mal=new Set();q('#l111-n2').textContent='–';pintar();});
+  function resolver(){
+    const f=new Array(9).fill(0).map(()=>new Array(10).fill(false)),cl=new Array(9).fill(0).map(()=>new Array(10).fill(false)),bx=new Array(9).fill(0).map(()=>new Array(10).fill(false));
+    const a=dados.slice();let n=0;
+    for(let i=0;i<81;i++)if(a[i]){const r=Math.floor(i/9),c=i%9,v=a[i];f[r][v]=cl[c][v]=bx[Math.floor(r/3)*3+Math.floor(c/3)][v]=true;}
+    let estado=0; // 0 sigue, 1 resuelto, 2 tope
+    function rec(i){
+      while(i<81&&dados[i])i++;
+      if(i===81){estado=1;return true;}
+      const r=Math.floor(i/9),c=i%9,b=Math.floor(r/3)*3+Math.floor(c/3);
+      for(let v=1;v<=9;v++){
+        if(f[r][v]||cl[c][v]||bx[b][v])continue;
+        n++;if(n>TOPE){estado=2;return true;}
+        a[i]=v;f[r][v]=cl[c][v]=bx[b][v]=true;
+        if(rec(i+1))return true;
+        a[i]=0;f[r][v]=cl[c][v]=bx[b][v]=false;
+      }
+      return false;}
+    const t0=performance.now();rec(0);const ms=performance.now()-t0;
+    return {estado,n,ms,a};}
+  q('#l111-res').addEventListener('click',()=>{
+    const k=q('#l111-p').value;const r=resolver();mal=new Set();
+    if(r.estado===2)r.n=TOPE;q('#l111-n1').textContent=fmt(r.n);q('#l111-t1').textContent=r.ms<1?'< 1':fmt(Math.round(r.ms));q('#l111-n2').textContent='–';
+    if(r.estado===1){g=r.a.slice();pintar();
+      q('#l111-out').innerHTML='<div>La fuerza bruta <span class="ok">encontró la solución</span> tras <b>'+fmt(r.n)+'</b> intentos de dígito, retrocediendo cada vez que un dígito chocaba más adelante. Ahora pulsa <b>Comprobar</b>: verificar esa misma cuadrícula cuesta siempre lo mismo, 243 lecturas.</div>';}
+    else{g=dados.slice();pintar();
+      q('#l111-out').innerHTML='<div><span class="warn">Se rindió</span> después de <b>'+fmt(r.n)+'</b> intentos sin terminar. Este sudoku está armado contra la fuerza bruta: un programa equivalente en Python la termina después de '+fmt(P[k].py)+' intentos, unas '+Math.round(P[k].py/r.n)+' veces más.</div><div>Pulsa <b>Cargar la solución</b> y luego <b>Comprobar</b>: aunque encontrarla costó tanto, verificarla sigue costando 243 lecturas.</div>';}});
+  function comprobar(){
+    let lect=0;const bad=new Set();let msg='';
+    const grupos=[];
+    for(let r=0;r<9;r++){const x=[];for(let c=0;c<9;c++)x.push(r*9+c);grupos.push(['la fila '+(r+1),x]);}
+    for(let c=0;c<9;c++){const x=[];for(let r=0;r<9;r++)x.push(r*9+c);grupos.push(['la columna '+(c+1),x]);}
+    for(let b=0;b<9;b++){const x=[];for(let k=0;k<9;k++)x.push((Math.floor(b/3)*3+Math.floor(k/3))*9+(b%3)*3+k%3);grupos.push(['la caja '+(b+1),x]);}
+    for(const [nom,x] of grupos){const vistos={};
+      for(const i of x){lect++;const v=g[i];
+        if(!v){if(!msg)msg='<span class="warn">Falta un dígito</span> en '+nom+'.';bad.add(i);continue;}
+        if(vistos[v]!==undefined){if(!msg||msg.indexOf('Falta')>=0)msg='<span class="warn">Repite el '+v+'</span> en '+nom+'.';bad.add(i);bad.add(vistos[v]);}
+        else vistos[v]=i;}}
+    return {lect,bad,msg};}
+  q('#l111-ver').addEventListener('click',()=>{
+    const r=comprobar();mal=r.bad;pintar();q('#l111-n2').textContent=fmt(r.lect);
+    q('#l111-out').innerHTML=r.msg?'<div>'+r.msg+' Se marcaron en rojo las casillas implicadas. Para saberlo se leyeron <b>'+fmt(r.lect)+'</b> casillas: 27 grupos de 9.</div>':'<div><span class="ok">La cuadrícula es una solución válida.</span> Las 27 reglas (9 filas, 9 columnas, 9 cajas) se cumplen, y para saberlo bastaron <b>'+fmt(r.lect)+'</b> lecturas, sin retroceder nunca.</div><div>Eso es un verificador: tiempo polinomial en el tamaño del tablero, aunque encontrar la solución haya tomado muchos más pasos.</div>';});
+  q('#l111-sol').addEventListener('click',()=>{g=P[q('#l111-p').value].s.split('').map(Number);mal=new Set();q('#l111-n2').textContent='–';pintar();
+    q('#l111-out').innerHTML='<div>Se cargó una solución completa. Pulsa <b>Comprobar</b>, o cambia una casilla con un clic y mira qué regla falla.</div>';});
+  q('#l111-rei').addEventListener('click',cargar);
+  q('#l111-p').addEventListener('change',cargar);
+  cargar();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="11-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const sl=q('#l112-n'),sv=q('#l112-v');
+  const fmtI=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  function lg(f,n){ // log10 de cada cota
+    if(f==='n2')return 2*Math.log10(n);
+    if(f==='n3')return 3*Math.log10(n);
+    if(f==='2n')return n*Math.log10(2);
+    let s=0;for(let k=2;k<=n;k++)s+=Math.log10(k);return s;}
+  function pasos(f,n){ // texto de los pasos
+    const L=lg(f,n);
+    if(L<15){let v;if(f==='n2')v=BigInt(n)**2n;else if(f==='n3')v=BigInt(n)**3n;else if(f==='2n')v=2n**BigInt(n);else{v=1n;for(let k=2;k<=n;k++)v*=BigInt(k);}
+      return fmtI(v.toString());}
+    const e=Math.floor(L),m=Math.pow(10,L-e);return m.toFixed(2).replace('.',',')+' × 10^'+e;}
+  function tiempo(L,vel){ // L = log10 de pasos
+    const s=L-Math.log10(vel); // log10 de segundos
+    if(s<-6)return 'menos de un microsegundo';
+    const u=[[-6,'µs',1e6],[-3,'ms',1e3],[0,'s',1],[Math.log10(60),'min',1/60],[Math.log10(3600),'h',1/3600],[Math.log10(86400),'días',1/86400],[Math.log10(86400*365),'años',1/(86400*365)]];
+    let best=0; // la mayor unidad en que el valor es >= 1
+    for(let k=0;k<u.length;k++){const v=s+Math.log10(u[k][2]);if(v>=0)best=k;}
+    const v=s+Math.log10(u[best][2]);
+    if(v>=15)return '10^'+Math.round(v)+' '+u[best][1];
+    const x=Math.pow(10,v);return (x>=100?fmtI(Math.round(x)):x.toFixed(x>=10?1:2).replace('.',','))+' '+u[best][1];}
+  function pintar(){
+    const n=+sl.value,vel=+sv.value;q('#l112-nv').textContent=n;
+    const F=[['n2','n²'],['n3','n³'],['2n','2ⁿ'],['nf','n!']];
+    q('#l112-tb').innerHTML=F.map(([k,t])=>'<tr><td'+(k==='2n'||k==='nf'?' class="l112-ex"':'')+'>'+t+'</td><td>'+pasos(k,n)+'</td><td>'+tiempo(lg(k,n),vel)+'</td></tr>').join('');
+    // gráfica
+    const X=k=>70+k*740/100,Y=v=>290-v*260/30;
+    let h='';
+    for(let v=0;v<=30;v+=5)h+='<path d="M70 '+Y(v).toFixed(1)+'H810" style="stroke:var(--grid);stroke-width:1"/><text x="62" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end" style="fill:var(--muted);font:500 11px var(--f-mono)">10^'+v+'</text>';
+    for(let k=0;k<=100;k+=10)h+='<text x="'+X(k).toFixed(1)+'" y="310" text-anchor="middle" style="fill:var(--muted);font:500 11px var(--f-mono)">'+k+'</text>';
+    const lv=Math.log10(vel);
+    [[0,'1 s'],[Math.log10(3600),'1 h'],[Math.log10(86400*365),'1 año']].forEach(([t,nom])=>{const v=lv+t;if(v<=30)h+='<path d="M70 '+Y(v).toFixed(1)+'H810" style="stroke:var(--warm);stroke-width:1.2;stroke-dasharray:6 4"/><text x="808" y="'+(Y(v)-4).toFixed(1)+'" text-anchor="end" style="fill:var(--warm);font:600 11px var(--f-display)">'+nom+'</text>';});
+    const C={n2:'var(--c-red)',n3:'var(--c-tra)','2n':'var(--c-apl)',nf:'var(--c-fis)'};
+    F.forEach(([k,t])=>{let d='';for(let m=1;m<=100;m++){const v=lg(k,m);if(v>30){const xs=X(m);d+=' L'+xs.toFixed(1)+' '+Y(30).toFixed(1);break;}d+=(d?' L':'M')+X(m).toFixed(1)+' '+Y(v).toFixed(1);}
+      h+='<path d="'+d+'" fill="none" stroke="'+C[k]+'" stroke-width="2.6"/>';});
+    h+='<path d="M'+X(n).toFixed(1)+' 30V290" style="stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 3"/>';
+    F.forEach(([k,t])=>{const v=lg(k,n);if(v<=30)h+='<circle cx="'+X(n).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="5" fill="'+C[k]+'"/>';});
+    h+='<text x="440" y="326" text-anchor="middle" style="fill:var(--ink);font:500 12px var(--f-display)">n (la gráfica se corta en 10^30)</text>';
+    F.forEach(([k,t],i)=>{h+='<text x="'+(90+i*70)+'" y="22" style="fill:'+C[k]+';font:700 14px var(--f-body)">'+t+'</text>';});
+    q('#l112-sv').innerHTML=h;
+    // lectura
+    let cruce=0;for(let m=2;m<=200;m++){let ok=true;for(let j=m;j<=200;j++)if(!(j*Math.log10(2)>3*Math.log10(j))){ok=false;break;}if(ok){cruce=m;break;}}
+    const seg=3600;
+    const max3=Math.floor(Math.cbrt(vel*seg)),max2=Math.floor(Math.log2(vel*seg));
+    const L2=lg('2n',n),L3=lg('n3',n);
+    const rel=L2>L3?'<span class="warn">2ⁿ supera a n³</span> (la razón es unas '+(L2-L3<3?Math.pow(10,L2-L3).toFixed(2).replace('.',',')+' veces':'10^'+(L2-L3).toFixed(1).replace('.',',')+' veces')+')':'2ⁿ todavía no supera a n³';
+    q('#l112-out').innerHTML='<div>Con n = '+n+': '+rel+'. El primer n desde el cual 2ⁿ supera a n³ y no vuelve atrás es <b>'+cruce+'</b> (2¹⁰ = 1.024 contra 10³ = 1.000; con 9, 512 contra 729).</div>'
+      +'<div>En una hora, a esa velocidad se resuelve hasta <b>n = '+fmtI(max3)+'</b> con un algoritmo de n³, y solo hasta <b>n = '+max2+'</b> con uno de 2ⁿ. Cambia la velocidad y compara: con una máquina mil veces más rápida, n³ llega a unas 10 veces más, y 2ⁿ gana apenas 10 posiciones.</div>';}
+  sl.addEventListener('input',pintar);sv.addEventListener('change',pintar);
+  pintar();
+})();
+</script>
+</body>
+</html>

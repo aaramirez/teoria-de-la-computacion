@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espacio y más allá · Teoría de la computación · Teoría de la computación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="espacio-y-mas-alla">
+<header class="topbar"><a class="brand" href="index.html">Teoría de la <b>computación</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 13 DE 13</span><h1>Complejidad en espacio y el mapa de las clases</h1><p class="lede">El tiempo se gasta y no vuelve. La memoria, en cambio, se borra y se vuelve a escribir. Esa diferencia, que parece de sentido común, cambia por completo la teoría: en espacio, adivinar cuesta solo un cuadrado, jugar un juego de dos jugadores es el problema más difícil que cabe en memoria polinomial, y las clases se ordenan en un mapa del que se conocen muy pocas fronteras. Este capítulo recorre el mapa de L a EXPTIME, agrega el azar y lo cuántico, y termina en lo que sostiene a la criptografía.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Medir el espacio: la memoria que se reutiliza</h2><div class="analogia"><b>Imagínalo así</b><p>Resuelves un problema en una pizarra. El <b>tiempo</b> es cuántos pasos escribes; el <b>espacio</b>, cuánto de la pizarra ocupas. La pizarra se borra: una cuenta de mil pasos cabe en una hoja si sobrescribes los resultados intermedios, pero ningún borrador te devuelve un minuto gastado. Todo el capítulo sale de ahí: el espacio se reutiliza y el tiempo no.</p></div><div class="prose"><p>En los capítulos <a href="11-p-y-np.html">11</a> y <a href="12-np-completitud.html">12</a> el costo fue el tiempo. Ahora se mide la otra cara. Para poder hablar de memorias más pequeñas que la entrada (como <span class="math">\log n</span>), la máquina de Turing del <a href="08-maquinas-de-turing.html">capítulo 8</a> se dibuja con dos cintas: la de <b>entrada</b>, de solo lectura, y la de <b>trabajo</b>, donde escribe.</p></div><div class="enunciado enunciado-definicion" id="c13-def-espacio"><p class="enunciado-t"><b>Definición 13.1</b> <span class="nombre">(espacio de una máquina)</span></p><p>Una MT con cinta de entrada de solo lectura y una cinta de trabajo decide <span class="math">L</span> en <b>espacio</b> (<i>space</i>) <span class="math">f(n)</span> si, con toda entrada de largo <span class="math">n</span>, el cabezal de trabajo visita a lo sumo <span class="math">f(n)</span> casillas, en todas las ramas si la máquina es no determinista. <span class="math">\text{SPACE}(f(n))</span> es la clase de los lenguajes decididos por una MT determinista en espacio <span class="math">O(f(n))</span>, y <span class="math">\text{NSPACE}(f(n))</span>, por una no determinista.</p></div><div class="prose"><p>Un ejemplo con el acertijo de Mirador de <a href="https://aaramirez.github.io/logica-simbolica/09-sat.html" target="_blank" rel="noopener">Lógica simbólica</a>. SAT se resuelve probando las <span class="math">2^n</span> asignaciones, y no hace falta guardarlas: un contador binario de <span class="math">n</span> casillas pasa por todas, y para cada una se revisan las cláusulas con unas pocas casillas más. Con <span class="math">a</span>, <span class="math">b</span> y <span class="math">c</span> son 8 intentos en 3 casillas, y el sexto, <span class="math">a = 1</span>, <span class="math">b = 0</span>, <span class="math">c = 1</span>, cumple las seis cláusulas. Mucho tiempo, <span class="math">2^n</span>, y poco espacio, <span class="math">O(n)</span>.</p></div><figure class="fig fig-esquema" id="13-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 392" style="min-width:760px" role="img" aria-label="Ocho tableros iguales de tres casillas, uno por cada asignación de a, b y c, probadas una tras otra en la misma pizarra. Las asignaciones 000, 001, 010, 011, 100, 110 y 111 fallan en alguna de las seis cláusulas de Mirador (la primera cláusula que cada una incumple está escrita debajo) y la sexta, 101, que es Alma caballero, Benito bribón y Celia caballero, cumple las seis y es el modelo. Un corchete marca el espacio, tres casillas, y una flecha marca el tiempo, ocho intentos. Abajo, tres cajas: el espacio es lineal porque cada intento borra al anterior; el tiempo es 2 a la n; y la cota general de q por s por g a la s configuraciones. Conclusión: SAT está en espacio lineal y por eso NP está contenido en PSPACE.">
+<defs><marker id="c13a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LA MISMA PIZARRA, OCHO VECES: SAT EN ESPACIO LINEAL, CON EL ACERTIJO DE MIRADOR</text>
+<text x="16" y="42" class="t t-s t-m">Cada casilla guarda el valor de a, b y c (1 = caballero, 0 = bribón). Se prueban las 8 asignaciones, una tras otra, en las mismas 3 casillas.</text>
+<text x="66" y="78" class="t t-xs t-mono" text-anchor="middle">intento 1</text>
+<rect x="24" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="38" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<rect x="52" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="66" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<rect x="80" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="94" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<path d="M110 103L126 103" class="ln" marker-end="url(#c13a)"/>
+<text x="66" y="140" class="t t-xs t-mono" text-anchor="middle">falla la 1</text>
+<text x="170" y="78" class="t t-xs t-mono" text-anchor="middle">intento 2</text>
+<rect x="128" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="142" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<rect x="156" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="170" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<rect x="184" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="198" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<path d="M214 103L230 103" class="ln" marker-end="url(#c13a)"/>
+<text x="170" y="140" class="t t-xs t-mono" text-anchor="middle">falla la 1</text>
+<text x="274" y="78" class="t t-xs t-mono" text-anchor="middle">intento 3</text>
+<rect x="232" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="246" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<rect x="260" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="274" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<rect x="288" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="302" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<path d="M318 103L334 103" class="ln" marker-end="url(#c13a)"/>
+<text x="274" y="140" class="t t-xs t-mono" text-anchor="middle">falla la 1</text>
+<text x="378" y="78" class="t t-xs t-mono" text-anchor="middle">intento 4</text>
+<rect x="336" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="350" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<rect x="364" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="378" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<rect x="392" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="406" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<path d="M422 103L438 103" class="ln" marker-end="url(#c13a)"/>
+<text x="378" y="140" class="t t-xs t-mono" text-anchor="middle">falla la 1</text>
+<text x="482" y="78" class="t t-xs t-mono" text-anchor="middle">intento 5</text>
+<rect x="440" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="454" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<rect x="468" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="482" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<rect x="496" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="510" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<path d="M526 103L542 103" class="ln" marker-end="url(#c13a)"/>
+<text x="482" y="140" class="t t-xs t-mono" text-anchor="middle">falla la 6</text>
+<text x="586" y="78" class="t t-xs t-mono" text-anchor="middle">intento 6</text>
+<rect x="544" y="86" width="28" height="34" rx="3" class="c-red"/>
+<text x="558" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<rect x="572" y="86" width="28" height="34" rx="3" class="c-red"/>
+<text x="586" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<rect x="600" y="86" width="28" height="34" rx="3" class="c-red"/>
+<text x="614" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<path d="M630 103L646 103" class="ln" marker-end="url(#c13a)"/>
+<text x="586" y="140" class="t t-xs t-b k-red" text-anchor="middle">cumple las 6</text>
+<text x="586" y="154" class="t t-xs t-b k-red" text-anchor="middle">es el modelo</text>
+<text x="690" y="78" class="t t-xs t-mono" text-anchor="middle">intento 7</text>
+<rect x="648" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="662" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<rect x="676" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="690" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<rect x="704" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="718" y="109" class="t t-b t-mono" text-anchor="middle">0</text>
+<path d="M734 103L750 103" class="ln" marker-end="url(#c13a)"/>
+<text x="690" y="140" class="t t-xs t-mono" text-anchor="middle">falla la 3</text>
+<text x="794" y="78" class="t t-xs t-mono" text-anchor="middle">intento 8</text>
+<rect x="752" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="766" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<rect x="780" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="794" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<rect x="808" y="86" width="28" height="34" rx="3" class="caja"/>
+<text x="822" y="109" class="t t-b t-mono" text-anchor="middle">1</text>
+<text x="794" y="140" class="t t-xs t-mono" text-anchor="middle">falla la 2</text>
+<path d="M24 164L24 170L108 170L108 164" class="ln"/>
+<text x="66" y="186" class="t t-xs t-b" text-anchor="middle">3 casillas = espacio</text>
+<path d="M130 172L836 172" class="ln" marker-end="url(#c13a)"/>
+<text x="480" y="190" class="t t-xs t-b" text-anchor="middle">tiempo: 8 = 2ⁿ intentos, uno detrás de otro</text>
+<rect x="16" y="220" width="272" height="118" rx="8" class="c-red"/>
+<text x="30" y="242" class="t t-xs t-b k-red">ESPACIO: n casillas</text>
+<text x="30" y="262" class="t t-s">Un intento ocupa n casillas y se borra</text>
+<text x="30" y="278" class="t t-s">para escribir el siguiente. Revisar las</text>
+<text x="30" y="294" class="t t-s">cláusulas cuesta unas casillas más.</text>
+<text x="30" y="310" class="t t-s">Total: O(n), espacio lineal.</text>
+<rect x="304" y="220" width="272" height="118" rx="8" class="c-apl"/>
+<text x="318" y="242" class="t t-xs t-b k-apl">TIEMPO: 2ⁿ intentos</text>
+<text x="318" y="262" class="t t-s">El tiempo no se reutiliza. Con n = 3 son</text>
+<text x="318" y="278" class="t t-s">8 intentos; con 100 variables, 2¹⁰⁰, más</text>
+<text x="318" y="294" class="t t-s">de lo que alcanza cualquier máquina.</text>
+<text x="318" y="310" class="t t-s">Lo que alcanza es la pizarra, no el reloj.</text>
+<rect x="592" y="220" width="272" height="118" rx="8" class="c-tra"/>
+<text x="606" y="242" class="t t-xs t-b k-tra">COTA GENERAL</text>
+<text x="606" y="262" class="t t-s">Con q estados, g símbolos y s casillas hay</text>
+<text x="606" y="278" class="t t-s">a lo sumo q·s·gˢ configuraciones. Una</text>
+<text x="606" y="294" class="t t-s">máquina que se detiene no repite ninguna:</text>
+<text x="606" y="310" class="t t-s">tarda a lo sumo 2^O(s) pasos.</text>
+<text x="440" y="372" class="t t-b" text-anchor="middle">SAT cabe en espacio lineal: SAT ∈ SPACE(n), y por eso NP ⊆ PSPACE.</text>
+</svg></div><figcaption><b>La misma pizarra, ocho veces.</b> Arriba, ocho tableros de tres casillas: las ocho asignaciones de <span class="math">a</span>, <span class="math">b</span> y <span class="math">c</span>, probadas una tras otra en las mismas casillas. Debajo de cada una, la primera cláusula de Mirador que incumple; la sexta, 101, cumple las seis y está en azul. Un corchete marca el espacio (3 casillas) y una flecha, el tiempo (8 intentos). Abajo, tres cajas: el espacio es lineal, el tiempo es <span class="math">2^n</span> y la cota general de configuraciones.</figcaption></figure><div class="prose"><p>El tiempo y el espacio se acotan mutuamente en una dirección fácil, <span class="math">\text{TIME}(t) \subseteq \text{SPACE}(t)</span> (no se visitan más casillas que pasos), y en otra que lleva una demostración.</p></div><div class="enunciado enunciado-teorema" id="c13-config"><p class="enunciado-t"><b>Teorema 13.2</b> <span class="nombre">(el espacio acota el tiempo)</span></p><p>Si <span class="math">f(n) \ge \log n</span>, entonces <span class="math">\text{NSPACE}(f(n)) \subseteq \text{TIME}(2^{O(f(n))})</span>. En particular, <span class="math">\text{SPACE}(f(n)) \subseteq \text{TIME}(2^{O(f(n))})</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-config">Teorema 13.2</a></summary><p>Sea <span class="math">N</span> una MT no determinista de espacio <span class="math">f(n)</span>, con <span class="math">q</span> estados y <span class="math">g</span> símbolos de cinta. Una <b>configuración</b> (<i>configuration</i>, capítulo 8) sobre una entrada de largo <span class="math">n</span> queda fijada por el estado, la posición en la entrada (<span class="math">n</span> opciones), la posición en la cinta de trabajo (<span class="math">f(n)</span>) y el contenido de sus <span class="math">f(n)</span> casillas (<span class="math">g^{f(n)}</span>). Hay a lo sumo <span class="math">q \cdot n \cdot f(n) \cdot g^{f(n)} = 2^{O(f(n))}</span> configuraciones, porque <span class="math">n \le 2^{f(n)}</span>. El <b>grafo de configuraciones</b> (<i>configuration graph</i>) tiene un nodo por configuración y una flecha de <span class="math">c</span> a <span class="math">c'</span> si <span class="math">N</span> pasa de <span class="math">c</span> a <span class="math">c'</span> en un paso. <span class="math">N</span> acepta <span class="math">w</span> si y solo si en ese grafo hay un camino de la configuración inicial a una aceptadora, y una búsqueda en anchura lo decide en tiempo polinomial en el número de nodos, es decir, <span class="math">2^{O(f(n))}</span>. Si <span class="math">N</span> es determinista, el grafo es un solo camino, y una máquina que se detiene no repite ninguna configuración (si lo hiciera, estaría en un ciclo): da a lo sumo ese número de pasos. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La cota es gruesa. La MT de <span class="math">a^nb^nc^n</span> del capítulo 8 (7 estados, 7 símbolos) sobre <code>aaabbbccc</code> ocupa a lo sumo 11 casillas: <span class="math">7 \cdot 9 \cdot 11 \cdot 7^{11} \approx 1{,}4 \times 10^{12}</span> configuraciones, y usó 46 pasos. Lo que importa es que existe y que es exponencial en el espacio.</p></div></section>
+<section><h2>PSPACE y el teorema de Savitch: el no determinismo cuesta poco en espacio</h2><div class="enunciado enunciado-definicion" id="c13-def-pspace"><p class="enunciado-t"><b>Definición 13.3</b> <span class="nombre">(PSPACE y EXPTIME)</span></p><p><span class="math">\text{PSPACE} = \bigcup_k \text{SPACE}(n^k)</span>, <span class="math">\text{NPSPACE} = \bigcup_k \text{NSPACE}(n^k)</span> y <span class="math">\text{EXPTIME} = \bigcup_k \text{TIME}(2^{n^k})</span>.</p></div><div class="prose"><p>PSPACE es <i>polynomial space</i> (espacio polinomial), NPSPACE su versión no determinista y EXPTIME, <i>exponential time</i> (tiempo exponencial).</p></div><div class="enunciado enunciado-teorema" id="c13-cadena"><p class="enunciado-t"><b>Teorema 13.4</b> <span class="nombre">(la cadena básica)</span></p><p><span class="math">\text{P} \subseteq \text{NP} \subseteq \text{PSPACE} \subseteq \text{EXPTIME}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-cadena">Teorema 13.4</a></summary><p><span class="math">\text{P} \subseteq \text{NP}</span> es del capítulo 11. Para <span class="math">\text{NP} \subseteq \text{PSPACE}</span>, sea <span class="math">N</span> una MT no determinista de tiempo <span class="math">n^k</span>. Una máquina determinista recorre las ramas una por una: escribe la lista de elecciones de una rama (<span class="math">n^k</span> símbolos), simula <span class="math">N</span> con esa lista y, si no acepta, borra todo y pasa a la siguiente. Usa <span class="math">O(n^k)</span> casillas, porque cada rama reutiliza el espacio de la anterior. Por último, <span class="math">\text{PSPACE} \subseteq \text{EXPTIME}</span> es el teorema <a class="ref" href="#c13-config">Teorema 13.2</a> con <span class="math">f(n) = n^k</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Falta una pregunta: ¿ayuda el no determinismo en espacio? En tiempo, simularlo cuesta, hasta donde se sabe, un exponencial (P frente a NP). En espacio es mucho más amable.</p></div><div class="enunciado enunciado-teorema" id="c13-savitch"><p class="enunciado-t"><b>Teorema 13.5</b> <span class="nombre">(teorema de Savitch (1970))</span></p><p>Si <span class="math">f(n) \ge \log n</span> y <span class="math">f</span> se calcula en espacio <span class="math">O(f(n))</span>, entonces <span class="math">\text{NSPACE}(f(n)) \subseteq \text{SPACE}(f(n)^2)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-savitch">Teorema 13.5</a></summary><p>Sea <span class="math">N</span> una MT no determinista que decide <span class="math">L</span> en espacio <span class="math">f(n)</span>. Por el teorema <a class="ref" href="#c13-config">Teorema 13.2</a> hay a lo sumo <span class="math">2^{d f(n)}</span> configuraciones, para una constante <span class="math">d</span>, y cada una se escribe en <span class="math">O(f(n))</span> casillas. Podemos suponer una sola configuración aceptadora <span class="math">c_a</span> (basta que <span class="math">N</span> borre su cinta antes de aceptar). Entonces <span class="math">N</span> acepta <span class="math">w</span> si y solo si hay un camino de la inicial <span class="math">c_i</span> a <span class="math">c_a</span> de a lo sumo <span class="math">t = 2^{d f(n)}</span> pasos. Sea CANYIELD$(c_1, c_2, t)$ el procedimiento que responde si <span class="math">N</span> puede ir de <span class="math">c_1</span> a <span class="math">c_2</span> en a lo sumo <span class="math">t</span> pasos:</p><ol class="steps"><li><span>Si <span class="math">t = 1</span>: responde sí si <span class="math">c_1 = c_2</span> o si <span class="math">c_1</span> produce a <span class="math">c_2</span> en un paso.</span></li><li><span>Si no, para cada configuración <span class="math">c_m</span> (todas las que caben en <span class="math">d f(n)</span> casillas): si CANYIELD$(c_1, c_m, \lceil t/2 \rceil)$ <b>y</b> CANYIELD$(c_m, c_2, \lceil t/2 \rceil)$, responde sí.</span></li><li><span>Responde no.</span></li></ol><p>Es correcto porque un camino de a lo sumo <span class="math">t</span> pasos pasa por una configuración del medio, a lo sumo <span class="math">t/2</span> pasos de cada extremo (inducción en <span class="math">t</span>). La máquina determinista <span class="math">M</span> calcula CANYIELD$(c_i, c_a, 2^{d f(n)})$. <b>Espacio.</b> Cada nivel de la recursión guarda <span class="math">c_1</span>, <span class="math">c_2</span>, <span class="math">t</span> y <span class="math">c_m</span>: <span class="math">O(f(n))</span> casillas. El valor <span class="math">t</span> se divide a la mitad en cada nivel, así que hay <span class="math">\log_2 2^{d f(n)} = d f(n)</span> niveles. Y la segunda llamada reutiliza el espacio de la primera, porque nunca hay más de una rama activa. En total, <span class="math">O(f(n)) \cdot d f(n) = O(f(n)^2)</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Se ve mejor en un grafo. La búsqueda de camino en Ciudad Ejemplo («¿se llega de Puerto a Los Cedros en a lo sumo 4 avenidas?») es la misma recursión: <code>alcanza(u, v, t)</code> prueba cada barrio <span class="math">w</span> como punto medio. Con <span class="math">t = 4</span> hace 15 llamadas, pero la pila nunca pasa de 3 marcos.</p></div><figure class="fig fig-esquema" id="13-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 518" style="min-width:760px" role="img" aria-label="Árbol de llamadas del algoritmo de Savitch en Ciudad Ejemplo, para saber si hay camino de Puerto a Los Cedros en a lo sumo 4 pasos. La raíz alcanza(P, E, 4) prueba como punto medio los barrios en orden y acierta con w igual a Centro. A la izquierda, alcanza(P, C, 2) se cumple con w igual a C: P a C en un paso y C a C en cero pasos. A la derecha, alcanza(C, E, 2) prueba w igual a C, P, M, V y D: con C, P, M y V la segunda mitad falla (C a E, P a E, M a E y V a E no son avenidas), y con D las dos mitades se cumplen, C a D y D a E. Abajo a la izquierda, la pila en el punto más hondo tiene tres marcos, de niveles 0, 1 y 2. A la derecha, la cuenta: 15 llamadas, pila de 3 marcos, y el espacio total es el número de niveles, log de t, por el tamaño de un marco.">
+<defs><marker id="c13b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">EL TEOREMA DE SAVITCH EN CIUDAD EJEMPLO: ¿SE LLEGA DE PUERTO A LOS CEDROS EN A LO SUMO 4 AVENIDAS?</text>
+<rect x="300" y="40" width="280" height="52" rx="8" class="c-red"/>
+<text x="440" y="60" class="t t-b t-mono" text-anchor="middle">alcanza(P, E, 4)</text>
+<text x="440" y="80" class="t t-s" text-anchor="middle">¿existe w con P→w y w→E en ≤ 2?  Sí: w = C</text>
+<path d="M380 92L220 140" class="ln" marker-end="url(#c13b)"/>
+<path d="M500 92L640 140" class="ln" marker-end="url(#c13b)"/>
+<rect x="80" y="142" width="280" height="52" rx="8" class="c-enl"/>
+<text x="220" y="162" class="t t-b t-mono" text-anchor="middle">alcanza(P, C, 2) ✓</text>
+<text x="220" y="182" class="t t-s" text-anchor="middle">w = C: P→C ✓ y C→C ✓</text>
+<rect x="500" y="142" width="280" height="52" rx="8" class="c-enl"/>
+<text x="640" y="162" class="t t-b t-mono" text-anchor="middle">alcanza(C, E, 2) ✓</text>
+<text x="640" y="182" class="t t-s" text-anchor="middle">prueba w en orden C, P, M, V, D</text>
+<path d="M160 194L120 234" class="ln" marker-end="url(#c13b)"/>
+<path d="M280 194L320 234" class="ln" marker-end="url(#c13b)"/>
+<rect x="48" y="236" width="140" height="36" rx="8" class="c-enl"/>
+<text x="118" y="258" class="t t-s t-mono" text-anchor="middle">P→C, 1 paso ✓</text>
+<rect x="252" y="236" width="140" height="36" rx="8" class="c-enl"/>
+<text x="322" y="258" class="t t-s t-mono" text-anchor="middle">C→C, 0 pasos ✓</text>
+<path d="M640 194L640 224" class="ln" marker-end="url(#c13b)"/>
+<rect x="500" y="226" width="280" height="26" rx="4" class="caja"/>
+<text x="535" y="244" class="t t-xs t-b" text-anchor="middle">w</text>
+<text x="622" y="244" class="t t-xs t-b" text-anchor="middle">primera: C→w</text>
+<text x="727" y="244" class="t t-xs t-b" text-anchor="middle">segunda: w→E</text>
+<rect x="500" y="254" width="280" height="24" rx="4" class="caja"/>
+<text x="535" y="270" class="t t-s t-b t-mono" text-anchor="middle">C</text>
+<text x="622" y="270" class="t t-s t-mono" text-anchor="middle">C→C ✓</text>
+<text x="727" y="270" class="t t-s t-mono k-warm" text-anchor="middle">C→E ✗</text>
+<rect x="500" y="280" width="280" height="24" rx="4" class="caja"/>
+<text x="535" y="296" class="t t-s t-b t-mono" text-anchor="middle">P</text>
+<text x="622" y="296" class="t t-s t-mono" text-anchor="middle">C→P ✓</text>
+<text x="727" y="296" class="t t-s t-mono k-warm" text-anchor="middle">P→E ✗</text>
+<rect x="500" y="306" width="280" height="24" rx="4" class="caja"/>
+<text x="535" y="322" class="t t-s t-b t-mono" text-anchor="middle">M</text>
+<text x="622" y="322" class="t t-s t-mono" text-anchor="middle">C→M ✓</text>
+<text x="727" y="322" class="t t-s t-mono k-warm" text-anchor="middle">M→E ✗</text>
+<rect x="500" y="332" width="280" height="24" rx="4" class="caja"/>
+<text x="535" y="348" class="t t-s t-b t-mono" text-anchor="middle">V</text>
+<text x="622" y="348" class="t t-s t-mono" text-anchor="middle">C→V ✓</text>
+<text x="727" y="348" class="t t-s t-mono k-warm" text-anchor="middle">V→E ✗</text>
+<rect x="500" y="358" width="280" height="24" rx="4" class="c-enl"/>
+<text x="535" y="374" class="t t-s t-b t-mono" text-anchor="middle">D</text>
+<text x="622" y="374" class="t t-s t-mono" text-anchor="middle">C→D ✓</text>
+<text x="727" y="374" class="t t-s t-mono" text-anchor="middle">D→E ✓</text>
+<text x="640" y="400" class="t t-xs t-b k-enl" text-anchor="middle">con w = D, las dos mitades cumplen: C→D→E</text>
+<text x="24" y="322" class="t t-xs t-b k-tra">LA PILA EN EL PUNTO MÁS HONDO</text>
+<rect x="24" y="340" width="250" height="26" rx="4" class="c-tra"/>
+<text x="36" y="357" class="t t-s t-mono">alcanza(P, E, 4)  w = C</text>
+<rect x="24" y="368" width="250" height="26" rx="4" class="c-tra"/>
+<text x="36" y="385" class="t t-s t-mono">alcanza(C, E, 2)  w = D</text>
+<rect x="24" y="396" width="250" height="26" rx="4" class="c-tra"/>
+<text x="36" y="413" class="t t-s t-mono">alcanza(D, E, 1)</text>
+<text x="290" y="358" class="t t-xs t-mono">nivel 0</text>
+<text x="290" y="386" class="t t-xs t-mono">nivel 1</text>
+<text x="290" y="414" class="t t-xs t-mono">nivel 2</text>
+<rect x="24" y="440" width="832" height="62" rx="8" class="caja"/>
+<text x="40" y="462" class="t t-s t-b">15 llamadas en total, pero la pila nunca pasa de 3 marcos. Cada marco guarda 3 nombres de barrio (3 bits cada uno).</text>
+<text x="40" y="482" class="t t-s">Con t pasos, la pila tiene log₂ t niveles. Con configuraciones de tamaño f(n) y t = 2^O(f), el espacio es f(n) · O(f(n)) = O(f(n)²).</text>
+</svg></div><figcaption><b>Savitch en Ciudad Ejemplo.</b> Arriba, la raíz <code>alcanza(P, E, 4)</code>, que acierta con el punto medio Centro. A la izquierda, <code>alcanza(P, C, 2)</code>. A la derecha, <code>alcanza(C, E, 2)</code>, que prueba <span class="math">w</span> en orden C, P, M, V y D en una tabla: con C, P, M y V la segunda mitad falla, y con D las dos mitades se cumplen (C–D–E). Abajo a la izquierda, la pila en el punto más hondo (3 marcos), y a la derecha la cuenta del espacio: niveles por tamaño de un marco.</figcaption></figure><div class="prose"><p>El ahorro se nota en grafos grandes. Con <span class="math">2^{20}</span> nodos, un marco tiene 3 nombres de 20 bits y la pila 20 niveles: 1.200 bits, contra un bit por nodo (1.048.576) para marcar visitados, como en una búsqueda en anchura. A cambio, Savitch paga en tiempo: <span class="math">2^{O(f(n)^2)}</span>, mucho peor que la búsqueda en anchura. El teorema cambia tiempo por espacio.</p><p>Dos consecuencias. Como el cuadrado de un polinomio es un polinomio, <span class="math">\text{PSPACE} = \text{NPSPACE}</span>: en espacio polinomial, adivinar no da poder. Y <span class="math">\text{NL} \subseteq \text{SPACE}(\log^2 n)</span> (NL, espacio logarítmico no determinista, se define más adelante). La moraleja: las dos llamadas recursivas <b>comparten</b> la misma pizarra, y por eso el costo es un cuadrado y no un exponencial.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Savitch en Python: las llamadas y la pila sobre Ciudad Ejemplo</h3></div><p>Vas a contar las llamadas y la pila del algoritmo de Savitch en Ciudad Ejemplo. Usa la carpeta <code>teoria</code> y su entorno virtual; no hay que instalar nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>c13_savitch.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Savitch sobre Ciudad Ejemplo, con contadores de llamadas y de pila.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c13_savitch.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln"># Ciudad Ejemplo: 8 barrios y 14 avenidas (se pueden recorrer en los dos sentidos)</span>
+<span class="ln">BARRIOS = ["C", "P", "M", "V", "D", "R", "E", "B"]</span>
+<span class="ln">AVENIDAS = ["CP", "CM", "CV", "CD", "PM", "PB", "MV", "VD", "VR", "DE", "RE", "RB", "EB", "MR"]</span>
+<span class="ln">vecinos = {b: set() for b in BARRIOS}</span>
+<span class="ln">for a, b in AVENIDAS:</span>
+<span class="ln">    vecinos[a].add(b)</span>
+<span class="ln">    vecinos[b].add(a)</span>
+<span class="ln"></span>
+<span class="ln">llamadas = 0</span>
+<span class="ln">profundidad = 0</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def alcanza(u, v, t, nivel=0):</span>
+<span class="ln">    """Savitch: ¿hay un camino de u a v de a lo sumo t pasos? (t es potencia de 2)"""</span>
+<span class="ln">    global llamadas, profundidad</span>
+<span class="ln">    llamadas += 1</span>
+<span class="ln">    profundidad = max(profundidad, nivel)</span>
+<span class="ln">    if t == 1:</span>
+<span class="ln">        return u == v or v in vecinos[u]</span>
+<span class="ln">    return any(alcanza(u, w, t // 2, nivel + 1) and alcanza(w, v, t // 2, nivel + 1)</span>
+<span class="ln">               for w in BARRIOS)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for t in (2, 4, 8):</span>
+<span class="ln">    llamadas = profundidad = 0</span>
+<span class="ln">    ok = alcanza("P", "E", t)</span>
+<span class="ln">    print(f"P a E en a lo sumo {t} pasos: {ok}, {llamadas} llamadas, pila de {profundidad} niveles")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 35 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c13_savitch.py</code>.</span></li><li><span>Cambia la <code>E</code> de <code>"P", "E"</code> por <code>"B"</code> y mira cómo cambian las llamadas.</span></li></ol><p><b>Qué observar:</b> con <span class="math">t = 2</span> la pila tiene 1 nivel y hay 13 llamadas; con <span class="math">t = 4</span>, 2 niveles y 15; con <span class="math">t = 8</span>, 3 niveles y 23: la pila crece como <span class="math">\log_2 t</span>, aunque las llamadas se multipliquen.</p></div></section>
+<section><h2>TQBF y los juegos: PSPACE-completo</h2><div class="analogia"><b>Imagínalo así</b><p>Un juego de mesa de dos jugadores que se turnan. «¿Tienes una estrategia que gane sin importar lo que yo haga?» tiene la forma «existe una jugada tuya, tal que para toda respuesta mía, existe una jugada tuya, tal que...».</p></div><div class="enunciado enunciado-definicion" id="c13-def-tqbf"><p class="enunciado-t"><b>Definición 13.6</b> <span class="nombre">(fórmula booleana cuantificada y TQBF)</span></p><p>Una <b>fórmula booleana cuantificada</b> (<i>quantified Boolean formula</i>, QBF) es <span class="math">\psi = Q_1 x_1\, Q_2 x_2 \cdots Q_n x_n\, \varphi(x_1, \ldots, x_n)</span>, con cada <span class="math">Q_i \in \{\exists, \forall\}</span> y <span class="math">\varphi</span> una fórmula booleana sin cuantificadores. Se lee de izquierda a derecha: <span class="math">\exists x</span> es verdadera si algún valor de <span class="math">x</span> hace verdadero el resto, y <span class="math">\forall x</span>, si los dos valores lo hacen. <span class="math">\text{TQBF} = \{\langle \psi \rangle : \psi \text{ es una QBF verdadera}\}</span>.</p></div><div class="prose"><p>SAT es el caso en que todos los cuantificadores son <span class="math">\exists</span>. Con alternancia, el <b>orden</b> importa. Con <span class="math">\varphi = (x \lor y) \land (\lnot x \lor \lnot y)</span>, que dice <span class="math">x \ne y</span>: <span class="math">\forall x\, \exists y\ \varphi</span> es verdadera (el que responde, <span class="math">y</span>, se adapta a <span class="math">x</span>) y <span class="math">\exists y\, \forall x\ \varphi</span> es falsa (ningún <span class="math">y</span> sirve para los dos <span class="math">x</span>).</p></div><div class="enunciado enunciado-teorema" id="c13-tqbf"><p class="enunciado-t"><b>Teorema 13.7</b> <span class="nombre">(TQBF es PSPACE-completo (Stockmeyer y Meyer, 1973))</span></p><p><span class="math">\text{TQBF} \in \text{PSPACE}</span>, y todo lenguaje de PSPACE se reduce a TQBF en tiempo polinomial.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-tqbf">Teorema 13.7</a></summary><p><b>TQBF está en PSPACE.</b> El algoritmo <span class="math">T</span> evalúa <span class="math">\psi</span> de forma recursiva. Si no quedan cuantificadores, evalúa <span class="math">\varphi</span> con los valores ya elegidos. Si <span class="math">\psi = \exists x\, \psi'</span>, llama a <span class="math">T</span> sobre <span class="math">\psi'</span> con <span class="math">x = 0</span> y con <span class="math">x = 1</span> y acepta si alguna llamada acepta; si es <span class="math">\forall x\, \psi'</span>, acepta si ambas aceptan. La recursión tiene profundidad <span class="math">n</span>, y cada nivel solo recuerda el valor de una variable, y la segunda llamada reutiliza el espacio de la primera. Total: <span class="math">O(|\psi|)</span> casillas.</p><p><b>Todo lenguaje de PSPACE se reduce a TQBF.</b> Sea <span class="math">A</span> decidido por <span class="math">M</span> en espacio <span class="math">n^k</span>, y <span class="math">w</span> de largo <span class="math">n</span>. Una configuración de <span class="math">M</span> se escribe con <span class="math">O(n^k)</span> variables booleanas; llamamos <span class="math">c</span> al grupo que la representa. Construimos <span class="math">\varphi_{c_1, c_2, t}</span>, verdadera si y solo si <span class="math">M</span> va de <span class="math">c_1</span> a <span class="math">c_2</span> en a lo sumo <span class="math">t</span> pasos, para <span class="math">t</span> potencia de 2 hasta <span class="math">2^{d n^k}</span>.</p><ul><li>Para <span class="math">t = 1</span>, <span class="math">\varphi_{c_1, c_2, 1}</span> dice «<span class="math">c_1 = c_2</span> o <span class="math">c_1</span> produce a <span class="math">c_2</span> en un paso», sin cuantificadores y de tamaño <span class="math">O(n^k)</span> (se compara ventana por ventana, como en Cook-Levin, capítulo 12).</li><li>Para <span class="math">t &gt; 1</span>, la idea de Savitch da <span class="math">\exists m\,[\varphi_{c_1, m, t/2} \land \varphi_{m, c_2, t/2}]</span>, que es correcta pero <b>duplica el tamaño</b> en cada nivel y llegaría a tamaño exponencial. El truco es escribir <span class="math">\varphi_{t/2}</span> una sola vez y usar <span class="math">\forall</span> para repartirla entre las dos mitades:</li></ul><div class="math-display" id="eq:c13-tqbf">\varphi_{c_1, c_2, t} = \exists m\ \forall c_3\, \forall c_4\ \Big[ \big( (c_3 = c_1 \land c_4 = m) \lor (c_3 = m \land c_4 = c_2) \big) \to \varphi_{c_3, c_4, t/2} \Big].\tag{13.1}</div><p>La fórmula <a class="ref" href="#eq:c13-tqbf">(13.1)</a> pide que <span class="math">\varphi_{c_3, c_4, t/2}</span> valga para las parejas <span class="math">(c_1, m)</span> y <span class="math">(m, c_2)</span>. Su tamaño es el de <span class="math">\varphi_{t/2}</span> más <span class="math">O(n^k)</span>, así que con <span class="math">d n^k</span> niveles el total es <span class="math">O(n^{2k})</span>, y la construcción es polinomial. Como <span class="math">A \to \forall x\, B</span> equivale a <span class="math">\forall x\, (A \to B)</span> si <span class="math">x</span> no aparece en <span class="math">A</span>, los cuantificadores se sacan al frente. La fórmula <span class="math">\varphi_{c_{\text{ini}}, c_{\text{acepta}}, 2^{d n^k}}</span> es verdadera si y solo si <span class="math">M</span> acepta <span class="math">w</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Una QBF es un juego. Dos jugadores fijan en orden <span class="math">x_1, \ldots, x_n</span>: <span class="math">\exists</span> elige las variables con <span class="math">\exists</span>, <span class="math">\forall</span> las otras, y gana <span class="math">\exists</span> si <span class="math">\varphi</span> queda verdadera. La QBF es verdadera si y solo si <span class="math">\exists</span> tiene una <b>estrategia ganadora</b> (<i>winning strategy</i>): una respuesta para cada jugada posible del rival.</p></div><figure class="fig fig-esquema" id="13-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 482" style="min-width:760px" role="img" aria-label="Árbol de juego de la fórmula cuantificada: existe x, para todo y, existe z, de la fórmula (x o y) y (no y o z) y (x o no z). La raíz es el cuantificador existe sobre x, con dos hijos; cada uno es un nodo para todo sobre y con dos hijos; cada uno de esos es un nodo existe sobre z con dos hojas; ocho hojas en total con la valuación de la fórmula. Con x igual a 0 el nodo vale 0, porque el jugador para todo elige y igual a 0 y falla la primera cláusula. Con x igual a 1 el nodo vale 1: para y igual a 0 cualquier z sirve y para y igual a 1 hay que elegir z igual a 1. La raíz vale 1: la fórmula es verdadera y el jugador existe tiene estrategia ganadora, resaltada en verde. Abajo, la regla: existe es O, para todo es Y, y recorrer el árbol solo exige guardar la rama actual.">
+<defs><marker id="c13c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">TQBF COMO JUEGO: ∃x ∀y ∃z  (x ∨ y) ∧ (¬y ∨ z) ∧ (x ∨ ¬z)</text>
+<text x="16" y="42" class="t t-s t-m">El jugador ∃ elige x, luego el jugador ∀ elige y, luego ∃ elige z. ∃ gana si la fórmula queda verdadera.</text>
+<path d="M140.0 280L90 330" class="ln"/>
+<text x="103.0" y="309.0" class="t t-xs t-b t-mono" text-anchor="middle">0</text>
+<path d="M140.0 280L190 330" class="ln"/>
+<text x="177.0" y="309.0" class="t t-xs t-b t-mono" text-anchor="middle">1</text>
+<path d="M340.0 280L290 330" class="ln"/>
+<text x="303.0" y="309.0" class="t t-xs t-b t-mono" text-anchor="middle">0</text>
+<path d="M340.0 280L390 330" class="ln"/>
+<text x="377.0" y="309.0" class="t t-xs t-b t-mono" text-anchor="middle">1</text>
+<path d="M240.0 190L140.0 240" class="ln"/>
+<text x="178.0" y="219.0" class="t t-xs t-b t-mono" text-anchor="middle">0</text>
+<path d="M240.0 190L340.0 240" class="ln"/>
+<text x="302.0" y="219.0" class="t t-xs t-b t-mono" text-anchor="middle">1</text>
+<path d="M540.0 280L490 330" class="ln s-enl" style="stroke-width:3.4"/>
+<text x="503.0" y="309.0" class="t t-xs t-b t-mono" text-anchor="middle">0</text>
+<path d="M540.0 280L590 330" class="ln"/>
+<text x="577.0" y="309.0" class="t t-xs t-b t-mono" text-anchor="middle">1</text>
+<path d="M740.0 280L690 330" class="ln"/>
+<text x="703.0" y="309.0" class="t t-xs t-b t-mono" text-anchor="middle">0</text>
+<path d="M740.0 280L790 330" class="ln s-enl" style="stroke-width:3.4"/>
+<text x="777.0" y="309.0" class="t t-xs t-b t-mono" text-anchor="middle">1</text>
+<path d="M640.0 190L540.0 240" class="ln s-enl" style="stroke-width:3.4"/>
+<text x="578.0" y="219.0" class="t t-xs t-b t-mono" text-anchor="middle">0</text>
+<path d="M640.0 190L740.0 240" class="ln s-enl" style="stroke-width:3.4"/>
+<text x="702.0" y="219.0" class="t t-xs t-b t-mono" text-anchor="middle">1</text>
+<path d="M440.0 100L240.0 150" class="ln"/>
+<text x="328.0" y="129.0" class="t t-xs t-b t-mono" text-anchor="middle">0</text>
+<path d="M440.0 100L640.0 150" class="ln s-enl" style="stroke-width:3.4"/>
+<text x="552.0" y="129.0" class="t t-xs t-b t-mono" text-anchor="middle">1</text>
+<rect x="70" y="332" width="40" height="36" rx="5" class="caja s-warm"/>
+<text x="90" y="355" class="t t-b t-mono k-warm" text-anchor="middle">0</text>
+<text x="90" y="386" class="t t-xs t-mono" text-anchor="middle">000</text>
+<rect x="170" y="332" width="40" height="36" rx="5" class="caja s-warm"/>
+<text x="190" y="355" class="t t-b t-mono k-warm" text-anchor="middle">0</text>
+<text x="190" y="386" class="t t-xs t-mono" text-anchor="middle">001</text>
+<circle cx="140.0" cy="260" r="21" class="c-red"/>
+<text x="140.0" y="264" class="t t-s t-b" text-anchor="middle">∃z</text>
+<text x="168.0" y="248" class="t t-xs t-b t-mono k-warm">= 0</text>
+<rect x="270" y="332" width="40" height="36" rx="5" class="caja s-warm"/>
+<text x="290" y="355" class="t t-b t-mono k-warm" text-anchor="middle">0</text>
+<text x="290" y="386" class="t t-xs t-mono" text-anchor="middle">010</text>
+<rect x="370" y="332" width="40" height="36" rx="5" class="caja s-warm"/>
+<text x="390" y="355" class="t t-b t-mono k-warm" text-anchor="middle">0</text>
+<text x="390" y="386" class="t t-xs t-mono" text-anchor="middle">011</text>
+<circle cx="340.0" cy="260" r="21" class="c-red"/>
+<text x="340.0" y="264" class="t t-s t-b" text-anchor="middle">∃z</text>
+<text x="368.0" y="248" class="t t-xs t-b t-mono k-warm">= 0</text>
+<circle cx="240.0" cy="170" r="21" class="c-apl"/>
+<text x="240.0" y="174" class="t t-s t-b" text-anchor="middle">∀y</text>
+<text x="268.0" y="158" class="t t-xs t-b t-mono k-warm">= 0</text>
+<rect x="470" y="332" width="40" height="36" rx="5" class="c-enl"/>
+<text x="490" y="355" class="t t-b t-mono" text-anchor="middle">1</text>
+<text x="490" y="386" class="t t-xs t-mono" text-anchor="middle">100</text>
+<rect x="570" y="332" width="40" height="36" rx="5" class="c-enl"/>
+<text x="590" y="355" class="t t-b t-mono" text-anchor="middle">1</text>
+<text x="590" y="386" class="t t-xs t-mono" text-anchor="middle">101</text>
+<circle cx="540.0" cy="260" r="21" class="c-red"/>
+<text x="540.0" y="264" class="t t-s t-b" text-anchor="middle">∃z</text>
+<text x="568.0" y="248" class="t t-xs t-b t-mono k-enl">= 1</text>
+<rect x="670" y="332" width="40" height="36" rx="5" class="caja s-warm"/>
+<text x="690" y="355" class="t t-b t-mono k-warm" text-anchor="middle">0</text>
+<text x="690" y="386" class="t t-xs t-mono" text-anchor="middle">110</text>
+<rect x="770" y="332" width="40" height="36" rx="5" class="c-enl"/>
+<text x="790" y="355" class="t t-b t-mono" text-anchor="middle">1</text>
+<text x="790" y="386" class="t t-xs t-mono" text-anchor="middle">111</text>
+<circle cx="740.0" cy="260" r="21" class="c-red"/>
+<text x="740.0" y="264" class="t t-s t-b" text-anchor="middle">∃z</text>
+<text x="768.0" y="248" class="t t-xs t-b t-mono k-enl">= 1</text>
+<circle cx="640.0" cy="170" r="21" class="c-apl"/>
+<text x="640.0" y="174" class="t t-s t-b" text-anchor="middle">∀y</text>
+<text x="668.0" y="158" class="t t-xs t-b t-mono k-enl">= 1</text>
+<circle cx="440.0" cy="80" r="21" class="c-red"/>
+<text x="440.0" y="84" class="t t-s t-b" text-anchor="middle">∃x</text>
+<text x="468.0" y="68" class="t t-xs t-b t-mono k-enl">= 1</text>
+<rect x="16" y="408" width="848" height="62" rx="6" class="caja"/>
+<text x="30" y="427" class="t t-s">∃ vale 1 si algún hijo vale 1 (O); ∀ vale 1 solo si los dos hijos valen 1 (Y).</text>
+<text x="30" y="444" class="t t-s">En verde, la estrategia ganadora de ∃: x = 1 y, vea lo que vea, la respuesta.</text>
+<text x="30" y="461" class="t t-s">Recorrer el árbol solo exige recordar la rama actual (3 valores): memoria lineal, tiempo 2ⁿ.</text>
+</svg></div><figcaption><b>El árbol del juego de <span class="math">\exists x\, \forall y\, \exists z\ (x \lor y) \land (\lnot y \lor z) \land (x \lor \lnot z)</span>.</b> Cada nivel es una variable; la rama izquierda es 0 y la derecha, 1. Los nodos <span class="math">\exists</span> (azul) valen 1 si algún hijo vale 1; los <span class="math">\forall</span> (rosa), si los dos valen 1. Las hojas llevan el valor de la fórmula. Con <span class="math">x = 0</span>, <span class="math">\forall</span> elige <span class="math">y = 0</span> y falla la primera cláusula. Con <span class="math">x = 1</span> gana <span class="math">\exists</span>: en verde, su estrategia. Abajo, la regla: el recorrido solo guarda la rama actual.</figcaption></figure><div class="lab" id="13-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El juego de fórmulas cuantificadas: tú y la máquina se turnan para fijar variables</h3></div><p class="hint">Elige una matriz y un papel, <span class="math">\exists</span> o <span class="math">\forall</span>, y juega: la máquina ocupa los turnos del otro y juega perfecto. Cambia el cuantificador de una variable y mira cómo la misma matriz pasa de verdadera a falsa. Prueba «Parejas» con <span class="math">\exists\forall\exists\forall</span> y luego con <span class="math">\forall\exists\forall\exists</span>. Activa «Mostrar el valor de cada nodo» para ver el árbol completo, y mira cuántos nodos de los 31 visita el algoritmo recursivo y qué tan honda llega su pila.</p><style>
+[id="13-lab-1"] .l13a-pref{display:flex;flex-wrap:wrap;gap:10px}
+[id="13-lab-1"] .l13a-pref label{display:grid;gap:4px;font:600 .82rem var(--f-display);color:var(--muted)}
+[id="13-lab-1"] .l13a-pref select{width:auto;min-width:64px}
+[id="13-lab-1"] .l13a-mat{font:500 .86rem/1.6 var(--f-mono);background:var(--paper);border-radius:8px;padding:8px 10px;overflow-x:auto}
+[id="13-lab-1"] .l13a-chk{display:flex;flex-wrap:wrap;gap:14px;font:500 .88rem var(--f-display)}
+[id="13-lab-1"] .l13a-sc{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+[id="13-lab-1"] .l13a-sc svg{display:block;width:100%;min-width:600px;height:auto}
+[id="13-lab-1"] .l13a-e{fill:none;stroke:var(--line);stroke-width:1.5}
+[id="13-lab-1"] .l13a-e.p{stroke:var(--accent);stroke-width:3.5}
+[id="13-lab-1"] .l13a-n.E{fill:var(--c-red-s);stroke:var(--c-red);stroke-width:1.6}
+[id="13-lab-1"] .l13a-n.A{fill:var(--c-apl-s);stroke:var(--c-apl);stroke-width:1.6}
+[id="13-lab-1"] .l13a-n.v1{stroke:var(--good);stroke-width:3.4}
+[id="13-lab-1"] .l13a-n.v0{stroke:var(--warm);stroke-width:3.4}
+[id="13-lab-1"] .l13a-h{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-dasharray:4 3}
+[id="13-lab-1"] .l13a-f{fill:var(--card);stroke:var(--line);stroke-width:1.4}
+[id="13-lab-1"] .l13a-f.v1{fill:var(--good-soft);stroke:var(--good);stroke-width:2.2}
+[id="13-lab-1"] .l13a-f.v0{fill:var(--warm-soft);stroke:var(--warm);stroke-width:2.2}
+[id="13-lab-1"] .l13a-tx{font:700 12px var(--f-display);fill:var(--ink);text-anchor:middle}
+[id="13-lab-1"] .l13a-tm{font:600 11px var(--f-mono);fill:var(--muted);text-anchor:middle}
+</style>
+<div class="opciones">
+  <label>Matriz de la fórmula
+    <select id="l13a-mat" aria-label="Matriz de la fórmula">
+      <option value="mixta">Mixta: 5 cláusulas de 3 literales</option>
+      <option value="parejas">Parejas: (x₁ ↔ x₂) ∧ (x₃ ↔ x₄)</option>
+      <option value="distinto">Distintas: x₁ ≠ x₂ y x₃ ≠ x₄</option>
+      <option value="cadena">Cadena: x₁ ∨ x₂, x₂ → x₃, x₃ → x₄, ¬(x₁ ∧ x₄)</option>
+    </select>
+  </label>
+  <label>Tu papel
+    <select id="l13a-rol" aria-label="Tu papel en el juego">
+      <option value="E">∃ (fórmula verdadera)</option>
+      <option value="A">∀ (fórmula falsa)</option>
+    </select>
+  </label>
+</div>
+<div class="l13a-pref" role="group" aria-label="Cuantificador de cada variable, en orden">
+  <label>x₁<select id="l13a-q0"><option value="E" selected>∃</option><option value="A">∀</option></select></label>
+  <label>x₂<select id="l13a-q1"><option value="E">∃</option><option value="A" selected>∀</option></select></label>
+  <label>x₃<select id="l13a-q2"><option value="E" selected>∃</option><option value="A">∀</option></select></label>
+  <label>x₄<select id="l13a-q3"><option value="E">∃</option><option value="A" selected>∀</option></select></label>
+</div>
+<div class="l13a-mat" id="l13a-mat-txt" aria-label="La matriz de la fórmula"></div>
+<div class="btns">
+  <button type="button" id="l13a-b0">elegir 0</button>
+  <button type="button" id="l13a-b1">elegir 1</button>
+  <button type="button" id="l13a-rei">Reiniciar partida</button>
+</div>
+<div class="l13a-chk"><label><input type="checkbox" id="l13a-ver"> Mostrar el valor de cada nodo (verde: gana ∃; rojo: gana ∀)</label></div>
+<div class="l13a-sc"><svg id="l13a-svg" viewBox="0 0 660 350" role="img" aria-label="Árbol del juego: cada nivel es una variable, la rama izquierda es 0 y la derecha es 1"></svg></div>
+<div class="readout texto" id="l13a-out" aria-live="polite"></div>
+<p class="hint">Cada nivel del árbol es una variable (de arriba abajo, x₁ a x₄); la rama izquierda es 0 y la derecha, 1. Azul, nodos ∃; rosa, nodos ∀; la línea gruesa es la partida. Cambia los cuantificadores y mira cómo el mismo conjunto de cláusulas pasa de verdadero a falso: el orden de los turnos importa.</p></div><div class="prose"><p>Los juegos de verdad caen en esta familia. Un juego de <b>dos</b> jugadores con partidas de largo polinomial es de PSPACE, por el mismo recorrido de árbol. Son PSPACE-completos el Hex generalizado (Even y Tarjan, 1976), la geografía generalizada (Schaefer, 1978), el Sokoban (Culberson, 1997) y el Rush Hour (Flake y Baum, 2002). Si las partidas pueden durar un número exponencial de jugadas, se sube a EXPTIME: el ajedrez de <span class="math">n \times n</span> es EXPTIME-completo (Fraenkel y Lichtenstein, 1981); el de <span class="math">8 \times 8</span> es finito.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>TQBF en Python: los nodos del recorrido y la profundidad de la pila</h3></div><p>Vas a evaluar fórmulas booleanas cuantificadas con el algoritmo recursivo de la demostración y a contar los nodos que visita. Usa la carpeta <code>teoria</code> y su entorno virtual; no hay que instalar nada.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>c13_tqbf.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""TQBF con contadores de tiempo (nodos visitados) y de espacio (profundidad).</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c13_tqbf.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln"># TQBF: ∃/∀ sobre cuatro variables y una matriz en forma normal conjuntiva (literal k &gt; 0 es xk, k &lt; 0 es ¬xk)</span>
+<span class="ln">MIXTA = [[1, 2, -3], [-1, 3, 4], [-2, -4, 3], [1, -3, -4], [2, 3, 4]]</span>
+<span class="ln">PAREJAS = [[-1, 2], [1, -2], [-3, 4], [3, -4]]          # (x1 ↔ x2) ∧ (x3 ↔ x4)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cumple(fnc, a):</span>
+<span class="ln">    return all(any((a[abs(l) - 1] == 1) == (l &gt; 0) for l in c) for c in fnc)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def tqbf(fnc, prefijo, a=()):</span>
+<span class="ln">    """Evalúa el prefijo de cuantificadores ('E' o 'A') sobre la matriz."""</span>
+<span class="ln">    global nodos, hondo</span>
+<span class="ln">    nodos += 1</span>
+<span class="ln">    hondo = max(hondo, len(a))</span>
+<span class="ln">    if len(a) == len(prefijo):</span>
+<span class="ln">        return cumple(fnc, a)</span>
+<span class="ln">    primero = tqbf(fnc, prefijo, a + (0,))</span>
+<span class="ln">    if prefijo[len(a)] == "E" and primero:        # ∃: basta un hijo verdadero</span>
+<span class="ln">        return True</span>
+<span class="ln">    if prefijo[len(a)] == "A" and not primero:    # ∀: basta un hijo falso</span>
+<span class="ln">        return False</span>
+<span class="ln">    return tqbf(fnc, prefijo, a + (1,))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for nombre, fnc in (("mixta", MIXTA), ("parejas", PAREJAS)):</span>
+<span class="ln">    for prefijo in ("EAEA", "AEAE"):</span>
+<span class="ln">        nodos = hondo = 0</span>
+<span class="ln">        valor = tqbf(fnc, prefijo)</span>
+<span class="ln">        print(f"{nombre:8s} {prefijo}: {valor!s:5s} nodos visitados {nodos:2d} de 31, profundidad {hondo}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 37 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c13_tqbf.py</code>.</span></li><li><span>Cambia la matriz de <code>parejas</code> y mira el valor de cada prefijo.</span></li></ol><p><b>Qué observar:</b> <code>mixta</code> es verdadera con los dos órdenes, pero <code>parejas</code> es <b>falsa</b> con <code>EAEA</code> y <b>verdadera</b> con <code>AEAE</code>: el primero que elige pierde, porque el otro copia. Los nodos visitados cambian (14 a 21 de 31), y la profundidad es siempre 4, el número de variables: la memoria es lineal aunque el árbol tenga <span class="math">2^n</span> hojas.</p></div></section>
+<section><h2>L y NL: la alcanzabilidad en un grafo</h2><div class="analogia"><b>Imagínalo así</b><p>Tienes un plano gigante que solo puedes mirar, sin marcarlo, y una libreta del tamaño de una tarjeta. ¿Hay ruta entre dos esquinas? Solo con la libreta: anota la esquina en que estás y cuántas calles llevas. Eso es memoria logarítmica: basta para señalar un punto de la entrada, no para copiarla.</p></div><div class="enunciado enunciado-definicion" id="c13-def-l"><p class="enunciado-t"><b>Definición 13.8</b> <span class="nombre">(L y NL)</span></p><p><span class="math">\text{L} = \text{SPACE}(\log n)</span> (<i>logarithmic space</i>, espacio logarítmico) y <span class="math">\text{NL} = \text{NSPACE}(\log n)</span> (su versión no determinista). En ambas, la entrada es de solo lectura y no cuenta; la memoria de trabajo sí.</p></div><div class="prose"><p>Con <span class="math">\log n</span> bits se guarda una posición de la entrada o un contador hasta <span class="math">n</span>. Los lenguajes regulares están en L (basta el estado). También PAREN (un contador de profundidad) y <span class="math">\text{ABC} = \{a^n b^n c^n\}</span>, que ni siquiera es libre de contexto: dos contadores binarios comparan las tres rachas. Para <span class="math">a^{1000}b^{1000}</span>, cada contador usa 10 bits: 20 casillas frente a 2.000 de entrada.</p></div><figure class="fig fig-esquema" id="13-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 424" style="min-width:760px" role="img" aria-label="Una máquina de Turing con memoria logarítmica que reconoce a elevado a n, b elevado a n. Arriba, la cinta de entrada de solo lectura con mil letras a seguidas de mil letras b, y un cabezal de lectura. Debajo, el control de estados finitos. Abajo, la memoria de trabajo: dos contadores binarios de diez casillas, el de las a leídas con el valor mil, 1111101000, y el de las b leídas con el valor 37, 0000100101. Dos cuadros: la memoria de trabajo ocupa 20 casillas en lugar de 2.000, porque el logaritmo en base 2 de 1.001 es unos 10 bits; y el número de configuraciones es n por q por s por g a la s, que con s igual a c por log n es un polinomio, así que L está contenido en P.">
+<defs><marker id="c13d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">UNA MÁQUINA CON MEMORIA LOGARÍTMICA RECONOCE aⁿbⁿ: LA ENTRADA SE LEE, NO SE CUENTA</text>
+<text x="16" y="44" class="t t-xs t-b">ENTRADA, solo lectura: 1.000 a seguidas de 1.000 b (2.000 símbolos)</text>
+<rect x="30" y="54" width="52" height="32" rx="3" class="c-apl"/>
+<text x="56" y="76" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="86" y="54" width="52" height="32" rx="3" class="c-apl"/>
+<text x="112" y="76" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="142" y="54" width="52" height="32" rx="3" class="c-apl"/>
+<text x="168" y="76" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="198" y="54" width="52" height="32" rx="3" class="c-apl"/>
+<text x="224" y="76" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="254" y="54" width="52" height="32" rx="3" class="caja"/>
+<text x="280" y="76" class="t t-b t-mono" text-anchor="middle">···</text>
+<rect x="310" y="54" width="52" height="32" rx="3" class="c-apl"/>
+<text x="336" y="76" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="366" y="54" width="52" height="32" rx="3" class="c-red"/>
+<text x="392" y="76" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="422" y="54" width="52" height="32" rx="3" class="c-red"/>
+<text x="448" y="76" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="478" y="54" width="52" height="32" rx="3" class="caja"/>
+<text x="504" y="76" class="t t-b t-mono" text-anchor="middle">···</text>
+<rect x="534" y="54" width="52" height="32" rx="3" class="c-red"/>
+<text x="560" y="76" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="590" y="54" width="52" height="32" rx="3" class="c-red"/>
+<text x="616" y="76" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="646" y="54" width="52" height="32" rx="3" class="c-red"/>
+<text x="672" y="76" class="t t-b t-mono" text-anchor="middle">b</text>
+<path d="M392 126L392 90" class="ln" marker-end="url(#c13d)"/>
+<text x="406" y="140" class="t t-xs">cabezal de lectura (su posición cuesta log n bits)</text>
+<rect x="330" y="160" width="220" height="40" rx="8" class="c-tra"/>
+<text x="440" y="185" class="t t-s t-b" text-anchor="middle">control: estado finito</text>
+<path d="M440 200L440 226" class="ln" marker-end="url(#c13d)"/>
+<text x="16" y="232" class="t t-xs t-b">MEMORIA DE TRABAJO: dos contadores binarios de 10 casillas cada uno</text>
+<text x="40" y="262" class="t t-s t-mono">a leídas</text>
+<text x="40" y="302" class="t t-s t-mono">b leídas</text>
+<rect x="130" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="145" y="263" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="162" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="177" y="263" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="194" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="209" y="263" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="226" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="241" y="263" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="258" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="273" y="263" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="290" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="305" y="263" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="322" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="337" y="263" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="354" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="369" y="263" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="386" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="401" y="263" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="418" y="244" width="30" height="28" rx="3" class="c-apl"/>
+<text x="433" y="263" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="130" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="145" y="303" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="162" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="177" y="303" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="194" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="209" y="303" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="226" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="241" y="303" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="258" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="273" y="303" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="290" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="305" y="303" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="322" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="337" y="303" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="354" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="369" y="303" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="386" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="401" y="303" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="418" y="284" width="30" height="28" rx="3" class="c-red"/>
+<text x="433" y="303" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<text x="470" y="262" class="t t-s t-mono">= 1.000 (terminó con las a)</text>
+<text x="470" y="302" class="t t-s t-mono">= 37 (sigue contando)</text>
+<rect x="24" y="334" width="400" height="78" rx="8" class="c-enl"/>
+<text x="40" y="354" class="t t-s t-b k-enl">10 + 10 casillas, no 2.000</text>
+<text x="40" y="372" class="t t-s">log₂ 1.001 ≈ 10 bits por contador. La entrada no cuenta</text>
+<text x="40" y="388" class="t t-s">como memoria porque la máquina solo la lee. Acepta</text>
+<text x="40" y="404" class="t t-s">si al final los dos contadores valen lo mismo.</text>
+<rect x="450" y="334" width="406" height="78" rx="8" class="c-tra"/>
+<text x="466" y="354" class="t t-s t-b k-tra">Por qué L ⊆ P</text>
+<text x="466" y="372" class="t t-s">Configuraciones: estado · posición en la entrada · casillas</text>
+<text x="466" y="388" class="t t-s">de trabajo: n · q · s · gˢ. Con s = c·log n queda n^c′,</text>
+<text x="466" y="404" class="t t-s">un polinomio: la máquina se detiene en tiempo polinomial.</text>
+</svg></div><figcaption><b>Memoria logarítmica para <span class="math">a^n b^n</span>.</b> Arriba, la cinta de entrada, de solo lectura: mil <span class="math">a</span> seguidas de mil <span class="math">b</span>, con su cabezal. Al centro, el control de estados finitos. Abajo, la memoria de trabajo: dos contadores binarios de 10 casillas, el de las <span class="math">a</span> con el valor 1.000 y el de las <span class="math">b</span> con 37, y a la derecha dos cuadros: 20 casillas en lugar de 2.000, y por qué <span class="math">\text{L} \subseteq \text{P}</span> (el número de configuraciones es un polinomio).</figcaption></figure><div class="prose"><p>El problema que define a NL es <b>CAMINO</b> (<i>PATH</i>) en un grafo dirigido: dados <span class="math">G</span>, <span class="math">s</span> y <span class="math">t</span>, ¿hay camino de <span class="math">s</span> a <span class="math">t</span>? Una máquina no determinista guarda solo el nodo actual <span class="math">u</span> (empieza en <span class="math">s</span>) y un contador de pasos. Repite hasta <span class="math">n</span> veces: si <span class="math">u = t</span> acepta; si no, adivina un vecino <span class="math">v</span> de <span class="math">u</span> y pone <span class="math">u := v</span>. Son <span class="math">2 \log_2 n</span> bits, así que <span class="math">\text{CAMINO} \in \text{NL}</span>. Como cada configuración de una máquina de espacio <span class="math">\log n</span> cabe en <span class="math">O(\log n)</span> bits, el teorema <a class="ref" href="#c13-config">Teorema 13.2</a> da <span class="math">\text{L} \subseteq \text{NL} \subseteq \text{P}</span>, y Savitch, <span class="math">\text{NL} \subseteq \text{SPACE}(\log^2 n)</span>.</p><p>Una <b>reducción en espacio logarítmico</b> (<i>logspace reduction</i>) <span class="math">A \le_L B</span> es una función <span class="math">f</span> con <span class="math">w \in A \Leftrightarrow f(w) \in B</span>, calculada por una máquina de entrada de solo lectura, memoria de trabajo <span class="math">O(\log n)</span> y una cinta de salida de solo escritura, que no cuenta como memoria.</p></div><div class="enunciado enunciado-teorema" id="c13-path"><p class="enunciado-t"><b>Teorema 13.9</b> <span class="nombre">(CAMINO es NL-completo)</span></p><p><span class="math">\text{CAMINO} \in \text{NL}</span>, y todo <span class="math">A \in \text{NL}</span> cumple <span class="math">A \le_L \text{CAMINO}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-path">Teorema 13.9</a></summary><p>Falta la segunda parte. Sea <span class="math">N</span> una MT no determinista que decide <span class="math">A</span> en espacio <span class="math">c \log n</span>, y sea <span class="math">w</span> una entrada. La reducción escribe el grafo de configuraciones de <span class="math">N</span> sobre <span class="math">w</span>: un nodo por configuración (cada una cabe en <span class="math">O(\log n)</span> casillas), una flecha de <span class="math">c</span> a <span class="math">c'</span> si <span class="math">N</span> pasa de una a otra en un paso, y como <span class="math">s</span> y <span class="math">t</span> las configuraciones inicial y aceptadora. Para escribir las flechas recorre todas las parejas <span class="math">(c, c')</span> con dos contadores de <span class="math">O(\log n)</span> casillas y comprueba cada una mirando la tabla de <span class="math">N</span> y la entrada. Entonces <span class="math">w \in A</span> si y solo si hay un camino de <span class="math">s</span> a <span class="math">t</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>En tiempo, nadie sabe si NP es igual a coNP (capítulo 11). En espacio logarítmico sí:</p></div><div class="enunciado enunciado-teorema" id="c13-is"><p class="enunciado-t"><b>Teorema 13.10</b> <span class="nombre">(Immerman y Szelepcsényi (1987))</span></p><p><span class="math">\text{NL} = \text{coNL}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-is">Teorema 13.10</a></summary><p>Basta ver que el <b>complemento</b> de CAMINO está en NL: si <span class="math">L \in \text{NL}</span>, entonces <span class="math">L \le_L \text{CAMINO}</span>, la misma reducción da <span class="math">\overline{L} \le_L \overline{\text{CAMINO}}</span>, luego <span class="math">\overline{L} \in \text{NL}</span>. Así <span class="math">\text{coNL} \subseteq \text{NL}</span>, y tomando complementos, <span class="math">\text{NL} \subseteq \text{coNL}</span>.</p><p>Sea <span class="math">R_i</span> el conjunto de nodos alcanzables desde <span class="math">s</span> en a lo sumo <span class="math">i</span> pasos, y <span class="math">c_i = |R_i|</span>. Se certifica <span class="math">v \in R_i</span> adivinando un camino de a lo sumo <span class="math">i</span> pasos, con <span class="math">O(\log n)</span> bits. <b>De <span class="math">c_i</span> a <span class="math">c_{i+1}</span>.</b> Para cada nodo <span class="math">v</span>, la máquina recorre todos los nodos <span class="math">u</span> y adivina si <span class="math">u \in R_i</span>; si dice que sí, lo certifica (si falla, la rama muere) y suma 1 a una cuenta; si además <span class="math">u = v</span> o hay flecha <span class="math">u \to v</span>, anota que <span class="math">v \in R_{i+1}</span>. Al terminar, si la cuenta no es <span class="math">c_i</span>, <b>la rama rechaza</b>: se saltó a algún nodo de <span class="math">R_i</span>. Si es <span class="math">c_i</span>, vio todos y sabe con certeza si <span class="math">v \in R_{i+1}</span>. Contando los <span class="math">v</span> que cumplen, obtiene <span class="math">c_{i+1}</span> con solo <span class="math">O(\log n)</span> casillas.</p><p>Desde <span class="math">c_0 = 1</span> se llega a <span class="math">c = c_{n-1}</span>, el número de alcanzables. Para decidir que <span class="math">t</span> <b>no</b> es alcanzable, recorre todos los nodos certificando los alcanzables, comprueba que contó exactamente <span class="math">c</span> y que ninguno es <span class="math">t</span>, y acepta. Si <span class="math">t</span> no es alcanzable, la rama que adivina bien acepta. Si lo es, toda rama que cuente <span class="math">c</span> certificados incluye a <span class="math">t</span> (hay exactamente <span class="math">c</span> alcanzables): ninguna acepta. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Para grafos <b>no dirigidos</b>, como las avenidas de Ciudad Ejemplo, Omer Reingold probó (2005; artículo de revista, 2008) que la conexidad en un grafo no dirigido se resuelve con memoria determinista logarítmica: está en L. Y el 2-SAT de Lógica simbólica es NL-completo: cada cláusula son dos implicaciones, es decir, aristas.</p></div></section>
+<section><h2>Los teoremas de jerarquía: más tiempo permite resolver más</h2><div class="prose"><p>Hasta aquí todas las clases se pueden confundir. Los <b>teoremas de jerarquía</b> (<i>hierarchy theorems</i>) muestran que no: dar más recursos permite decidir más. Se pide que el límite se pueda medir: <span class="math">f</span> es <b>construible en espacio</b> (<i>space-constructible</i>) si la función <span class="math">1^n \mapsto f(n)</span> se calcula en espacio <span class="math">O(f(n))</span>. Lo son <span class="math">\log n</span>, <span class="math">n^k</span> y <span class="math">2^n</span>.</p></div><div class="enunciado enunciado-teorema" id="c13-jer-espacio"><p class="enunciado-t"><b>Teorema 13.11</b> <span class="nombre">(jerarquía de espacio)</span></p><p>Si <span class="math">f</span> es construible en espacio, <span class="math">f(n) \ge \log n</span> y <span class="math">g(n) = o(f(n))</span>, entonces <span class="math">\text{SPACE}(g(n)) \subsetneq \text{SPACE}(f(n))</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-jer-espacio">Teorema 13.11</a></summary><p>Diagonalizamos, como en el capítulo 9. Sea <span class="math">D</span> la máquina que, con entrada <span class="math">w</span> de largo <span class="math">n</span>: (1) marca <span class="math">f(n)</span> casillas y rechaza si intenta usar más; (2) si <span class="math">w</span> no es de la forma <span class="math">\langle M \rangle 1 0^*</span> (una máquina, un 1 y ceros), rechaza; (3) simula <span class="math">M</span> sobre <span class="math">w</span> con un contador de <span class="math">f(n)</span> casillas y rechaza si pasan más de <span class="math">2^{f(n)}</span> pasos; (4) si <span class="math">M</span> acepta, rechaza; si <span class="math">M</span> rechaza, acepta: hace lo <b>contrario</b>. <span class="math">D</span> usa <span class="math">O(f(n))</span> casillas, así que <span class="math">L(D) \in \text{SPACE}(f(n))</span>.</p><p>Supongamos que alguna <span class="math">M</span> decide <span class="math">L(D)</span> en espacio <span class="math">g(n) = o(f(n))</span>. Simular <span class="math">M</span> cuesta a <span class="math">D</span> un factor constante <span class="math">c</span> (depende solo de <span class="math">M</span>), y <span class="math">M</span> se detiene en a lo sumo <span class="math">2^{O(g(n))}</span> pasos. Como <span class="math">g = o(f)</span>, para <span class="math">n</span> grande <span class="math">c \cdot g(n) &lt; f(n)</span> y <span class="math">2^{O(g(n))} &lt; 2^{f(n)}</span>. Con <span class="math">w = \langle M \rangle 1 0^k</span> de ese largo (hay infinitos, por los ceros de relleno), la simulación termina dentro de los límites y <span class="math">D(w)</span> hace lo contrario de <span class="math">M(w)</span>: <span class="math">M</span> no decide <span class="math">L(D)</span>. Contradicción. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con el tiempo es igual, con un precio: simular una máquina cuesta un factor <span class="math">\log</span> (Hennie y Stearns, 1966). Si <span class="math">f</span> es construible en tiempo y <span class="math">g(n) \log g(n) = o(f(n))</span>, entonces <span class="math">\text{TIME}(g) \subsetneq \text{TIME}(f)</span>: el <b>teorema de jerarquía temporal</b> (Hartmanis y Stearns, 1965), la diagonal de la parada con un reloj. De ellos y de Savitch salen las dos separaciones que demostramos del mapa:</p><ul><li><span class="math">\text{P} \subseteq \text{TIME}(2^n) \subsetneq \text{TIME}(2^{2n}) \subseteq \text{EXPTIME}</span>, porque <span class="math">2^n \log 2^n = n 2^n = o(2^{2n})</span>. Entonces <span class="math">\text{P} \subsetneq \text{EXPTIME}</span>.</li><li><span class="math">\text{NL} \subseteq \text{SPACE}(\log^2 n) \subseteq \text{SPACE}(n) \subsetneq \text{SPACE}(n^2) \subseteq \text{PSPACE}</span>. Entonces <span class="math">\text{NL} \subsetneq \text{PSPACE}</span>, y como <span class="math">\text{L} \subseteq \text{NL}</span>, también <span class="math">\text{L} \subsetneq \text{PSPACE}</span>.</li></ul><p>En la cadena <span class="math">\text{L} \subseteq \text{NL} \subseteq \text{P} \subseteq \text{NP} \subseteq \text{PSPACE} \subseteq \text{EXPTIME}</span> solo se sabe que no todas las inclusiones son igualdades: alguna entre <span class="math">\text{NL}</span> y <span class="math">\text{PSPACE}</span> es estricta, y alguna entre <span class="math">\text{P}</span> y <span class="math">\text{EXPTIME}</span>. Cuál, nadie lo sabe. Un problema típico de cada piso: PAREN en L; CAMINO en NL; CYK (pertenencia a una gramática libre de contexto) en P; SAT en NP; TQBF, la equivalencia de dos AFN y la pertenencia a un lenguaje sensible al contexto en PSPACE (Stockmeyer y Meyer, 1973: el AFD tiene <span class="math">2^n</span> estados, pero se recorren de a uno sin guardarlos); y el ajedrez de <span class="math">n \times n</span> en EXPTIME. La pertenencia a un lenguaje sensible al contexto (que un autómata linealmente acotado del <a href="07-automatas-de-pila.html">capítulo 7</a> acepte una cadena) es <b>PSPACE-completa</b>: está en NSPACE(<span class="math">n</span>), luego en PSPACE por Savitch, y con relleno simula espacio polinomial. La parada no está en el mapa: ningún tiempo ni espacio la resuelve.</p></div><figure class="fig fig-esquema" id="13-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 504" style="min-width:760px" role="img" aria-label="Mapa de las clases de complejidad como rectángulos anidados. De afuera hacia adentro: EXPTIME, con el ajedrez de n por n; PSPACE, con TQBF, Hex y la equivalencia de autómatas finitos no deterministas; NP, con SAT, clique y ruta hamiltoniana; P, con CYK (pertenencia en una gramática libre de contexto) y el árbol generador mínimo; NL, con la alcanzabilidad en un grafo dirigido; y L, con a a la n b a la n c a la n y los paréntesis balanceados. A la derecha, una cadena P contenido en BPP, contenido en BQP, contenido en PSPACE, y un cuadro que dice qué está demostrado, que NL es distinto de PSPACE y P distinto de EXPTIME, y qué está abierto: todas las demás inclusiones.">
+<defs><marker id="c13e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">EL MAPA: L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE ⊆ EXPTIME</text>
+<rect x="16" y="40" width="560" height="452" rx="14" class="c-fis"/>
+<text x="30" y="62" class="t t-b">EXPTIME</text>
+<text x="100" y="62" class="t t-s">·  ajedrez n×n</text>
+<rect x="46" y="78" width="500" height="376" rx="14" class="c-tra"/>
+<text x="60" y="100" class="t t-b">PSPACE</text>
+<text x="122" y="100" class="t t-s">·  TQBF, Hex, equivalencia de AFN</text>
+<rect x="76" y="116" width="440" height="300" rx="14" class="c-apl"/>
+<text x="90" y="138" class="t t-b">NP</text>
+<text x="120" y="138" class="t t-s">·  SAT, CLIQUE, HAMPATH</text>
+<rect x="106" y="154" width="380" height="224" rx="14" class="c-red"/>
+<text x="120" y="176" class="t t-b">P</text>
+<text x="142" y="176" class="t t-s">·  CYK, árbol generador mínimo</text>
+<rect x="136" y="192" width="320" height="148" rx="14" class="c-enl"/>
+<text x="150" y="214" class="t t-b">NL</text>
+<text x="180" y="214" class="t t-s">·  CAMINO en un grafo dirigido</text>
+<rect x="166" y="230" width="260" height="72" rx="14" class="caja"/>
+<text x="180" y="252" class="t t-b">L</text>
+<text x="202" y="252" class="t t-s">·  aⁿbⁿcⁿ, PAREN</text>
+<text x="612" y="52" class="t t-xs t-b k-red">AZAR Y CUÁNTICA</text>
+<rect x="612" y="64" width="120" height="34" rx="17" class="caja"/>
+<text x="672" y="86" class="t t-b" text-anchor="middle">P</text>
+<path d="M672 98L672 120" class="ln" marker-end="url(#c13e)"/>
+<text x="686" y="113" class="t t-s t-b">⊆</text>
+<rect x="612" y="120" width="120" height="34" rx="17" class="c-red"/>
+<text x="672" y="142" class="t t-b" text-anchor="middle">BPP</text>
+<path d="M672 154L672 176" class="ln" marker-end="url(#c13e)"/>
+<text x="686" y="169" class="t t-s t-b">⊆</text>
+<rect x="612" y="176" width="120" height="34" rx="17" class="c-tra"/>
+<text x="672" y="198" class="t t-b" text-anchor="middle">BQP</text>
+<path d="M672 210L672 232" class="ln" marker-end="url(#c13e)"/>
+<text x="686" y="225" class="t t-s t-b">⊆</text>
+<rect x="612" y="232" width="120" height="34" rx="17" class="caja"/>
+<text x="672" y="254" class="t t-b" text-anchor="middle">PSPACE</text>
+<text x="742" y="142" class="t t-s t-m">con azar, error ≤ 1/3</text>
+<text x="742" y="198" class="t t-s t-m">con circuitos cuánticos</text>
+<text x="742" y="250" class="t t-s t-m">ambas caben en</text>
+<text x="742" y="264" class="t t-s t-m">espacio polinomial</text>
+<rect x="612" y="300" width="252" height="192" rx="8" class="caja"/>
+<text x="626" y="320" class="t t-xs t-b k-enl">LO DEMOSTRADO</text>
+<text x="626" y="338" class="t t-s t-b t-mono">NL ⊊ PSPACE</text>
+<text x="626" y="354" class="t t-s t-b t-mono">P ⊊ EXPTIME</text>
+<text x="626" y="378" class="t t-xs t-b k-warm">LO ABIERTO</text>
+<text x="626" y="396" class="t t-s">cada una de las demás inclusiones</text>
+<text x="626" y="412" class="t t-s">puede ser igualdad: L = NL, NL = P,</text>
+<text x="626" y="428" class="t t-s">P = NP, NP = PSPACE, PSPACE = EXPTIME.</text>
+<text x="626" y="452" class="t t-s">BPP y BQP respecto de NP:</text>
+<text x="626" y="468" class="t t-s">no se sabe cuál contiene a cuál.</text>
+</svg></div><figcaption><b>El mapa de las clases.</b> Rectángulos anidados de afuera hacia adentro: EXPTIME, PSPACE, NP, P, NL y L, cada uno con un problema típico. A la derecha, la cadena <span class="math">\text{P} \subseteq \text{BPP} \subseteq \text{BQP} \subseteq \text{PSPACE}</span> de la sección siguiente, y un cuadro con lo demostrado (<span class="math">\text{NL} \subsetneq \text{PSPACE}</span> y <span class="math">\text{P} \subsetneq \text{EXPTIME}</span>) y lo abierto (todas las demás inclusiones).</figcaption></figure><div class="lab" id="13-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El mapa de las clases: elige un problema y suponga una igualdad</h3></div><p class="hint">Elige un problema y mira en qué anillo vive y qué se sabe de él. Después marca igualdades entre clases vecinas, como <span class="math">\text{P} = \text{NP}</span>, y mira cómo se funden los anillos y qué dice cada hipótesis. Marca <span class="math">\text{NL} = \text{P}</span> y <span class="math">\text{P} = \text{NP}</span> y <span class="math">\text{NP} = \text{PSPACE}</span> a la vez, y mira el aviso: es imposible, porque <span class="math">\text{NL} \subsetneq \text{PSPACE}</span>.</p><style>
+[id="13-lab-2"] .l13b-eq{display:flex;flex-wrap:wrap;gap:8px 16px;font:500 .88rem var(--f-display)}
+[id="13-lab-2"] .l13b-eq label{display:flex;gap:6px;align-items:center}
+[id="13-lab-2"] .l13b-sc{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+[id="13-lab-2"] .l13b-sc svg{display:block;width:100%;min-width:560px;height:auto}
+[id="13-lab-2"] .l13b-r{stroke-width:1.6}
+[id="13-lab-2"] .l13b-r.k0{fill:var(--card);stroke:var(--muted)}
+[id="13-lab-2"] .l13b-r.k1{fill:var(--c-enl-s);stroke:var(--c-enl)}
+[id="13-lab-2"] .l13b-r.k2{fill:var(--c-red-s);stroke:var(--c-red)}
+[id="13-lab-2"] .l13b-r.k3{fill:var(--c-apl-s);stroke:var(--c-apl)}
+[id="13-lab-2"] .l13b-r.k4{fill:var(--c-tra-s);stroke:var(--c-tra)}
+[id="13-lab-2"] .l13b-r.k5{fill:var(--c-fis-s);stroke:var(--c-fis)}
+[id="13-lab-2"] .l13b-r.sel{stroke:var(--accent);stroke-width:3.4}
+[id="13-lab-2"] .l13b-r.mal{stroke:var(--warm);stroke-width:3;stroke-dasharray:6 4}
+[id="13-lab-2"] .l13b-nm{font:700 14px var(--f-display);fill:var(--ink)}
+[id="13-lab-2"] .l13b-pil{fill:var(--accent);stroke:none}
+[id="13-lab-2"] .l13b-pt{font:700 12px var(--f-display);fill:var(--card)}
+[id="13-lab-2"] .l13b-fu{font:600 12px var(--f-display);fill:var(--warm)}
+</style>
+<div class="opciones">
+  <label>Problema
+    <select id="l13b-p" aria-label="Problema de ejemplo"></select>
+  </label>
+</div>
+<div class="l13b-eq" role="group" aria-label="Hipótesis: igualar clases vecinas">
+  <label><input type="checkbox" id="l13b-e0"> L = NL</label>
+  <label><input type="checkbox" id="l13b-e1"> NL = P</label>
+  <label><input type="checkbox" id="l13b-e2"> P = NP</label>
+  <label><input type="checkbox" id="l13b-e3"> NP = PSPACE</label>
+  <label><input type="checkbox" id="l13b-e4"> PSPACE = EXPTIME</label>
+</div>
+<div class="l13b-sc"><svg id="l13b-svg" viewBox="0 0 640 470" role="img" aria-label="Las clases L, NL, P, NP, PSPACE y EXPTIME como rectángulos anidados, con el problema elegido en su clase"></svg></div>
+<div class="readout texto" id="l13b-out" aria-live="polite"></div>
+<p class="hint">Sin marcar nada, el mapa es el que se cree: seis clases, cada una dentro de la siguiente. Marca una igualdad para suponer que dos clases vecinas coinciden y mira qué anillos se funden y qué dice cada hipótesis. Dos igualdades están demostradas imposibles, y el laboratorio las marca en rojo.</p></div></section>
+<section><h2>Azar y cuántica: BPP y BQP</h2><div class="analogia"><b>Imagínalo así</b><p>Para estar seguro de algo, preguntas a un perito que acierta dos de cada tres veces. Con una opinión no te fías; con la mayoría de muchos peritos independientes, el error cae rapidísimo.</p></div><div class="prose"><p>Una <b>MT probabilística</b> (<i>probabilistic TM</i>) es una no determinista en la que cada paso elige entre sus dos opciones con probabilidad <span class="math">1/2</span>.</p></div><div class="enunciado enunciado-definicion" id="c13-def-bpp"><p class="enunciado-t"><b>Definición 13.12</b> <span class="nombre">(BPP)</span></p><p><span class="math">\text{BPP}</span> (<i>bounded-error probabilistic polynomial time</i>, tiempo polinomial probabilístico con error acotado; Gill, 1977) es la clase de los lenguajes <span class="math">L</span> con una MT probabilística <span class="math">M</span> de tiempo polinomial tal que: si <span class="math">w \in L</span>, <span class="math">\Pr[M \text{ acepta } w] \ge 2/3</span>; y si <span class="math">w \notin L</span>, <span class="math">\Pr[M \text{ acepta } w] \le 1/3</span>. El error es acotado: el <span class="math">1/3</span> puede ser cualquier constante menor que <span class="math">1/2</span>.</p></div><div class="enunciado enunciado-teorema" id="c13-ampl"><p class="enunciado-t"><b>Teorema 13.13</b> <span class="nombre">(amplificación)</span></p><p>La <b>amplificación</b> (<i>amplification</i>): repetir <span class="math">M</span> <span class="math">k</span> veces de forma independiente y responder con la mayoría reduce el error a <span class="math">e^{-k/18}</span> o menos. Con <span class="math">k = 18\, p(n) \ln 2</span> el error es a lo sumo <span class="math">2^{-p(n)}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-ampl">Teorema 13.13</a></summary><p>La mayoría se equivoca solo si al menos <span class="math">k/2</span> corridas se equivocan, y cada una lo hace con probabilidad a lo sumo <span class="math">1/3</span>. La frecuencia de error tendría que pasar de <span class="math">1/3</span> a <span class="math">1/2</span>, un exceso de <span class="math">1/6</span>. La desigualdad de Hoeffding acota esa probabilidad por <span class="math">e^{-2k(1/6)^2} = e^{-k/18}</span>. Para que valga a lo sumo <span class="math">2^{-p(n)}</span> basta <span class="math">k/18 \ge p(n) \ln 2</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>La cota es holgada. El cálculo exacto con binomiales da 5,6 % de error con 21 corridas, una milésima con 81 y una millonésima con 193; Hoeffding pide 249 para esa millonésima. Por eso la constante <span class="math">1/3</span> es irrelevante.</p></div><figure class="fig fig-esquema" id="13-diagrama-6"><div class="lienzo"><svg viewBox="0 0 880 360" style="min-width:760px" role="img" aria-label="Gráfica con eje vertical logarítmico del error de la mayoría de k corridas independientes de un algoritmo aleatorio que se equivoca con probabilidad 1/3 en cada corrida, para k impar de 1 a 201. La curva verde, el error exacto, cae de 33,3 % con k igual a 1 a 5,6 % con k igual a 21, a casi una milésima con k igual a 81 y a 0,9 millonésimas (9,0 por 10 a la menos 7) con k igual a 193. Una curva punteada gris, la cota de Hoeffding, e elevado a menos k sobre 18, queda siempre por encima: la cota es correcta pero holgada. El error baja exponencialmente con el número de corridas.">
+<text x="16" y="22" class="t t-xs t-b k-red">AMPLIFICAR BPP: EL ERROR DE LA MAYORÍA DE k CORRIDAS, CADA UNA CON ERROR 1/3</text>
+<path d="M90 60.0L790 60.0" class="vida"/>
+<text x="82" y="64.0" class="t t-xs t-mono" text-anchor="end">1</text>
+<path d="M90 94.3L790 94.3" class="vida"/>
+<text x="82" y="98.28571428571428" class="t t-xs t-mono" text-anchor="end">10⁻¹</text>
+<path d="M90 128.6L790 128.6" class="vida"/>
+<text x="82" y="132.57142857142856" class="t t-xs t-mono" text-anchor="end">10⁻²</text>
+<path d="M90 162.9L790 162.9" class="vida"/>
+<text x="82" y="166.85714285714283" class="t t-xs t-mono" text-anchor="end">10⁻³</text>
+<path d="M90 197.1L790 197.1" class="vida"/>
+<text x="82" y="201.14285714285714" class="t t-xs t-mono" text-anchor="end">10⁻⁴</text>
+<path d="M90 231.4L790 231.4" class="vida"/>
+<text x="82" y="235.42857142857144" class="t t-xs t-mono" text-anchor="end">10⁻⁵</text>
+<path d="M90 265.7L790 265.7" class="vida"/>
+<text x="82" y="269.71428571428567" class="t t-xs t-mono" text-anchor="end">10⁻⁶</text>
+<path d="M90 300.0L790 300.0" class="vida"/>
+<text x="82" y="304.0" class="t t-xs t-mono" text-anchor="end">10⁻⁷</text>
+<path d="M90.0 300L90.0 305" class="ln"/>
+<text x="90.0" y="320" class="t t-xs t-mono" text-anchor="middle">0</text>
+<path d="M265.0 300L265.0 305" class="ln"/>
+<text x="265.0" y="320" class="t t-xs t-mono" text-anchor="middle">50</text>
+<path d="M440.0 300L440.0 305" class="ln"/>
+<text x="440.0" y="320" class="t t-xs t-mono" text-anchor="middle">100</text>
+<path d="M615.0 300L615.0 305" class="ln"/>
+<text x="615.0" y="320" class="t t-xs t-mono" text-anchor="middle">150</text>
+<path d="M790.0 300L790.0 305" class="ln"/>
+<text x="790.0" y="320" class="t t-xs t-mono" text-anchor="middle">200</text>
+<text x="440.0" y="344" class="t t-s" text-anchor="middle">número de corridas k (impar)</text>
+<path d="M93.5 60.8 L100.5 62.5 L107.5 64.1 L114.5 65.8 L121.5 67.4 L128.5 69.1 L135.5 70.8 L142.5 72.4 L149.5 74.1 L156.5 75.7 L163.5 77.4 L170.5 79.0 L177.5 80.7 L184.5 82.3 L191.5 84.0 L198.5 85.6 L205.5 87.3 L212.5 89.0 L219.5 90.6 L226.5 92.3 L233.5 93.9 L240.5 95.6 L247.5 97.2 L254.5 98.9 L261.5 100.5 L268.5 102.2 L275.5 103.8 L282.5 105.5 L289.5 107.2 L296.5 108.8 L303.5 110.5 L310.5 112.1 L317.5 113.8 L324.5 115.4 L331.5 117.1 L338.5 118.7 L345.5 120.4 L352.5 122.0 L359.5 123.7 L366.5 125.4 L373.5 127.0 L380.5 128.7 L387.5 130.3 L394.5 132.0 L401.5 133.6 L408.5 135.3 L415.5 136.9 L422.5 138.6 L429.5 140.2 L436.5 141.9 L443.5 143.5 L450.5 145.2 L457.5 146.9 L464.5 148.5 L471.5 150.2 L478.5 151.8 L485.5 153.5 L492.5 155.1 L499.5 156.8 L506.5 158.4 L513.5 160.1 L520.5 161.7 L527.5 163.4 L534.5 165.1 L541.5 166.7 L548.5 168.4 L555.5 170.0 L562.5 171.7 L569.5 173.3 L576.5 175.0 L583.5 176.6 L590.5 178.3 L597.5 179.9 L604.5 181.6 L611.5 183.3 L618.5 184.9 L625.5 186.6 L632.5 188.2 L639.5 189.9 L646.5 191.5 L653.5 193.2 L660.5 194.8 L667.5 196.5 L674.5 198.1 L681.5 199.8 L688.5 201.5 L695.5 203.1 L702.5 204.8 L709.5 206.4 L716.5 208.1 L723.5 209.7 L730.5 211.4 L737.5 213.0 L744.5 214.7 L751.5 216.3 L758.5 218.0 L765.5 219.7 L772.5 221.3 L779.5 223.0 L786.5 224.6 L793.5 226.3" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M93.5 76.4 L100.5 80.1 L107.5 83.2 L114.5 86.1 L121.5 88.8 L128.5 91.3 L135.5 93.8 L142.5 96.2 L149.5 98.5 L156.5 100.8 L163.5 103.0 L170.5 105.2 L177.5 107.4 L184.5 109.5 L191.5 111.7 L198.5 113.8 L205.5 115.9 L212.5 117.9 L219.5 120.0 L226.5 122.0 L233.5 124.1 L240.5 126.1 L247.5 128.1 L254.5 130.1 L261.5 132.1 L268.5 134.1 L275.5 136.1 L282.5 138.1 L289.5 140.0 L296.5 142.0 L303.5 144.0 L310.5 145.9 L317.5 147.9 L324.5 149.8 L331.5 151.7 L338.5 153.7 L345.5 155.6 L352.5 157.5 L359.5 159.4 L366.5 161.4 L373.5 163.3 L380.5 165.2 L387.5 167.1 L394.5 169.0 L401.5 170.9 L408.5 172.8 L415.5 174.7 L422.5 176.6 L429.5 178.5 L436.5 180.3 L443.5 182.2 L450.5 184.1 L457.5 186.0 L464.5 187.9 L471.5 189.7 L478.5 191.6 L485.5 193.5 L492.5 195.3 L499.5 197.2 L506.5 199.1 L513.5 200.9 L520.5 202.8 L527.5 204.7 L534.5 206.5 L541.5 208.4 L548.5 210.2 L555.5 212.1 L562.5 214.0 L569.5 215.8 L576.5 217.7 L583.5 219.5 L590.5 221.4 L597.5 223.2 L604.5 225.0 L611.5 226.9 L618.5 228.7 L625.5 230.6 L632.5 232.4 L639.5 234.3 L646.5 236.1 L653.5 237.9 L660.5 239.8 L667.5 241.6 L674.5 243.4 L681.5 245.3 L688.5 247.1 L695.5 248.9 L702.5 250.8 L709.5 252.6 L716.5 254.4 L723.5 256.3 L730.5 258.1 L737.5 259.9 L744.5 261.8 L751.5 263.6 L758.5 265.4 L765.5 267.2 L772.5 269.1 L779.5 270.9 L786.5 272.7 L793.5 274.5" fill="none" stroke="var(--c-enl)" stroke-width="3"/>
+<circle cx="93.5" cy="76.4" r="4" fill="var(--c-enl)"/>
+<circle cx="163.5" cy="103.0" r="4" fill="var(--c-enl)"/>
+<text x="173.5" y="122.9931106282489" class="t t-xs t-b t-mono" text-anchor="start">k = 21: 5,6 %</text>
+<circle cx="373.5" cy="163.3" r="4" fill="var(--c-enl)"/>
+<text x="365.5" y="181.26704997733964" class="t t-xs t-b t-mono" text-anchor="end">k = 81: 9,7·10⁻⁴</text>
+<circle cx="765.5" cy="267.2" r="4" fill="var(--c-enl)"/>
+<text x="757.5" y="285.2379798344793" class="t t-xs t-b t-mono" text-anchor="end">k = 193: 9,0·10⁻⁷</text>
+<path d="M620 80L650 80" fill="none" stroke="var(--c-enl)" stroke-width="3"/>
+<text x="658" y="84" class="t t-s">error exacto (suma de binomiales)</text>
+<path d="M620 100L650 100" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="658" y="104" class="t t-s">cota de Hoeffding, e^(−k/18)</text>
+</svg></div><figcaption><b>El voto de la mayoría.</b> Error de la mayoría de <span class="math">k</span> corridas independientes, cada una con error <span class="math">1/3</span>, en escala logarítmica, para <span class="math">k</span> impar de 1 a 201. La curva verde es el error exacto (suma de binomiales): 5,6 % con <span class="math">k = 21</span>, unas <span class="math">10^{-3}</span> con 81 y <span class="math">9{,}0 \cdot 10^{-7}</span> con 193. La curva punteada es la cota de Hoeffding <span class="math">e^{-k/18}</span>, que queda por encima.</figcaption></figure><div class="prose"><p>Hay dos relaciones fáciles. <span class="math">\text{P} \subseteq \text{BPP}</span>. Y <span class="math">\text{BPP} \subseteq \text{PSPACE}</span>: una máquina determinista recorre las <span class="math">2^r</span> cadenas de monedas que usa <span class="math">M</span>, reutilizando el espacio, cuenta con <span class="math">r + 1</span> bits las que aceptan y acepta si son al menos <span class="math">\tfrac{2}{3} 2^r</span>. Se sabe más: <span class="math">\text{BPP} \subseteq \text{P/poly}</span> (Adleman, 1978; P/poly, <i>polynomial advice</i>: circuitos de tamaño polinomial, uno por largo de entrada), y está en el segundo nivel de la <b>jerarquía polinomial</b> (<i>polynomial hierarchy</i>: la torre entre NP y PSPACE que alterna <span class="math">\exists</span> y <span class="math">\forall</span>; Sipser, Gács y Lautemann, 1983).</p><p>Dos ejemplos de azar útil. <b>Freivalds</b> (1977) verifica si <span class="math">AB = C</span> sin multiplicar: compara <span class="math">A(Br)</span> con <span class="math">Cr</span> para un vector <span class="math">r</span> de ceros y unos al azar, en <span class="math">O(n^2)</span>; si <span class="math">AB \ne C</span>, se equivoca con probabilidad a lo sumo <span class="math">1/2</span> por ronda. <b>Miller y Rabin</b> (1976 y 1980) deciden si un número es primo sorteando bases que buscan un testigo de que es compuesto; un compuesto engaña a una base con probabilidad a lo sumo <span class="math">1/4</span>. Agrawal, Kayal y Saxena probaron en 2002 que <span class="math">\text{PRIMES} \in \text{P}</span>, y se cree que <span class="math">\text{P} = \text{BPP}</span> (Impagliazzo y Wigderson, 1997).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El azar a medida: Freivalds, el voto de la mayoría y Miller-Rabin</h3></div><p>Vas a medir cuántas veces Freivalds deja pasar un producto de matrices mal hecho, a comparar el error exacto del voto de la mayoría con el de la figura, y a probar Miller-Rabin sobre primos, compuestos y un número de Carmichael. Usa la carpeta <code>teoria</code> y su entorno virtual.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>c13_azar.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El azar como herramienta: Freivalds, el voto de la mayoría y Miller-Rabin.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c13_azar.py</span>
+<span class="ln">"""</span>
+<span class="ln">import random</span>
+<span class="ln">import sys</span>
+<span class="ln">from math import comb</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln">random.seed(13)</span>
+<span class="ln"></span>
+<span class="ln"># 1. Freivalds: ¿A·B = C? Se compara A(Br) con Cr para un vector r de ceros y unos</span>
+<span class="ln">N = 60</span>
+<span class="ln">A = [[random.randint(0, 9) for _ in range(N)] for _ in range(N)]</span>
+<span class="ln">B = [[random.randint(0, 9) for _ in range(N)] for _ in range(N)]</span>
+<span class="ln">C = [[sum(A[i][k] * B[k][j] for k in range(N)) for j in range(N)] for i in range(N)]</span>
+<span class="ln">C[17][42] += 1                                     # un solo elemento equivocado</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def por_vector(M, v):</span>
+<span class="ln">    return [sum(f[j] * v[j] for j in range(N)) for f in M]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def una_ronda():</span>
+<span class="ln">    r = [random.randint(0, 1) for _ in range(N)]</span>
+<span class="ln">    return por_vector(A, por_vector(B, r)) == por_vector(C, r)   # True = «parece bien»</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">PRUEBAS = 4000</span>
+<span class="ln">for rondas in (1, 3, 10):</span>
+<span class="ln">    engaño = sum(all(una_ronda() for _ in range(rondas)) for _ in range(PRUEBAS))</span>
+<span class="ln">    print(f"Freivalds, {rondas:2d} ronda(s): no detecta el error en {engaño / PRUEBAS:.4f} de las veces "</span>
+<span class="ln">          f"(teoría: {0.5 ** rondas:.4f})")</span>
+<span class="ln"></span>
+<span class="ln"># 2. Amplificación: el voto de la mayoría de k corridas, cada una con error 1/3</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def error_exacto(k, p=1 / 3):</span>
+<span class="ln">    return sum(comb(k, j) * p ** j * (1 - p) ** (k - j) for j in range(k // 2 + 1, k + 1))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for k in (1, 3, 11, 21, 81, 193):</span>
+<span class="ln">    print(f"mayoría de {k:3d} corridas: error exacto {error_exacto(k):.2e}")</span>
+<span class="ln"></span>
+<span class="ln"># 3. Miller-Rabin: primalidad con azar</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def miller_rabin(n, rondas=20):</span>
+<span class="ln">    if n &lt; 4:</span>
+<span class="ln">        return n in (2, 3)</span>
+<span class="ln">    if n % 2 == 0:</span>
+<span class="ln">        return False</span>
+<span class="ln">    d, s = n - 1, 0</span>
+<span class="ln">    while d % 2 == 0:</span>
+<span class="ln">        d //= 2</span>
+<span class="ln">        s += 1</span>
+<span class="ln">    for _ in range(rondas):</span>
+<span class="ln">        a = random.randrange(2, n - 1)</span>
+<span class="ln">        x = pow(a, d, n)</span>
+<span class="ln">        if x in (1, n - 1):</span>
+<span class="ln">            continue</span>
+<span class="ln">        for _ in range(s - 1):</span>
+<span class="ln">            x = x * x % n</span>
+<span class="ln">            if x == n - 1:</span>
+<span class="ln">                break</span>
+<span class="ln">        else:</span>
+<span class="ln">            return False                           # a es un testigo: n es compuesto seguro</span>
+<span class="ln">    return True                                    # «probablemente primo»</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for n in (1009, 1022117, 561, 2 ** 61 - 1, (2 ** 61 - 1) * 1009):</span>
+<span class="ln">    # 561 = 3·11·17 es un número de Carmichael: engaña al test de Fermat, no al de Miller-Rabin</span>
+<span class="ln">    print(f"{n}: {'probablemente primo' if miller_rabin(n) else 'compuesto'}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 73 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c13_azar.py</code>.</span></li><li><span>Cambia el <code>10</code> de <code>(1, 3, 10)</code> por <code>20</code> y <code>PRUEBAS</code> por <code>20000</code>, y vuelve a correrlo.</span></li></ol><p><b>Qué observar:</b> con un solo elemento equivocado, Freivalds deja pasar el error casi la mitad de las veces con una ronda (0,4880 en nuestra corrida, contra 0,5 de la teoría), alrededor de 1/8 con tres y casi nunca con diez. El voto de la mayoría reproduce la figura: 5,57e-02 con 21 corridas, 9,73e-04 con 81 y 9,03e-07 con 193. En Miller-Rabin, <span class="math">1009</span> y <span class="math">2^{61} - 1</span> son primos y los otros tres, compuestos.</p></div><div class="prose"><p>La otra clase usa <b>circuitos cuánticos</b> (<i>quantum circuits</i>). <span class="math">\text{BQP}</span> (<i>bounded-error quantum polynomial time</i>, tiempo polinomial cuántico con error acotado; Bernstein y Vazirani, 1993) son los lenguajes que decide, con error a lo sumo <span class="math">1/3</span>, una familia uniforme de circuitos cuánticos de tamaño polinomial. Se sabe que <span class="math">\text{P} \subseteq \text{BPP} \subseteq \text{BQP} \subseteq \text{PSPACE}</span>, y la última inclusión repite la moraleja: las amplitudes se calculan sumando sobre todos los caminos, de a uno, reutilizando la memoria. El algoritmo de Shor (1994) pone la factorización en BQP; no se sabe si está en P o en BPP, y tampoco se cree NP-completa. Los circuitos están en <a href="https://aaramirez.github.io/computacion-cuantica/temario.html" target="_blank" rel="noopener">Computación cuántica</a>.</p></div></section>
+<section><h2>Funciones de un solo sentido: la complejidad como base de la criptografía</h2><div class="analogia"><b>Imagínalo así</b><p>Mezclar pintura. Mezclar rojo con azul toma segundos; separar el morado en sus dos colores, nadie sabe. La criptografía necesita operaciones así: fáciles de hacer y difíciles de deshacer, salvo para quien tiene la llave.</p></div><div class="prose"><p>Multiplicar <span class="math">1009 \times 1013</span> da <span class="math">1.022.117</span> al instante. Deshacerlo a mano exige probar divisores hasta unos 1.011. Con números de 2.048 bits la multiplicación sigue siendo instantánea y la mejor factorización conocida es subexponencial, inalcanzable (el récord público es RSA-250, de 829 bits, factorizado en 2020 con enorme esfuerzo de cómputo).</p></div><div class="enunciado enunciado-definicion" id="c13-def-owf"><p class="enunciado-t"><b>Definición 13.14</b> <span class="nombre">(función de un solo sentido)</span></p><p>Una función <span class="math">f</span> que conserva el largo (<span class="math">|f(x)| = |x|</span>) es de <b>un solo sentido</b> (<i>one-way function</i>) si se calcula en tiempo polinomial y ningún algoritmo probabilístico de tiempo polinomial la invierte con probabilidad no despreciable: para todo <span class="math">A</span> y todo polinomio <span class="math">p</span>, y <span class="math">n</span> grande, con <span class="math">x</span> al azar de largo <span class="math">n</span>, <span class="math">\Pr[f(A(f(x))) = f(x)] &lt; 1/p(n)</span>.</p></div><div class="enunciado enunciado-teorema" id="c13-owf"><p class="enunciado-t"><b>Teorema 13.15</b> <span class="nombre">(un solo sentido exige P ≠ NP)</span></p><p>Si <span class="math">\text{P} = \text{NP}</span>, no existen funciones de un solo sentido.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c13-owf">Teorema 13.15</a></summary><p>Sea <span class="math">f</span> calculable en tiempo polinomial y que conserva el largo, y sea <span class="math">B = \{\langle y, u \rangle : \exists x \text{ con prefijo } u \text{ tal que } f(x) = y\}</span>. <span class="math">B \in \text{NP}</span>: el certificado es <span class="math">x</span>, y se verifica calculando <span class="math">f(x)</span>. Si <span class="math">\text{P} = \text{NP}</span>, hay un algoritmo determinista polinomial <span class="math">D</span> para <span class="math">B</span>. Para invertir <span class="math">y = f(x_0)</span>: se empieza con <span class="math">u = \varepsilon</span> y, para <span class="math">i = 1, \ldots, n</span>, se pone <span class="math">u := u0</span> si <span class="math">D</span> acepta <span class="math">\langle y, u0 \rangle</span>, y <span class="math">u := u1</span> si no. El invariante es «existe <span class="math">x</span> con prefijo <span class="math">u</span> y <span class="math">f(x) = y</span>»: vale al inicio porque <span class="math">y</span> está en la imagen, y se conserva en cada paso, porque si ningún <span class="math">x</span> empieza con <span class="math">u0</span>, alguno empieza con <span class="math">u1</span>. Al final, <span class="math">f(u) = y</span>. Son <span class="math">n</span> llamadas a <span class="math">D</span>, y el algoritmo invierte <span class="math">f</span> con probabilidad 1. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Por contrarrecíproca, si existe una función de un solo sentido, entonces <span class="math">\text{P} \ne \text{NP}</span>. La implicación contraria no se conoce: P frente a NP habla del peor caso, y una función de un solo sentido debe ser difícil de invertir en <b>casi todas</b> las entradas. Russell Impagliazzo (1995) ordenó las posibilidades en cinco «mundos», de uno donde <span class="math">\text{P} = \text{NP}</span> y no hay criptografía a uno con funciones de un solo sentido y clave pública.</p><p>Ninguna función de un solo sentido está demostrada. Hay candidatas: la multiplicación de primos (invertirla es factorizar), la exponenciación modular (el logaritmo discreto) y las <b>funciones de hash</b> (<i>hash functions</i>: resumen un mensaje de cualquier largo en una cadena de largo fijo). La factorización, como problema de decisión, está en <span class="math">\text{NP} \cap \text{coNP}</span>, así que casi nadie cree que sea NP-completa. Y una candidata puede caer: en 2017 se publicó la primera colisión de SHA-1. La criptografía vive de una suposición de complejidad, y se desarrolla en <a href="https://aaramirez.github.io/criptografia/temario.html" target="_blank" rel="noopener">Criptografía</a>.</p></div><div class="caso"><b>Un caso real</b><p>Cuando una biblioteca criptográfica genera una clave RSA, sortea un número impar de 1.024 bits y comprueba si es primo con Miller-Rabin, varias rondas. Es un algoritmo de BPP: si responde «compuesto», es seguro; si responde «primo», puede equivocarse con probabilidad a lo sumo <span class="math">4^{-k}</span> tras <span class="math">k</span> rondas. AKS es determinista pero más lenta: el azar con error controlado es, en la práctica, igual de confiable.</p></div><div class="ml"><b>En la práctica</b><p><b>PSPACE donde no se ve.</b> Verificar que un sistema cumple una propiedad temporal (la <b>verificación de modelos</b> (<i>model checking</i>: comprobar automáticamente que un modelo cumple una propiedad) para LTL, <i>linear temporal logic</i> o lógica temporal lineal, de <a href="https://aaramirez.github.io/logica-simbolica/12-verificacion-de-modelos.html" target="_blank" rel="noopener">Lógica simbólica</a>) es PSPACE-completo (Sistla y Clarke, 1985): <span class="math">n</span> bits dan <span class="math">2^n</span> estados, pero se recorren guardando solo la traza actual. Comparar dos expresiones regulares o dos AFN también es PSPACE-completo. Los solucionadores de QBF resuelven instancias reales, sin garantía en el peor caso.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c13-ejr-1"><p class="enunciado-t"><b>Ejercicio 13.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Describe una máquina de memoria logarítmica que reconozca PAREN y calcula cuántos bits usa con una entrada de largo 1.000.</p></div><details class="pista"><summary>Pista</summary><p>Un contador de profundidad y la posición del cabezal en la entrada.</p></details><details class="solucion"><summary>Solución</summary><p>Un contador <span class="math">d</span> empieza en 0. Con <code>(</code>, <span class="math">d := d + 1</span>; con <code>)</code>, si <span class="math">d = 0</span> rechaza y si no <span class="math">d := d - 1</span>. Al terminar, acepta si y solo si <span class="math">d = 0</span>. El contador nunca pasa de <span class="math">n = 1.000</span>, que cabe en 10 bits (<span class="math">2^{10} = 1.024</span>), y la posición del cabezal, otros 10: unos 20 bits frente a 1.000 símbolos.</p></details><div class="ejercicio" id="c13-ejr-2"><p class="enunciado-t"><b>Ejercicio 13.2</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Evalúa <span class="math">\forall x\, \exists y\ (x \ne y)</span> y <span class="math">\exists y\, \forall x\ (x \ne y)</span> con el algoritmo recursivo y di quién tiene estrategia ganadora en cada una.</p></div><details class="pista"><summary>Pista</summary><p>Dibuja el árbol de dos niveles y marca cada hoja con el valor de <span class="math">x \ne y</span>.</p></details><details class="solucion"><summary>Solución</summary><p>En la primera, con <span class="math">x = 0</span> gana <span class="math">y = 1</span> y con <span class="math">x = 1</span> gana <span class="math">y = 0</span>: las dos ramas valen 1, es verdadera y gana <span class="math">\exists</span>, que responde después de ver a <span class="math">\forall</span>. En la segunda, con <span class="math">y = 0</span> el jugador <span class="math">\forall</span> elige <span class="math">x = 0</span>, y con <span class="math">y = 1</span> elige <span class="math">x = 1</span>: las dos ramas valen 0, es falsa y gana <span class="math">\forall</span>.</p></details><div class="ejercicio" id="c13-ejr-3"><p class="enunciado-t"><b>Ejercicio 13.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Con error <span class="math">1/3</span> por corrida, calcula el error exacto de la mayoría de 3 corridas y cuántas corridas pide la cota <span class="math">e^{-k/18}</span> para llegar a <span class="math">10^{-6}</span>.</p></div><details class="pista"><summary>Pista</summary><p>La mayoría de 3 se equivoca si fallan 2 o 3. Para la cota, despeja <span class="math">k</span> en <span class="math">e^{-k/18} \le 10^{-6}</span>.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">3 \cdot (1/3)^2 (2/3) + (1/3)^3 = 7/27 \approx 0{,}259</span>. Para la cota, <span class="math">k \ge 18 \ln 10^6 \approx 248{,}7</span>, es decir 249; el cálculo exacto dice que bastan 193.</p></details><div class="ejercicio" id="c13-ejr-4"><p class="enunciado-t"><b>Ejercicio 13.4</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Usa Savitch y el teorema de jerarquía de espacio para probar <span class="math">\text{NL} \ne \text{PSPACE}</span>. ¿Se sigue <span class="math">\text{L} \ne \text{NL}</span>?</p></div><details class="pista"><summary>Pista</summary><p>Encadena <span class="math">\text{NL} \subseteq \text{SPACE}(\log^2 n)</span> con una inclusión estricta entre dos espacios polinomiales.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">\text{NL} \subseteq \text{SPACE}(\log^2 n) \subseteq \text{SPACE}(n) \subsetneq \text{SPACE}(n^2) \subseteq \text{PSPACE}</span>, donde la inclusión estricta es la jerarquía (<span class="math">n = o(n^2)</span>, y <span class="math">n^2</span> es construible). Si <span class="math">\text{NL} = \text{PSPACE}</span>, entonces <span class="math">\text{SPACE}(n^2) \subseteq \text{NL} \subseteq \text{SPACE}(n)</span>, y se contradice la jerarquía. De ahí no se sigue <span class="math">\text{L} \ne \text{NL}</span>: sigue abierto, y Reingold (2005) probó algo distinto: que la conexidad en grafos <b>no dirigidos</b> está en L, lo que no decide <span class="math">\text{L} = \text{NL}</span>.</p></details><div class="ejercicio" id="c13-ejr-5"><p class="enunciado-t"><b>Ejercicio 13.5</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que si <span class="math">\text{NP} = \text{PSPACE}</span>, entonces <span class="math">\text{NP} = \text{coNP}</span>.</p></div><details class="pista"><summary>Pista</summary><p>¿Está PSPACE cerrada bajo complemento?</p></details><details class="solucion"><summary>Solución</summary><p>Dada una máquina determinista de espacio polinomial que decide <span class="math">L</span>, la que invierte su respuesta decide <span class="math">\overline{L}</span> con el mismo espacio: <span class="math">\text{PSPACE} = \text{coPSPACE}</span>. Si <span class="math">\text{NP} = \text{PSPACE}</span>, al tomar complementos, <span class="math">\text{coNP} = \text{coPSPACE} = \text{PSPACE} = \text{NP}</span>.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>El espacio se mide con la memoria de trabajo y se reutiliza: SAT cabe en espacio lineal aunque pruebe <span class="math">2^n</span> asignaciones, y por eso <span class="math">\text{NP} \subseteq \text{PSPACE}</span>. De ahí sale lo demás: Savitch (las dos mitades de un camino comparten la pizarra) hace que adivinar cueste un cuadrado; TQBF, el juego de dos jugadores, es PSPACE-completo; con memoria logarítmica caben los contadores y la alcanzabilidad dirigida, y <span class="math">\text{NL} = \text{coNL}</span>. Los teoremas de jerarquía fijan las dos separaciones que demostramos, <span class="math">\text{NL} \subsetneq \text{PSPACE}</span> (y de ahí <span class="math">\text{L} \subsetneq \text{PSPACE}</span>) y <span class="math">\text{P} \subsetneq \text{EXPTIME}</span>. BPP y BQP caben en PSPACE por el mismo recorrido, y las funciones de un solo sentido, base de la criptografía, solo existen si <span class="math">\text{P} \ne \text{NP}</span>.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué SAT está en espacio lineal si prueba <span class="math">2^n</span> asignaciones?</summary><p>Porque las prueba una tras otra en las mismas <span class="math">n</span> casillas, como un contador que se reescribe. El tiempo es <span class="math">2^n</span>; el espacio, <span class="math">O(n)</span>.</p></details><details><summary>¿Cuántos niveles tiene la recursión de Savitch y qué guarda cada uno?</summary><p><span class="math">d f(n)</span> niveles, porque <span class="math">t</span> se divide a la mitad en cada uno. Cada nivel guarda <span class="math">c_1</span>, <span class="math">c_2</span>, <span class="math">t</span> y la configuración del medio <span class="math">c_m</span>, en <span class="math">O(f(n))</span> casillas: en total <span class="math">O(f(n)^2)</span>.</p></details><details><summary>¿Por qué TQBF es un juego de dos jugadores?</summary><p>Cada <span class="math">\exists</span> es una jugada de quien quiere la fórmula verdadera y cada <span class="math">\forall</span>, de quien la quiere falsa. La QBF es verdadera si y solo si el primero tiene una estrategia ganadora.</p></details><details><summary>¿Qué demuestran juntos Savitch y la jerarquía de espacio?</summary><p><span class="math">\text{NL} \subsetneq \text{PSPACE}</span>, una de las dos separaciones que demostramos (la otra es <span class="math">\text{P} \subsetneq \text{EXPTIME}</span>).</p></details><details><summary>¿Por qué la constante <span class="math">1/3</span> de BPP no importa?</summary><p>Porque repetir y votar baja el error como <span class="math">e^{-k/18}</span>: cualquier error constante menor que <span class="math">1/2</span> llega a <span class="math">2^{-p(n)}</span> con polinomio de repeticiones.</p></details><details><summary>¿Qué pasa con las funciones de un solo sentido si <span class="math">\text{P} = \text{NP}</span>?</summary><p>No existen: invertir es un problema de búsqueda en NP y se resuelve bit a bit con un decisor del lenguaje de prefijos.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la jerarquía polinomial y qué lugar ocupa entre NP y PSPACE?<small>Pista: busca «polynomial hierarchy Stockmeyer sigma_2 pi_2 alternating quantifiers».</small></li><li>¿Por qué el primer jugador gana siempre en Hex, aunque nadie sepa cómo?<small>Pista: busca «Hex strategy stealing argument John Nash».</small></li><li>¿Qué es la clase NC de la computación paralela y qué relación tiene con L y con P?<small>Pista: busca «NC complexity class parallel P-complete problems».</small></li><li>¿Por qué IP = PSPACE: qué es una prueba interactiva?<small>Pista: busca «IP = PSPACE Shamir interactive proofs».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://complexityzoo.net/Complexity_Zoo" target="_blank" rel="noopener">Complexity Zoo <small>el catálogo de las clases de complejidad, con sus inclusiones conocidas, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Savitch%27s_theorem" target="_blank" rel="noopener">Teorema de Savitch <small>el enunciado y la demostración, en inglés</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Immerman%E2%80%93Szelepcs%C3%A9nyi_theorem" target="_blank" rel="noopener">Teorema de Immerman-Szelepcsényi <small><span class="math">\text{NL} = \text{coNL}</span> y la técnica del conteo inductivo, en inglés</small></a><a class="vid" href="https://theory.cs.princeton.edu/complexity/" target="_blank" rel="noopener">Computational Complexity: A Modern Approach <small>el libro de Arora y Barak, con el borrador completo en línea, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="13-lab-1"]');
+  const q=s=>raiz.querySelector(s);
+  const NS='http://www.w3.org/2000/svg',N=4,SUB=['₁','₂','₃','₄'];
+  const MAT={
+    mixta:[[1,2,-3],[-1,3,4],[-2,-4,3],[1,-3,-4],[2,3,4]],
+    parejas:[[-1,2],[1,-2],[-3,4],[3,-4]],
+    distinto:[[1,2],[-1,-2],[3,4],[-3,-4]],
+    cadena:[[1,2],[-2,3],[-3,4],[-1,-4]]
+  };
+  let cnf,pref,yo,asg,aviso,memo,ventaja;
+  const lit=l=>(l<0?'¬':'')+'x'+SUB[Math.abs(l)-1];
+  const cum=a=>cnf.every(c=>c.some(l=>(a[Math.abs(l)-1]===1)===(l>0)));
+  function val(a){
+    const k=a.join('');
+    if(memo[k]!==undefined)return memo[k];
+    let r;
+    if(a.length===N)r=cum(a)?1:0;
+    else{const h0=val(a.concat(0)),h1=val(a.concat(1));r=pref[a.length]==='E'?(h0||h1?1:0):(h0&&h1?1:0);}
+    return memo[k]=r;
+  }
+  function recorre(){
+    const c={n:0,h:0};
+    (function rec(a){
+      c.n++;c.h=Math.max(c.h,a.length);
+      if(a.length===N)return cum(a)?1:0;
+      const v0=rec(a.concat(0));
+      if(pref[a.length]==='E'&&v0)return 1;
+      if(pref[a.length]==='A'&&!v0)return 0;
+      return rec(a.concat(1));
+    })([]);
+    return c;
+  }
+  const gana=a=>(yo==='E')===(val(a)===1);
+  function lee(){
+    cnf=MAT[q('#l13a-mat').value];yo=q('#l13a-rol').value;
+    pref=[0,1,2,3].map(i=>q('#l13a-q'+i).value);memo={};
+  }
+  function nuevo(){
+    lee();asg=[];aviso='';ventaja=gana([]);
+    maquina();pintar();
+  }
+  function maquina(){
+    while(asg.length<N&&pref[asg.length]!==yo){
+      const e=pref[asg.length]==='E';
+      let v=0;
+      const a0=val(asg.concat(0)),a1=val(asg.concat(1));
+      if(e)v=a0===1?0:(a1===1?1:0);else v=a0===0?0:(a1===0?1:0);
+      asg.push(v);
+      aviso+=' La máquina ('+(e?'∃':'∀')+') eligió x'+SUB[asg.length-1]+' = '+v+'.';
+    }
+  }
+  function mover(v){
+    if(asg.length>=N||pref[asg.length]!==yo)return;
+    const i=asg.length;
+    aviso=' Elegiste x'+SUB[i]+' = '+v+'.';
+    const antes=gana(asg);asg.push(v);
+    if(antes&&!gana(asg))aviso+=' Esa jugada tiró tu estrategia ganadora: desde aquí la máquina, jugando bien, gana.';
+    else if(!antes&&gana(asg))aviso+=' La máquina se equivocaría aquí, pero juega perfecto: no debería pasar.';
+    maquina();pintar();
+  }
+  function nodo(tag,att,padre){const e=document.createElementNS(NS,tag);for(const k in att)e.setAttribute(k,att[k]);padre.appendChild(e);return e;}
+  function arbol(){
+    const svg=q('#l13a-svg');svg.innerHTML='';
+    const fin=asg.length===N,ver=q('#l13a-ver').checked||fin;
+    const pos=k=>{const d=k.length,idx=k?parseInt(k,2):0;return [(idx+.5)*660/Math.pow(2,d),34+d*68];};
+    const enRuta=k=>asg.join('').startsWith(k);
+    function aristas(k){
+      if(k.length===N)return;
+      const [x,y]=pos(k);
+      for(const v of [0,1]){
+        const h=k+v,[hx,hy]=pos(h);
+        nodo('path',{d:'M'+x+' '+(y+(k.length===N?0:17))+'L'+hx+' '+(hy-(h.length===N?13:17)),class:'l13a-e'+(enRuta(h)&&asg.join('').length>=h.length?' p':'')},svg);
+        aristas(h);
+      }
+    }
+    aristas('');
+    function nodos(k){
+      const [x,y]=pos(k),a=k.split('').filter(c=>c!=='').map(Number),vv=val(a);
+      if(k.length===N){
+        nodo('rect',{x:x-14,y:y-13,width:28,height:26,rx:5,class:'l13a-f'+(ver?' v'+vv:'')},svg);
+        const t=nodo('text',{x:x,y:y+5,class:'l13a-tx'},svg);t.textContent=vv;
+        return;
+      }
+      const e=pref[k.length];
+      nodo('circle',{cx:x,cy:y,r:17,class:'l13a-n '+e+(ver?' v'+vv:'')},svg);
+      const t=nodo('text',{x:x,y:y+4,class:'l13a-tx'},svg);t.textContent=(e==='E'?'∃':'∀')+'x'+SUB[k.length];
+      nodos(k+'0');nodos(k+'1');
+    }
+    nodos('');
+    const r=asg.join(''),[hx,hy]=pos(r);
+    if(r.length<N)nodo('circle',{cx:hx,cy:hy,r:23,class:'l13a-h'},svg);
+    else nodo('rect',{x:hx-19,y:hy-18,width:38,height:36,rx:7,class:'l13a-h'},svg);
+  }
+  function pintar(){
+    q('#l13a-mat-txt').textContent='∃/∀ en este orden: '+pref.map((p,i)=>(p==='E'?'∃':'∀')+'x'+SUB[i]).join(' ')+'   ·   φ = '+cnf.map(c=>'('+c.map(lit).join(' ∨ ')+')').join(' ∧ ');
+    const fin=asg.length===N,turno=!fin&&pref[asg.length]===yo;
+    q('#l13a-b0').hidden=!turno;q('#l13a-b1').hidden=!turno;
+    if(turno){q('#l13a-b0').textContent='x'+SUB[asg.length]+' = 0';q('#l13a-b1').textContent='x'+SUB[asg.length]+' = 1';}
+    arbol();
+    const v=val([]),c=recorre();
+    let m='<span class="'+(v?'ok':'warn')+'">La fórmula cuantificada es '+(v?'VERDADERA: el jugador ∃ tiene una estrategia ganadora.':'FALSA: el jugador ∀ tiene una estrategia ganadora.')+'</span>';
+    if(fin){
+      const ok=cum(asg),yoG=(yo==='E')===ok;
+      m+='<span>'+aviso.trim()+'</span><span class="'+(yoG?'ok':'warn')+'">Fin de la partida: la matriz queda '+(ok?'verdadera, gana ∃':'falsa, gana ∀')+'. '+(yoG?'Ganaste.':'Perdiste.')+(!yoG&&ventaja?' Tu papel tenía estrategia ganadora desde el principio: prueba otra jugada.':'')+(!yoG&&!ventaja?' Con juego perfecto de la máquina, tu papel no podía ganar con estos cuantificadores: cambia el orden o la matriz.':'')+'</span>';
+    }else{
+      m+='<span>'+(aviso.trim()||'Empieza la partida.')+' Te toca elegir x'+SUB[asg.length]+' como '+(yo==='E'?'∃':'∀')+'.</span>';
+      m+='<span>'+(ventaja?'Desde el inicio, tu papel tiene estrategia ganadora.':'Desde el inicio, tu papel no tiene estrategia ganadora: la máquina gana si juega bien.')+'</span>';
+    }
+    m+='<span>El algoritmo recursivo visita '+c.n+' de 31 nodos y su pila llega a '+c.h+' niveles (= n). Con n variables, el tiempo puede ser 2ⁿ y la memoria sigue siendo n.</span>';
+    q('#l13a-out').innerHTML=m;
+  }
+  ['#l13a-mat','#l13a-rol','#l13a-q0','#l13a-q1','#l13a-q2','#l13a-q3'].forEach(s=>q(s).addEventListener('change',nuevo));
+  q('#l13a-ver').addEventListener('change',pintar);
+  q('#l13a-rei').addEventListener('click',nuevo);
+  q('#l13a-b0').addEventListener('click',()=>mover(0));
+  q('#l13a-b1').addEventListener('click',()=>mover(1));
+  nuevo();
+})();
+</script>
+<script>
+(function(){
+  const raiz=document.querySelector('[id="13-lab-2"]');
+  const q=s=>raiz.querySelector(s);
+  const NS='http://www.w3.org/2000/svg';
+  const CL=['L','NL','P','NP','PSPACE','EXPTIME'];
+  const PROB=[
+    {n:'PAREN (paréntesis balanceados)',c:'PAREN',k:0,t:'Basta un contador de profundidad: a lo sumo n/2, es decir log n bits. Ya está en L, y por el capítulo 7 ni siquiera es regular.'},
+    {n:'aⁿbⁿcⁿ',c:'aⁿbⁿcⁿ',k:0,t:'Dos contadores binarios que comparan las tres rachas. Ni siquiera es libre de contexto (capítulo 7) y cabe en memoria logarítmica.'},
+    {n:'Conexidad de las avenidas de Ciudad Ejemplo (no dirigido)',c:'conexidad',k:0,t:'Está en L por el teorema de Reingold (2005): el camino en un grafo no dirigido se encuentra con memoria logarítmica.'},
+    {n:'CAMINO en un grafo dirigido',c:'CAMINO',k:1,t:'NL-completo: se adivina el camino nodo a nodo guardando solo el nodo actual y un contador. Si estuviera en L, se tendría L = NL.'},
+    {n:'2-SAT',c:'2-SAT',k:1,t:'NL-completo (y, como NL = coNL, también su complemento). Cada cláusula de dos literales es una pareja de implicaciones, es decir, aristas de un grafo.'},
+    {n:'Pertenencia a una gramática libre de contexto (CYK)',c:'CYK',k:2,t:'Está en P (algoritmo CYK, O(n³)). No se sabe si cabe en NL.'},
+    {n:'Valor de un circuito booleano',c:'circuito',k:2,t:'P-completo (Ladner, 1975): si estuviera en NL, se tendría NL = P.'},
+    {n:'SAT',c:'SAT',k:3,t:'NP-completo (Cook-Levin). Cabe en espacio lineal, y por eso NP ⊆ PSPACE.'},
+    {n:'Ciclo hamiltoniano de Ciudad Ejemplo',c:'HAMPATH',k:3,t:'NP-completo: el certificado es el recorrido. Ciudad Ejemplo tiene 9 ciclos y el mejor mide 26 km.'},
+    {n:'Factorización (versión de decisión)',c:'factorizar',k:3,t:'Está en NP y en coNP, por eso casi nadie cree que sea NP-completo. Tampoco se sabe si está en P: de eso depende la criptografía de clave pública.'},
+    {n:'TQBF (fórmulas booleanas cuantificadas)',c:'TQBF',k:4,t:'PSPACE-completo: es el juego de dos jugadores de la sección 3. Si estuviera en NP, se tendría NP = PSPACE.'},
+    {n:'Equivalencia de dos autómatas finitos no deterministas',c:'equiv. AFN',k:4,t:'PSPACE-completo (Stockmeyer y Meyer, 1973): el AFD tendría 2ⁿ estados, pero se recorren de a uno, sin guardarlos.'},
+    {n:'Ajedrez de n × n (posición ganadora)',c:'ajedrez n×n',k:5,t:'EXPTIME-completo (Fraenkel y Lichtenstein, 1981). Por el teorema de jerarquía temporal no está en P.'},
+    {n:'El problema de la parada',c:'PARADA',k:-1,t:'Está fuera de todo el mapa: es indecidible (capítulo 9). Ninguna cantidad de tiempo ni de espacio lo resuelve.'}
+  ];
+  const NOTA=[
+    'Reingold (2005) mostró que el camino en grafos no dirigidos cabe en L. Para grafos dirigidos, L = NL sigue abierto.',
+    'Todo problema de P cabría en memoria logarítmica con adivinanza. El valor de un circuito sería tan fácil como una búsqueda de camino.',
+    'SAT, clique y ciclo hamiltoniano se resolverían en tiempo polinomial, NP = coNP, y no habría funciones de un solo sentido (sección 7).',
+    'Cada juego de dos jugadores con partidas cortas tendría un certificado corto. También se sigue NP = coNP.',
+    'El ajedrez de n × n estaría en PSPACE. Por el teorema de jerarquía temporal, esto obligaría a P ≠ PSPACE.'
+  ];
+  const sel=q('#l13b-p');
+  PROB.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n;sel.appendChild(o);});
+  sel.value=7;
+  function nodo(tag,att,padre){const e=document.createElementNS(NS,tag);for(const k in att)e.setAttribute(k,att[k]);padre.appendChild(e);return e;}
+  function grupos(){
+    const eq=[0,1,2,3,4].map(i=>q('#l13b-e'+i).checked),g=[[0]];
+    for(let i=1;i<6;i++){if(eq[i-1])g[g.length-1].push(i);else g.push([i]);}
+    return g;
+  }
+  const mal=g=>{const a=g[0],b=g[g.length-1];return (a<=1&&b>=4)||(a<=2&&b===5);};
+  function pintar(){
+    const p=PROB[+sel.value],g=grupos(),svg=q('#l13b-svg');svg.innerHTML='';
+    const n=g.length;
+    let x=14,y=14,w=612,h=420;
+    const dx=Math.floor(Math.min(34,(w-170)/(2*Math.max(n-1,1)))),dy=Math.floor(Math.min(40,(h-80)/(2*Math.max(n-1,1))));
+    g.slice().reverse().forEach(grp=>{
+      const nombre=grp.map(k=>CL[k]).join(' = ');
+      const esta=p.k>=0&&grp.indexOf(p.k)>=0;
+      nodo('rect',{x:x,y:y,width:w,height:h,rx:14,class:'l13b-r k'+grp[grp.length-1]+(mal(grp)?' mal':'')+(esta?' sel':'')},svg);
+      const t=nodo('text',{x:x+14,y:y+24,class:'l13b-nm'},svg);t.textContent=nombre;
+      if(esta){
+        const ancho=p.c.length*7.4+22,px=x+w-ancho-12;
+        nodo('rect',{x:px,y:y+8,width:ancho,height:24,rx:12,class:'l13b-pil'},svg);
+        const tt=nodo('text',{x:px+ancho/2,y:y+24,class:'l13b-pt','text-anchor':'middle'},svg);tt.textContent=p.c;
+      }
+      x+=dx;y+=dy;w-=2*dx;h-=2*dy;
+    });
+    if(p.k<0){
+      const tf=nodo('text',{x:14,y:458,class:'l13b-fu'},svg);tf.textContent='▲ PARADA: fuera del mapa. Ningún rectángulo la contiene.';
+    }
+    let m='<span><b>'+p.n+'.</b> '+p.t+'</span>';
+    if(p.k>=0){
+      const gp=g.find(gr=>gr.indexOf(p.k)>=0);
+      m+='<span>Con las hipótesis marcadas, vive en: '+gp.map(k=>CL[k]).join(' = ')+(gp.length>1?' (varias clases fundidas en una)':'')+'.</span>';
+    }
+    const merg=[0,1,2,3,4].filter(i=>q('#l13b-e'+i).checked);
+    if(!merg.length)m+='<span>Sin hipótesis: el mapa que se cree. Demostrados: NL ⊊ PSPACE y P ⊊ EXPTIME. Abiertas: las otras cinco inclusiones.</span>';
+    merg.forEach(i=>{m+='<span><b>'+CL[i]+' = '+CL[i+1]+':</b> '+NOTA[i]+'</span>';});
+    const bad=g.filter(mal);
+    if(bad.length){
+      const a=bad[0][0],b=bad[0][bad[0].length-1];
+      m+='<span class="warn">Esa combinación es imposible: '+(b>=4&&a<=1?'NL ⊊ PSPACE (Savitch más el teorema de jerarquía de espacio), así que L, NL y PSPACE no pueden fundirse en una sola clase.':'P ⊊ EXPTIME (teorema de jerarquía temporal), así que P y EXPTIME no pueden fundirse en una sola clase.')+' Desmarca alguna igualdad.</span>';
+    }else if(merg.length){
+      m+='<span class="ok">No contradice ningún teorema conocido. Nadie sabe demostrar que sea falsa, ni que sea verdadera.</span>';
+    }
+    q('#l13b-out').innerHTML=m;
+  }
+  sel.addEventListener('change',pintar);
+  [0,1,2,3,4].forEach(i=>q('#l13b-e'+i).addEventListener('change',pintar));
+  pintar();
+})();
+</script>
+</body>
+</html>

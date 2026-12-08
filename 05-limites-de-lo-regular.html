@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Los límites de lo regular · Teoría de la computación · Teoría de la computación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="limites-de-lo-regular">
+<header class="topbar"><a class="brand" href="index.html">Teoría de la <b>computación</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 05 DE 13</span><h1>Los límites de lo regular: bombeo y Myhill-Nerode</h1><p class="lede">Un autómata finito solo recuerda en qué estado está. ¿Cuánto es «solo»? Este capítulo lo mide. Primero muestra algo que ningún autómata puede hacer, comprobar que los paréntesis están balanceados. Después da dos herramientas para demostrar que un lenguaje no es regular: el lema de bombeo, que se juega contra un adversario, y el teorema de Myhill-Nerode, que además dice cuál es el autómata más pequeño posible. Con esa idea se minimiza un autómata y se ve qué preguntas se pueden contestar siempre sobre un lenguaje regular.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Los paréntesis balanceados: lo que un autómata no puede contar</h2><div class="prose"><p>En los capítulos 2 a 4 construimos máquinas sin memoria más allá de su estado: autómatas finitos deterministas (AFD, <i>DFA</i>), no deterministas (AFN, <i>NFA</i>) y expresiones regulares. Los tres describen la misma familia de lenguajes, los <b>lenguajes regulares</b> (<i>regular languages</i>). Es una familia útil, pero tiene un techo, y este capítulo trata de él.</p></div><div class="analogia"><b>Imagínalo así</b><p>Imagina a un portero que no puede apuntar nada: solo recuerda en cuál de unas pocas posturas está. Le pides que vigile que cada paraguas que entra al edificio salga después. Con dos o tres paraguas se las arregla, con una postura por cantidad. Pero llega una tarde en que entran más paraguas que posturas tiene, dos cantidades distintas le quedan en la misma postura y se equivoca. Un autómata finito es ese portero: sus posturas son los estados.</p></div><div class="prose"><p>El ejemplo clásico de lo que no se puede contar son los paréntesis. Recordemos el lenguaje del curso:</p></div><div class="enunciado enunciado-definicion" id="c5-def-paren"><p class="enunciado-t"><b>Definición 5.1</b> <span class="nombre">(los paréntesis balanceados)</span></p><p><span class="math">\text{PAREN}</span> es el conjunto de cadenas sobre el alfabeto <span class="math">\{(, )\}</span> en las que, leyendo de izquierda a derecha, nunca se han cerrado más paréntesis de los que se abrieron, y al final se abrieron y se cerraron tantos como los otros. Incluye la cadena vacía <span class="math">\varepsilon</span>.</p></div><div class="prose"><p>Así, <code>(())()</code> y <code>()()()</code> están en <span class="math">\text{PAREN}</span>; <code>(()</code> y <code>())(</code> no. Un compilador lo necesita en cada línea de código, y ningún autómata finito puede.</p></div><div class="enunciado enunciado-teorema" id="c5-paren"><p class="enunciado-t"><b>Teorema 5.2</b> <span class="nombre">(PAREN no es regular)</span></p><p>No existe un autómata finito determinista que reconozca <span class="math">\text{PAREN}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-paren">Teorema 5.2</a></summary><p>Supongamos que un AFD <span class="math">M</span> con <span class="math">p</span> estados reconoce <span class="math">\text{PAREN}</span>. Consideremos las <span class="math">p + 1</span> cadenas <span class="math">\varepsilon, (, ((, \dots, (^p</span> (cero, una, dos, … <span class="math">p</span> aperturas). Cada una lleva a <span class="math">M</span>, desde su estado inicial <span class="math">q_0</span>, a algún estado, y hay solo <span class="math">p</span> estados. Por el <b>principio del palomar</b> (<i>pigeonhole principle</i>, que se estudia en <a href="https://aaramirez.github.io/matematicas-discretas/03-palomar-e-inclusion-exclusion.html" target="_blank" rel="noopener">Matemáticas discretas</a>), dos de esas cadenas, <span class="math">(^i</span> y <span class="math">(^j</span> con <span class="math">i &lt; j</span>, llevan a <span class="math">M</span> al mismo estado <span class="math">q</span>.</p><p>La cadena <span class="math">(^i )^i</span> está en <span class="math">\text{PAREN}</span>, así que <span class="math">M</span> la acepta: partiendo de <span class="math">q</span>, leer <span class="math">)^i</span> lleva a un estado final. Pero <span class="math">(^j</span> también deja a <span class="math">M</span> en <span class="math">q</span>, así que leer <span class="math">(^j )^i</span> lleva a <span class="math">M</span> exactamente al mismo estado final, y <span class="math">M</span> la acepta. Esa cadena tiene <span class="math">j</span> aperturas y solo <span class="math">i &lt; j</span> cierres: no está en <span class="math">\text{PAREN}</span>. Contradicción. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="05-diagrama-1"><div class="lienzo"><svg viewBox="0 0 880 330" style="min-width:720px" role="img" aria-label="El palomar con paréntesis. Se supone un autómata de tres estados que lee abre-paréntesis y pasa de q0 a q1, de q1 a q2 y de q2 de nuevo a q0. Las cuatro cadenas vacía, uno, dos y tres abre-paréntesis caen en los estados q0, q1, q2 y q0: dos cadenas distintas en el mismo estado. Como el autómata responde lo mismo a todo lo que sigue, si acepta la cadena vacía seguida de nada, acepta también tres abre-paréntesis seguidos de nada, que no están balanceados. Contradicción: ningún autómata finito reconoce los paréntesis balanceados.">
+<defs><marker id="c5d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">CUATRO CADENAS, TRES ESTADOS: DOS CAEN EN EL MISMO</text>
+<rect x="16" y="36" width="380" height="280" rx="10" class="caja"/>
+<text x="206" y="58" class="t t-s t-b" text-anchor="middle">Un AFD hipotético con 3 estados</text>
+<path d="M111.5 180.9Q198.1 130.2 296.1 121.7" class="ln" fill="none" marker-end="url(#c5d1-m)"/>
+<text x="197.625" y="133.288" class="t t-xs t-mono" text-anchor="middle">(</text>
+<path d="M322.3 136.9Q342.0 190.0 323.0 241.3" class="ln" fill="none" marker-end="url(#c5d1-m)"/>
+<text x="343.308" y="192.531" class="t t-xs t-mono" text-anchor="middle">(</text>
+<path d="M298.1 258.4Q198.1 249.8 113.3 200.1" class="ln" fill="none" marker-end="url(#c5d1-m)"/>
+<text x="198.555" y="253.007" class="t t-xs t-mono" text-anchor="middle">(</text>
+<circle cx="96" cy="190" r="18" class="c-red"/>
+<circle cx="96" cy="190" r="14" class="c-red"/>
+<text x="96" y="194" class="t t-s t-b t-mono" text-anchor="middle">q0</text>
+<circle cx="316" cy="120" r="18" class="c-red"/>
+<text x="316" y="124" class="t t-s t-b t-mono" text-anchor="middle">q1</text>
+<circle cx="316" cy="260" r="18" class="c-red"/>
+<text x="316" y="264" class="t t-s t-b t-mono" text-anchor="middle">q2</text>
+<path d="M52 190L76 190" class="ln" marker-end="url(#c5d1-m)"/>
+<text x="206" y="306" class="t t-xs t-m" text-anchor="middle">transiciones con «(»; las de «)» no importan</text>
+<rect x="412" y="36" width="452" height="280" rx="10" class="caja"/>
+<text x="638" y="58" class="t t-s t-b" text-anchor="middle">Los prefijos que se acumulan</text>
+<text x="440" y="84" class="t t-xs t-b t-m">CADENA</text>
+<text x="560" y="84" class="t t-xs t-b t-m">ESTADO</text>
+<text x="660" y="84" class="t t-xs t-b t-m">SEGUIDA DE «)» × i</text>
+<rect x="428" y="96" width="424" height="28" rx="6" class="c-apl"/>
+<text x="440" y="115" class="t t-s t-mono t-b">ε</text>
+<text x="560" y="115" class="t t-s t-mono t-b">q0</text>
+<text x="660" y="115" class="t t-s t-mono">ε</text>
+<rect x="428" y="130" width="424" height="28" rx="6" class="caja"/>
+<text x="440" y="149" class="t t-s t-mono t-b">(</text>
+<text x="560" y="149" class="t t-s t-mono t-b">q1</text>
+<text x="660" y="149" class="t t-s t-mono">()</text>
+<rect x="428" y="164" width="424" height="28" rx="6" class="caja"/>
+<text x="440" y="183" class="t t-s t-mono t-b">((</text>
+<text x="560" y="183" class="t t-s t-mono t-b">q2</text>
+<text x="660" y="183" class="t t-s t-mono">(())</text>
+<rect x="428" y="198" width="424" height="28" rx="6" class="c-apl"/>
+<text x="440" y="217" class="t t-s t-mono t-b">(((</text>
+<text x="560" y="217" class="t t-s t-mono t-b">q0</text>
+<text x="660" y="217" class="t t-s t-mono">((()))</text>
+<text x="440" y="252" class="t t-s">Con i = 0: ε ∈ PAREN, así que el autómata acepta ε.</text>
+<text x="440" y="272" class="t t-s">«(((» cae en el mismo estado y acepta también: pero</text>
+<text x="440" y="292" class="t t-s t-b k-apl">«(((» ∉ PAREN. Sea cual sea el autómata, falla.</text>
+</svg></div><figcaption><b>El palomar con paréntesis.</b> A la izquierda, un autómata hipotético de tres estados que, al leer aperturas, pasa de <span class="math">q_0</span> a <span class="math">q_1</span>, a <span class="math">q_2</span> y de vuelta a <span class="math">q_0</span>. A la derecha, las cuatro cadenas <span class="math">\varepsilon</span>, <code>(</code>, <code>((</code> y <code>(((</code> y el estado en que caen: <span class="math">q_0</span>, <span class="math">q_1</span>, <span class="math">q_2</span>, <span class="math">q_0</span>. La primera y la última, en rosa, caen en el mismo estado. Seguidas de lo mismo, el autómata responde igual: acepta <span class="math">\varepsilon</span> y por eso acepta también <code>(((</code>, que no está balanceada.</figcaption></figure><div class="prose"><p>La demostración no usa nada del autómata salvo que tiene finitos estados. Eso dice qué falla: un autómata puede <b>contar con tope</b> y no puede contar sin tope. <span class="math">\text{DIV3}</span> cuenta, pero módulo 3, y el resto solo toma tres valores. Los paréntesis con profundidad de anidamiento de a lo sumo 3 sí son un lenguaje regular: bastan cinco estados, uno por profundidad de 0 a 3 y uno de error. Pero <span class="math">\text{PAREN}</span> no pone tope a la profundidad, y toda profundidad necesita su propia memoria.</p></div><div class="enunciado enunciado-ejemplo" id="c5-eje-01-10"><p class="enunciado-t"><b>Ejemplo 5.3</b> <span class="nombre">(no todo lo que parece contar, cuenta)</span></p><p>Sea <span class="math">L</span> el lenguaje de las cadenas sobre <span class="math">\{0, 1\}</span> con tantas apariciones de <code>01</code> como de <code>10</code>. Parece pedir que se cuente, pero es regular: los cambios de símbolo se alternan, así que las dos cuentas coinciden exactamente cuando la cadena empieza y termina con el mismo símbolo, y eso lo reconoce un AFD de cinco estados (ejercicio 3). La intuición no basta: hay que demostrarlo.</p></div><div class="prose"><p>El mismo techo vale para las expresiones regulares, y por eso los motores de expresiones regulares de uso diario traen extensiones que no son regulares. Es lo que se explora en la práctica.</p></div><div class="practica"><div class="practica-title"><span class="tag">En el navegador</span><h3>Una «expresión regular» que cuenta paréntesis</h3></div><p>Vas a ver en regex101.com qué sabores de expresión regular aceptan un patrón con recursión. No necesitas registrarte.</p><ol class="steps"><li><span>Abre <a href="https://regex101.com/" target="_blank" rel="noopener">regex101.com</a> y elige el sabor <b>PCRE2</b>.</span></li><li><span>Pega el patrón <code>^(\((?1)*\))*$</code>. En el texto de prueba escribe, una por línea, <code>()</code>, <code>(())()</code>, <code>((()))()(())</code>, <code>(()</code> y <code>())(</code>, y activa la bandera <code>m</code> (varias líneas).</span></li><li><span>Abre el <b>depurador</b> (<i>regex debugger</i>) con la cadena <code>(())()</code> y mira cómo el grupo 1 se llama a sí mismo.</span></li><li><span>Cambia el sabor a <b>Python</b>, a <b>ECMAScript</b> y a <b>Golang</b>.</span></li></ol><p><b>Qué observar:</b> con PCRE2 las tres primeras cadenas coinciden y las dos últimas no: la expresión reconoce <span class="math">\text{PAREN}</span>. El trabajo lo hace <code>(?1)</code>, que aplica el grupo 1 dentro de sí mismo: una <b>gramática</b> disfrazada de expresión regular, que por el teorema de esta sección no es una del capítulo 4. Los otros sabores no aceptan la recursión y marcan error.</p></div></section>
+<section><h2>El lema de bombeo, demostrado y usado como juego contra un adversario</h2><div class="prose"><p>La demostración anterior usó el palomar a mano, con <span class="math">\text{PAREN}</span>. El <b>lema de bombeo</b> (<i>pumping lemma</i>) la vuelve una herramienta general. La idea cabe en una calle: Ciudad Ejemplo tiene 8 barrios, así que cualquier recorrido de 9 paradas pasa dos veces por algún barrio. El tramo entre las dos visitas es un circuito, y se puede dar cero veces, una o mil, y el recorrido sigue siendo un recorrido válido que llega al mismo destino. En un autómata, los barrios son los estados y el circuito es un trozo de la cadena que se puede <b>bombear</b> (repetir).</p></div><div class="enunciado enunciado-teorema" id="c5-bombeo"><p class="enunciado-t"><b>Teorema 5.4</b> <span class="nombre">(lema de bombeo para lenguajes regulares)</span></p><p>Si <span class="math">L</span> es regular, existe un número <span class="math">p \ge 1</span>, la <b>longitud de bombeo</b> (<i>pumping length</i>), tal que toda cadena <span class="math">s \in L</span> con <span class="math">|s| \ge p</span> se puede escribir como <span class="math">s = xyz</span> con</p><ol class="steps"><li><span><span class="math">|y| \ge 1</span>,</span></li><li><span><span class="math">|xy| \le p</span>, y</span></li><li><span><span class="math">x y^i z \in L</span> para todo <span class="math">i \ge 0</span>.</span></li></ol></div><div class="prose"><p>Lo demostraron en 1961 Bar-Hillel, Perles y Shamir.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-bombeo">Teorema 5.4</a></summary><p>Sea <span class="math">M</span> un AFD con <span class="math">L(M) = L</span> y sea <span class="math">p</span> su número de estados. Tomemos <span class="math">s = s_1 s_2 \cdots s_n \in L</span> con <span class="math">n \ge p</span>. Sea <span class="math">r_0 = q_0</span> y <span class="math">r_k = \delta(r_{k-1}, s_k)</span>: son los estados que visita <span class="math">M</span> al leer <span class="math">s</span>, <span class="math">n + 1</span> en total, y <span class="math">r_n \in F</span> porque <span class="math">s \in L</span>.</p><p>Miremos los primeros <span class="math">p + 1</span>: <span class="math">r_0, r_1, \dots, r_p</span>. Como <span class="math">M</span> tiene solo <span class="math">p</span> estados, el palomar dice que hay dos iguales: <span class="math">r_a = r_b</span> con <span class="math">0 \le a &lt; b \le p</span>. Definimos <span class="math">x = s_1 \cdots s_a</span>, <span class="math">y = s_{a+1} \cdots s_b</span> y <span class="math">z = s_{b+1} \cdots s_n</span>. Entonces <span class="math">|y| = b - a \ge 1</span> y <span class="math">|xy| = b \le p</span>.</p><p>Leer <span class="math">x</span> lleva a <span class="math">M</span> a <span class="math">r_a</span>. Leer <span class="math">y</span> desde <span class="math">r_a</span> lleva a <span class="math">r_b = r_a</span>: es un bucle. Por eso, leer <span class="math">y^i</span> desde <span class="math">r_a</span>, para cualquier <span class="math">i \ge 0</span>, deja a <span class="math">M</span> otra vez en <span class="math">r_a</span>. Y desde <span class="math">r_a = r_b</span>, leer <span class="math">z</span> lleva a <span class="math">r_n \in F</span>, como en la corrida original. Entonces <span class="math">x y^i z</span> termina en <span class="math">r_n</span>, que es final, y está en <span class="math">L</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="05-diagrama-2"><div class="lienzo"><svg viewBox="0 0 880 410" style="min-width:720px" role="img" aria-label="La prueba del lema de bombeo con el autómata de los múltiplos de 3, que tiene p igual a 3 estados. La cadena 1001, de largo 4, recorre los estados q0, q1, q2, q1, q0. El estado q1 aparece dos veces, después del primer símbolo y después del tercero, así que la cadena se parte en x igual a 1, y igual a 00 y z igual a 1. Quitar y da 11, que vale 3 y se acepta. Dejar y una vez da 1001, que vale 9 y se acepta. Repetir y dos veces da 100001, que vale 33 y se acepta, porque el recorrido de cada versión termina en el mismo estado final q0.">
+<defs><marker id="c5d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">DIV3 TIENE p = 3 ESTADOS · LA CADENA 1001 TIENE 4 SÍMBOLOS · 5 ESTADOS VISITADOS, SOLO 3 DISTINTOS</text>
+<rect x="150" y="90" width="64" height="40" rx="6" class="c-red"/>
+<text x="182" y="117" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">1</text>
+<rect x="220" y="90" width="64" height="40" rx="6" class="c-apl"/>
+<text x="252" y="117" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">0</text>
+<rect x="290" y="90" width="64" height="40" rx="6" class="c-apl"/>
+<text x="322" y="117" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">0</text>
+<rect x="360" y="90" width="64" height="40" rx="6" class="c-red"/>
+<text x="392" y="117" class="t t-mono t-b" text-anchor="middle" style="font-size:18px">1</text>
+<circle cx="147" cy="64" r="14" class="caja"/>
+<text x="147" y="68" class="t t-xs t-mono t-b" text-anchor="middle">q0</text>
+<path d="M147 78L147 88" class="ln"/>
+<circle cx="217" cy="64" r="14" class="c-apl"/>
+<text x="217" y="68" class="t t-xs t-mono t-b" text-anchor="middle">q1</text>
+<path d="M217 78L217 88" class="ln"/>
+<circle cx="287" cy="64" r="14" class="caja"/>
+<text x="287" y="68" class="t t-xs t-mono t-b" text-anchor="middle">q2</text>
+<path d="M287 78L287 88" class="ln"/>
+<circle cx="357" cy="64" r="14" class="c-apl"/>
+<text x="357" y="68" class="t t-xs t-mono t-b" text-anchor="middle">q1</text>
+<path d="M357 78L357 88" class="ln"/>
+<circle cx="427" cy="64" r="14" class="caja"/>
+<text x="427" y="68" class="t t-xs t-mono t-b" text-anchor="middle">q0</text>
+<path d="M427 78L427 88" class="ln"/>
+<text x="16" y="68" class="t t-s t-m">estado tras leer</text>
+<text x="16" y="117" class="t t-s t-m">cadena</text>
+<path d="M150 138L150 146L214 146L214 138" class="ln s-red" fill="none"/>
+<text x="182" y="164" class="t t-s t-b" text-anchor="middle">x = 1</text>
+<path d="M220 138L220 146L354 146L354 138" class="ln s-apl" fill="none"/>
+<text x="287" y="164" class="t t-s t-b" text-anchor="middle">y = 00</text>
+<path d="M360 138L360 146L424 146L424 138" class="ln s-red" fill="none"/>
+<text x="392" y="164" class="t t-s t-b" text-anchor="middle">z = 1</text>
+<text x="442" y="110" class="t t-xs t-m">q1 se repite: el tramo entre las dos</text>
+<text x="442" y="124" class="t t-xs t-m">visitas a q1 es un bucle (y)</text>
+<text x="16" y="212" class="t t-xs t-b k-red">REPETIR EL BUCLE: EL AUTÓMATA TERMINA EN EL MISMO ESTADO</text>
+<rect x="16" y="232" width="848" height="42" rx="8" class="caja"/>
+<text x="30" y="258" class="t t-s t-mono t-b">x y⁰ z</text>
+<text x="120" y="258" class="t t-s t-mono t-b">11</text>
+<text x="260" y="258" class="t t-s t-m">= 3</text>
+<text x="330" y="258" class="t t-s t-mono">q0 → q1 → q0</text>
+<text x="850" y="258" class="t t-s t-b k-enl" text-anchor="end">acepta: termina en q0 ✓</text>
+<rect x="16" y="284" width="848" height="42" rx="8" class="caja"/>
+<text x="30" y="310" class="t t-s t-mono t-b">x y¹ z</text>
+<text x="120" y="310" class="t t-s t-mono t-b">1001</text>
+<text x="260" y="310" class="t t-s t-m">= 9</text>
+<text x="330" y="310" class="t t-s t-mono">q0 → q1 → q2 → q1 → q0</text>
+<text x="850" y="310" class="t t-s t-b k-enl" text-anchor="end">acepta: termina en q0 ✓</text>
+<rect x="16" y="336" width="848" height="42" rx="8" class="caja"/>
+<text x="30" y="362" class="t t-s t-mono t-b">x y² z</text>
+<text x="120" y="362" class="t t-s t-mono t-b">100001</text>
+<text x="260" y="362" class="t t-s t-m">= 33</text>
+<text x="330" y="362" class="t t-s t-mono">q0 → q1 → q2 → q1 → q2 → q1 → q0</text>
+<text x="850" y="362" class="t t-s t-b k-enl" text-anchor="end">acepta: termina en q0 ✓</text>
+</svg></div><figcaption><b>La prueba, con <span class="math">\text{DIV3}</span> y la cadena <code>1001</code>.</b> El autómata de los múltiplos de 3 tiene <span class="math">p = 3</span> estados. La cadena <code>1001</code> recorre <span class="math">q_0, q_1, q_2, q_1, q_0</span>: cinco visitas y solo tres estados distintos. El estado <span class="math">q_1</span> se repite después del primer y del tercer símbolo, así que <span class="math">x = 1</span>, <span class="math">y = 00</span> (en rosa, el bucle) y <span class="math">z = 1</span>. Abajo, las tres versiones bombeadas: sin bucle, <code>11</code>, vale 3; con el bucle una vez, <code>1001</code>, vale 9; con el bucle dos veces, <code>100001</code>, vale 33. Las tres terminan en <span class="math">q_0</span> y se aceptan.</figcaption></figure><div class="prose"><p>Fíjate en el sentido de la implicación: <b>si <span class="math">L</span> es regular, entonces</b> se puede bombear. Se usa al revés, para demostrar que un lenguaje <b>no</b> es regular, y ahí la lógica de los cuantificadores se vuelve un juego. El lema dice <span class="math">\exists p\ \forall s\ \exists xyz\ \forall i</span> ("existe un <span class="math">p</span> tal que para toda cadena existe una partición tal que para todo <span class="math">i</span>…"). Para refutarlo hay que mostrar la negación, con los cuantificadores invertidos: <span class="math">\forall p\ \exists s\ \forall xyz\ \exists i</span>. Es un juego de cuatro turnos entre un adversario, que defiende «<span class="math">L</span> es regular», y tú:</p><ol class="steps"><li><span><b>El adversario elige <span class="math">p</span>.</b> Tú no sabes cuánto vale; tu argumento tiene que servir para cualquiera.</span></li><li><span><b>Tú eliges una cadena <span class="math">s \in L</span> con <span class="math">|s| \ge p</span>.</b> Se escribe en términos de <span class="math">p</span>.</span></li><li><span><b>El adversario parte <span class="math">s = xyz</span></b>, con <span class="math">|y| \ge 1</span> y <span class="math">|xy| \le p</span>. Elige la partición que más le conviene.</span></li><li><span><b>Tú eliges <span class="math">i \ge 0</span></b> y muestras que <span class="math">x y^i z \notin L</span>.</span></li></ol><p>Si tienes una estrategia que gana contra toda elección del adversario, <span class="math">L</span> no es regular. Veamos el lenguaje <span class="math">a^n b^n = \{a^n b^n : n \ge 0\}</span>.</p></div><div class="enunciado enunciado-teorema" id="c5-anbn"><p class="enunciado-t"><b>Teorema 5.5</b> <span class="nombre">(<span class="math">a^n b^n</span> no es regular)</span></p><p>El lenguaje <span class="math">L = \{a^n b^n : n \ge 0\}</span> no es regular.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-anbn">Teorema 5.5</a></summary><p>El adversario elige <span class="math">p</span>. Elegimos <span class="math">s = a^p b^p \in L</span>, que mide <span class="math">2p \ge p</span>. Sea <span class="math">s = xyz</span> una partición con <span class="math">|xy| \le p</span> y <span class="math">|y| \ge 1</span>. Como <span class="math">xy</span> cabe dentro de las primeras <span class="math">p</span> letras, y todas son <span class="math">a</span>, resulta <span class="math">y = a^k</span> con <span class="math">k \ge 1</span>. Elegimos <span class="math">i = 2</span>: <span class="math">x y^2 z = a^{p+k} b^p</span> tiene <span class="math">p + k</span> letras <span class="math">a</span> y <span class="math">p</span> letras <span class="math">b</span>, con <span class="math">k \ge 1</span>, así que no está en <span class="math">L</span>. Ganamos contra toda partición. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="05-diagrama-3"><div class="lienzo"><svg viewBox="0 0 880 400" style="min-width:720px" role="img" aria-label="El juego del bombeo para el lenguaje a a la n, b a la n con p igual a 3. Cuatro pasos: el adversario elige p igual a 3; tú eliges la cadena aaabbb; el adversario la parte en x, y, z con x y de largo a lo sumo 3 y y no vacía, y hay seis maneras legales; tú eliges i. A la derecha están las seis particiones. En todas, y está formada solo por letras a, porque x y cabe en las tres primeras letras, y con i igual a 2 sobran letras a: las seis versiones bombeadas quedan fuera del lenguaje, y ganas el juego.">
+<defs><marker id="c5d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LOS CUATRO PASOS</text>
+<rect x="16" y="36" width="330" height="72" rx="10" class="c-apl"/>
+<text x="32" y="64" class="t t-s t-b">1  El adversario elige p</text>
+<text x="32" y="88" class="t t-s t-mono">p = 3</text>
+<path d="M181 108L181 126" class="ln" marker-end="url(#c5d3-m)"/>
+<rect x="16" y="126" width="330" height="72" rx="10" class="c-red"/>
+<text x="32" y="154" class="t t-s t-b">2  Tú eliges s ∈ L, |s| ≥ p</text>
+<text x="32" y="178" class="t t-s t-mono">s = aaabbb = a³b³</text>
+<path d="M181 198L181 216" class="ln" marker-end="url(#c5d3-m)"/>
+<rect x="16" y="216" width="330" height="72" rx="10" class="c-apl"/>
+<text x="32" y="244" class="t t-s t-b">3  Él la parte: s = xyz</text>
+<text x="32" y="268" class="t t-s t-mono">|xy| ≤ 3, |y| ≥ 1 (6 maneras)</text>
+<path d="M181 288L181 306" class="ln" marker-end="url(#c5d3-m)"/>
+<rect x="16" y="306" width="330" height="72" rx="10" class="c-red"/>
+<text x="32" y="334" class="t t-s t-b">4  Tú eliges i</text>
+<text x="32" y="358" class="t t-s t-mono">xyⁱz ∉ L: ganas</text>
+<text x="370" y="54" class="t t-xs t-b k-red">LAS 6 PARTICIONES LEGALES DE aaabbb</text>
+<text x="380" y="80" class="t t-xs t-b t-m">x</text>
+<text x="430" y="80" class="t t-xs t-b t-m">y</text>
+<text x="490" y="80" class="t t-xs t-b t-m">z</text>
+<text x="580" y="80" class="t t-xs t-b t-m">i = 2: x y y z</text>
+<text x="790" y="80" class="t t-xs t-b t-m">¿∈ L?</text>
+<rect x="370" y="90" width="494" height="38" rx="6" class="caja"/>
+<text x="380" y="114" class="t t-s t-mono t-b">ε</text>
+<text x="430" y="114" class="t t-s t-mono t-b k-apl">a</text>
+<text x="490" y="114" class="t t-s t-mono t-b">aabbb</text>
+<text x="580" y="114" class="t t-s t-mono">aaaabbb</text>
+<text x="790" y="114" class="t t-s t-b k-apl">no ✗</text>
+<rect x="370" y="136" width="494" height="38" rx="6" class="caja"/>
+<text x="380" y="160" class="t t-s t-mono t-b">ε</text>
+<text x="430" y="160" class="t t-s t-mono t-b k-apl">aa</text>
+<text x="490" y="160" class="t t-s t-mono t-b">abbb</text>
+<text x="580" y="160" class="t t-s t-mono">aaaaabbb</text>
+<text x="790" y="160" class="t t-s t-b k-apl">no ✗</text>
+<rect x="370" y="182" width="494" height="38" rx="6" class="caja"/>
+<text x="380" y="206" class="t t-s t-mono t-b">ε</text>
+<text x="430" y="206" class="t t-s t-mono t-b k-apl">aaa</text>
+<text x="490" y="206" class="t t-s t-mono t-b">bbb</text>
+<text x="580" y="206" class="t t-s t-mono">aaaaaabbb</text>
+<text x="790" y="206" class="t t-s t-b k-apl">no ✗</text>
+<rect x="370" y="228" width="494" height="38" rx="6" class="caja"/>
+<text x="380" y="252" class="t t-s t-mono t-b">a</text>
+<text x="430" y="252" class="t t-s t-mono t-b k-apl">a</text>
+<text x="490" y="252" class="t t-s t-mono t-b">abbb</text>
+<text x="580" y="252" class="t t-s t-mono">aaaabbb</text>
+<text x="790" y="252" class="t t-s t-b k-apl">no ✗</text>
+<rect x="370" y="274" width="494" height="38" rx="6" class="caja"/>
+<text x="380" y="298" class="t t-s t-mono t-b">a</text>
+<text x="430" y="298" class="t t-s t-mono t-b k-apl">aa</text>
+<text x="490" y="298" class="t t-s t-mono t-b">bbb</text>
+<text x="580" y="298" class="t t-s t-mono">aaaaabbb</text>
+<text x="790" y="298" class="t t-s t-b k-apl">no ✗</text>
+<rect x="370" y="320" width="494" height="38" rx="6" class="caja"/>
+<text x="380" y="344" class="t t-s t-mono t-b">aa</text>
+<text x="430" y="344" class="t t-s t-mono t-b k-apl">a</text>
+<text x="490" y="344" class="t t-s t-mono t-b">bbb</text>
+<text x="580" y="344" class="t t-s t-mono">aaaabbb</text>
+<text x="790" y="344" class="t t-s t-b k-apl">no ✗</text>
+<text x="16" y="392" class="t t-s t-m">Toda y está dentro de las primeras 3 letras, todas a: bombear agrega letras a y rompe la igualdad.</text>
+</svg></div><figcaption><b>El juego del bombeo con <span class="math">a^n b^n</span> y <span class="math">p = 3</span>.</b> A la izquierda, los cuatro pasos, en rosa los del adversario y en azul los tuyos: <span class="math">p = 3</span>; la cadena <span class="math">s = aaabbb</span>; una partición legal; y tu <span class="math">i</span>. A la derecha, las seis particiones legales de <code>aaabbb</code> (todas las <span class="math">x, y</span> con <span class="math">|xy| \le 3</span> y <span class="math">|y| \ge 1</span>), y la cadena que queda con <span class="math">i = 2</span>. Como <span class="math">y</span> siempre está formada solo por letras <span class="math">a</span>, en las seis sobran <span class="math">a</span>: ninguna está en el lenguaje.</figcaption></figure><div class="prose"><p>Con las mismas ideas caen otros lenguajes; lo importante es <b>cómo se elige <span class="math">s</span></b>.</p><ul><li><b><span class="math">\text{PAREN}</span>.</b> Se elige <span class="math">s = (^p )^p</span> y el argumento es el mismo: <span class="math">y</span> cae entre las aperturas. En cambio, si eliges <span class="math">s = ()()\cdots()</span>, con <span class="math">p</span> pares, el adversario parte $y = $ <code>()</code>, y esa pareja se puede repetir o borrar sin salir de <span class="math">\text{PAREN}</span>: pierdes la partida, sin que eso demuestre nada. La cadena buena es la que obliga a <span class="math">y</span> a caer en una zona donde repetir rompe algo.</li><li><b>Los números primos.</b> Sea <span class="math">L = \{a^q : q \text{ es primo}\}</span>. Dado <span class="math">p</span>, se toma un primo <span class="math">q \ge p</span> y <span class="math">s = a^q</span>. Toda partición tiene <span class="math">y = a^k</span> con <span class="math">1 \le k \le q</span>. Con <span class="math">i = q + 1</span>, <span class="math">x y^i z</span> tiene <span class="math">q + qk = q(1 + k)</span> letras, un producto de dos números mayores que 1: no es primo.</li><li><b>Bombear hacia abajo.</b> Sea <span class="math">L = \{a^i b^j : i &gt; j\}</span> y <span class="math">s = a^{p+1} b^p</span>. Toda partición tiene <span class="math">y = a^k</span> con <span class="math">k \ge 1</span>, y con <span class="math">i = 0</span> la cadena <span class="math">a^{p+1-k} b^p</span> tiene a lo sumo <span class="math">p</span> letras <span class="math">a</span>: no está en <span class="math">L</span>. Bombear hacia arriba no sirve aquí; hay que quitar <span class="math">y</span>.</li><li><b>Con la clausura.</b> Sea <span class="math">E</span> el de las cadenas sobre <span class="math">\{a, b\}</span> con igual cantidad de <span class="math">a</span> y de <span class="math">b</span>. Si fuera regular, <span class="math">E \cap a^* b^* = \{a^n b^n\}</span> también, porque los regulares se cierran por intersección (el producto del capítulo 2). Pero no lo es, así que <span class="math">E</span> tampoco.</li></ul></div><div class="lab" id="05-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El juego del bombeo: el adversario elige p, tú eliges la cadena, él la parte y tú la bombeas fuera del lenguaje</h3></div><p class="hint">Elige un lenguaje y mueve «El adversario elige p». Escribe una cadena <span class="math">s</span> del lenguaje (el botón «La cadena que conviene» propone una) y mira la lista de particiones legales. Cada fila dice si existe un <span class="math">i</span> que saca la cadena del lenguaje. Haz clic en una fila para que el adversario la elija, mueve <span class="math">i</span> y mira la cadena bombeada. Prueba «Una cadena que no conviene» en PAREN y en <span class="math">a^nb^n</span>, y después los dos lenguajes regulares del final de la lista: ahí el adversario siempre tiene una partición segura, como dice el lema.</p><style>
+[id="05-lab-1"] .c5l1-cad{font:600 1.05rem var(--f-mono);display:flex;flex-wrap:wrap;gap:3px;min-height:38px;align-items:center;background:var(--paper);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+[id="05-lab-1"] .c5l1-cad span{padding:2px 5px;border-radius:5px;border:1.5px solid var(--line);background:var(--card)}
+[id="05-lab-1"] .c5l1-cad .x,[id="05-lab-1"] .c5l1-cad .z{border-color:var(--c-red);background:var(--c-red-s)}
+[id="05-lab-1"] .c5l1-cad .y{border-color:var(--c-apl);background:var(--c-apl-s)}
+[id="05-lab-1"] .c5l1-cad .n{border-style:dashed;color:var(--muted)}
+[id="05-lab-1"] .c5l1-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:6px 0 4px}
+[id="05-lab-1"] .c5l1-tab{display:grid;gap:5px}
+[id="05-lab-1"] .c5l1-tab button{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;text-align:left;font:500 .88rem var(--f-mono);padding:6px 9px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+[id="05-lab-1"] .c5l1-tab button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+[id="05-lab-1"] .c5l1-tab button b{font-family:var(--f-display);font-size:.8rem}
+[id="05-lab-1"] .c5l1-tab .gana b{color:var(--good)}
+[id="05-lab-1"] .c5l1-tab .pierde b{color:var(--warm)}
+[id="05-lab-1"] .c5l1-tab button small{font:500 .72rem var(--f-display);color:var(--muted)}
+[id="05-lab-1"] .c5l1-tx{width:100%;box-sizing:border-box;font:600 1rem var(--f-mono);padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+</style>
+<div class="opciones">
+  <label>Lenguaje
+    <select id="c5l1-l">
+      <option value="anbn">aⁿbⁿ (n ≥ 0), no regular</option>
+      <option value="paren">PAREN, paréntesis balanceados, no regular</option>
+      <option value="igual">igual cantidad de a y de b, no regular</option>
+      <option value="gt">aⁱbʲ con i &gt; j, no regular</option>
+      <option value="primos">a^q con q primo, no regular</option>
+      <option value="ww">ww (una cadena repetida), no regular</option>
+      <option value="div3">DIV3 (binarios múltiplos de 3), regular</option>
+      <option value="ab">cadenas sobre {a, b} que terminan en ab, regular</option>
+    </select>
+  </label>
+  <label>El adversario elige p
+    <span class="ctl"><input type="range" id="c5l1-p" min="2" max="6" step="1" value="3"><output id="c5l1-po">3</output></span>
+  </label>
+</div>
+<span class="c5l1-rot">Tu cadena s (debe estar en el lenguaje y tener largo ≥ p)</span>
+<input class="c5l1-tx" id="c5l1-s" type="text" value="aaabbb" maxlength="30" spellcheck="false" autocomplete="off" aria-label="La cadena s">
+<div class="btns">
+  <button type="button" id="c5l1-buena">La cadena que conviene</button>
+  <button type="button" id="c5l1-mala">Una cadena que no conviene</button>
+  <button type="button" id="c5l1-azar">El adversario parte al azar</button>
+  <button type="button" id="c5l1-dura">El adversario parte lo mejor que puede</button>
+</div>
+<span class="c5l1-rot">Las particiones legales s = xyz con |xy| ≤ p y |y| ≥ 1: elige la del adversario</span>
+<div class="c5l1-tab" id="c5l1-tab" role="group" aria-label="Particiones legales"></div>
+<span class="c5l1-rot">Tu turno: elige i y bombea</span>
+<label class="ctl" style="grid-template-columns:auto 1fr auto"><span>i</span><input type="range" id="c5l1-i" min="0" max="12" step="1" value="2"><output id="c5l1-io">2</output></label>
+<div class="c5l1-cad" id="c5l1-cad" aria-label="La cadena bombeada"></div>
+<div class="readout texto" id="c5l1-out" aria-live="polite"></div>
+<p class="hint">Rojo, x y z; rosa, y. Con una partición elegida y un i, la cadena bombeada xyⁱz se escribe arriba. Cada fila de la lista dice si existe algún i (de 0 a 12) que saque la cadena del lenguaje: si en todas las filas lo hay, ganas la partida; si en una no, el adversario tiene una partición segura.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Buscar a mano todas las particiones que sobreviven</h3></div><p>Un programa que prueba todas las particiones legales de una cadena y cuenta cuáles sobreviven a bombear, sobre <span class="math">a^nb^n</span>, sobre <span class="math">\text{PAREN}</span> con una cadena buena y una mala, y sobre <span class="math">\text{DIV3}</span>, que es regular. Usa la carpeta <code>teoria</code>, el entorno virtual y el módulo <code>afd.py</code> del capítulo 2 (de él importa <code>DIV3</code>).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>c05_bombeo.py</code>, en la misma carpeta que <code>afd.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El juego del bombeo: ¿sobrevive alguna partición de s a bombear?</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c05_bombeo.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">from itertools import product</span>
+<span class="ln">from afd import DIV3</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def particiones(s, p):</span>
+<span class="ln">    """Todas las maneras legales de escribir s = x y z con |xy| &lt;= p y |y| &gt;= 1."""</span>
+<span class="ln">    for ly in range(1, p + 1):</span>
+<span class="ln">        for lx in range(0, p - ly + 1):</span>
+<span class="ln">            if lx + ly &lt;= len(s):</span>
+<span class="ln">                yield s[:lx], s[lx:lx + ly], s[lx + ly:]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def sobreviven(en_l, s, p, imax=8):</span>
+<span class="ln">    """Las particiones para las que x y^i z sigue en el lenguaje con i = 0, 1, ..., imax."""</span>
+<span class="ln">    return [(x, y, z) for x, y, z in particiones(s, p)</span>
+<span class="ln">            if all(en_l(x + y * i + z) for i in range(imax + 1))]</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def en_anbn(w):</span>
+<span class="ln">    n = len(w) // 2</span>
+<span class="ln">    return w == "a" * n + "b" * n</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def en_paren(w):</span>
+<span class="ln">    nivel = 0</span>
+<span class="ln">    for c in w:</span>
+<span class="ln">        nivel += 1 if c == "(" else -1</span>
+<span class="ln">        if nivel &lt; 0:</span>
+<span class="ln">            return False</span>
+<span class="ln">    return nivel == 0</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def veredicto(nombre, en_l, s, p):</span>
+<span class="ln">    assert en_l(s) and len(s) &gt;= p</span>
+<span class="ln">    vivas = sobreviven(en_l, s, p)</span>
+<span class="ln">    total = len(list(particiones(s, p)))</span>
+<span class="ln">    print(f"{nombre}: s = {s!r}, p = {p}: sobreviven {len(vivas)} de {total} particiones", vivas[:2])</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">veredicto("a^n b^n", en_anbn, "aaabbb", 3)</span>
+<span class="ln">veredicto("PAREN con la cadena buena", en_paren, "((()))", 3)</span>
+<span class="ln">veredicto("PAREN con la cadena mala", en_paren, "()()()", 3)</span>
+<span class="ln"></span>
+<span class="ln"># DIV3 es regular: el lema dice que, con p = 3 (sus estados), toda cadena de largo &gt;= 3 se puede bombear</span>
+<span class="ln">buenas = ["".join(t) for n in range(3, 11) for t in product("01", repeat=n) if DIV3.acepta("".join(t))]</span>
+<span class="ln">todas = all(sobreviven(DIV3.acepta, w, 3) for w in buenas)</span>
+<span class="ln">print(f"DIV3: {len(buenas)} cadenas aceptadas de largo 3 a 10; todas tienen una partición que sobrevive: {todas}")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 54 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c05_bombeo.py</code>.</span></li><li><span>Cambia <code>"aaabbb", 3</code> por <code>"aaaabbbb", 4</code> y vuelve a correrlo. Después prueba <code>"()()()"</code> con <code>p = 2</code>.</span></li></ol><p><b>Qué observar:</b> para <span class="math">a^3b^3</span> sobreviven 0 de las 6 particiones, como en la figura. Con <code>((()))</code> también 0 de 6, pero con <code>()()()</code> sobreviven 2: es una cadena mala. En <span class="math">\text{DIV3}</span> se aceptan 684 cadenas de largo 3 a 10 y todas tienen una partición que sobrevive, como asegura el lema con <span class="math">p = 3</span>. Un «0» del programa no demuestra nada (probó <span class="math">i</span> hasta 8 y un <span class="math">p</span> fijo).</p></div><div class="prose"><p>Una advertencia: el lema de bombeo es <b>necesario</b> pero no <b>suficiente</b>: hay lenguajes no regulares que se bombean.</p></div><div class="enunciado enunciado-ejemplo" id="c5-eje-raro"><p class="enunciado-t"><b>Ejemplo 5.6</b> <span class="nombre">(un lenguaje no regular que se bombea)</span></p><p>Sea <span class="math">L = \{b^m c^n : m, n \ge 0\} \cup \{a^k b^n c^n : k \ge 1,\ n \ge 0\}</span>. Se bombea con <span class="math">p = 1</span>: en toda cadena no vacía de <span class="math">L</span>, $y = $ su primer símbolo sirve. Si es una <span class="math">b</span> o una <span class="math">c</span>, repetirla o borrarla deja la cadena en <span class="math">b^* c^*</span>, contenido en <span class="math">L</span>. Si es una <span class="math">a</span>, borrarla deja <span class="math">a^{k-1} b^n c^n</span> (en <span class="math">L</span> también cuando <span class="math">k - 1 = 0</span>) y repetirla da <span class="math">a^{k+1} b^n c^n</span>. Pero <span class="math">L</span> no es regular: <span class="math">L \cap a b^* c^* = \{a b^n c^n\}</span> no lo es (con <span class="math">s = a b^p c^p</span>, si <span class="math">y</span> contiene la <span class="math">a</span>, <span class="math">i = 0</span> la quita; si no, son <span class="math">b</span> y con <span class="math">i = 2</span> sobran), y los regulares se cierran por intersección.</p></div><div class="prose"><p>Necesitamos una herramienta que sirva en los dos sentidos: que diga <b>exactamente</b> cuándo un lenguaje es regular.</p></div></section>
+<section><h2>El teorema de Myhill-Nerode: clases de equivalencia y estados</h2><div class="prose"><p>En un autómata, dos cadenas que llevan al mismo estado tienen el mismo futuro. John Myhill (1957) y Anil Nerode (1958) dieron la vuelta a esa observación: partir del lenguaje y <b>agrupar las cadenas según su futuro</b>. Cada grupo será un estado.</p></div><div class="analogia"><b>Imagínalo así</b><p>Dos clientes de la máquina de pasajes del metro, uno con monedas de 2 y 1 y otro con tres de 1, llevan 3 pagados: para la máquina son lo mismo, porque lo que falta pagar es igual, y basta un estado «3 pagados». Quien lleva 4 es otro: con una moneda de 5 más, uno llega a 8 y el otro a 9. Se comparan los <b>futuros</b>, no los pasados.</p></div><div class="enunciado enunciado-definicion" id="c5-def-mn"><p class="enunciado-t"><b>Definición 5.7</b> <span class="nombre">(cadenas indistinguibles)</span></p><p>Sea <span class="math">L</span> un lenguaje sobre <span class="math">\Sigma</span>. Dos cadenas <span class="math">x, y \in \Sigma^*</span> son <b>indistinguibles</b> (<i>indistinguishable</i>) por <span class="math">L</span>, y se escribe <span class="math">x \equiv_L y</span>, si para toda cadena <span class="math">z \in \Sigma^*</span> vale <span class="math">xz \in L \iff yz \in L</span>. Si existe una <span class="math">z</span> con una sola de las dos en <span class="math">L</span>, se dice que <span class="math">z</span> las <b>distingue</b>.</p></div><div class="prose"><p>La relación <span class="math">\equiv_L</span> es reflexiva, simétrica y transitiva (cada propiedad se hereda del «si y solo si»), así que parte <span class="math">\Sigma^*</span> en <b>clases de equivalencia</b> (<i>equivalence classes</i>), que llamaremos <b>clases de Myhill-Nerode</b>. Su número, que puede ser infinito, es el <b>índice</b> (<i>index</i>) de <span class="math">L</span>. Dos hechos que se usan una y otra vez: si <span class="math">x \equiv_L y</span> entonces <span class="math">xa \equiv_L ya</span> para todo símbolo <span class="math">a</span> (es una <b>congruencia por la derecha</b>, <i>right congruence</i>), porque <span class="math">xaz = x(az)</span>; y si <span class="math">x \equiv_L y</span> entonces <span class="math">x \in L \iff y \in L</span> (tomando <span class="math">z = \varepsilon</span>).</p></div><div class="enunciado enunciado-teorema" id="c5-mn"><p class="enunciado-t"><b>Teorema 5.8</b> <span class="nombre">(teorema de Myhill-Nerode)</span></p><p>Un lenguaje <span class="math">L</span> es regular si y solo si <span class="math">\equiv_L</span> tiene un número finito de clases. Además, ese número es el de estados del AFD mínimo de <span class="math">L</span>, y todo AFD mínimo de <span class="math">L</span> es igual a él salvo el nombre de los estados.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-mn">Teorema 5.8</a></summary><p>(<span class="math">\Rightarrow</span>) Sea <span class="math">M</span> un AFD para <span class="math">L</span> con estados <span class="math">Q</span>. Si <span class="math">\delta^*(q_0, x) = \delta^*(q_0, y)</span>, para toda <span class="math">z</span> las cadenas <span class="math">xz</span> e <span class="math">yz</span> terminan en el mismo estado, y se aceptan las dos o ninguna: <span class="math">x \equiv_L y</span>. Así, hay a lo sumo <span class="math">|Q|</span> clases.</p><p>(<span class="math">\Leftarrow</span>) Supongamos que <span class="math">\equiv_L</span> tiene un número finito de clases. Construimos el AFD <span class="math">M_L = (Q_L, \Sigma, \delta_L, q_L, F_L)</span> con estados las clases, <span class="math">Q_L = \{[x] : x \in \Sigma^*\}</span>; inicio <span class="math">q_L = [\varepsilon]</span>; <span class="math">\delta_L([x], a) = [xa]</span>; finales <span class="math">F_L = \{[x] : x \in L\}</span>. La función <span class="math">\delta_L</span> está bien definida porque <span class="math">\equiv_L</span> es una congruencia por la derecha, y <span class="math">F_L</span> lo está porque las cadenas de una misma clase están todas en <span class="math">L</span> o todas fuera. Por inducción en <span class="math">|w|</span>, <span class="math">\delta_L^*([\varepsilon], w) = [w]</span>. Entonces <span class="math">M_L</span> acepta <span class="math">w</span> si y solo si <span class="math">[w] \in F_L</span>, es decir, si y solo si <span class="math">w \in L</span>. Así <span class="math">L</span> es regular.</p><p>(Mínimo.) Sea <span class="math">M</span> un AFD para <span class="math">L</span> sin estados inaccesibles. Por el primer párrafo, las cadenas que alcanzan un estado <span class="math">q</span> están en una clase <span class="math">f(q)</span>, y <span class="math">f</span> es sobreyectiva, así que <span class="math">|Q| \ge |Q_L|</span>. Si son iguales, <span class="math">f</span> es biyectiva y respeta transiciones, inicio y finales (<span class="math">f(\delta(q, a)) = [xa] = \delta_L(f(q), a)</span>): <span class="math">M</span> es <span class="math">M_L</span> con otros nombres. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El teorema es una fábrica: contando clases se sabe cuántos estados hacen falta. Veamos tres lenguajes.</p><p><b>Los múltiplos de 3.</b> <span class="math">x \equiv_{\text{DIV3}} y</span> si y solo si <span class="math">x</span> e <span class="math">y</span> tienen el mismo resto al dividir su valor entre 3. En efecto, <span class="math">v(xz) = 2^{|z|} v(x) + v(z)</span>, así que si <span class="math">x</span> e <span class="math">y</span> tienen el mismo resto, <span class="math">xz</span> e <span class="math">yz</span> también lo tienen, para toda <span class="math">z</span>. Si los restos son <span class="math">r \ne s</span>, tomamos <span class="math">|z| = 2</span>: como <span class="math">2^2 = 4 \equiv 1 \pmod 3</span>, <span class="math">v(xz) \equiv r + v(z)</span> y <span class="math">v(yz) \equiv s + v(z)</span>, y entre <code>00</code>, <code>01</code>, <code>10</code> y <code>11</code> (valores 0, 1, 2 y 3) hay una <span class="math">z</span> con <span class="math">v(z) \equiv -r \pmod 3</span>: entonces <span class="math">xz \in \text{DIV3}</span> y <span class="math">yz \notin \text{DIV3}</span>. Hay tres clases, una por resto: son los tres estados del AFD del capítulo 2.</p><p><b><span class="math">a^n b^n</span>.</b> Para <span class="math">i \ne j</span>, las cadenas <span class="math">a^i</span> y <span class="math">a^j</span> se distinguen con <span class="math">z = b^i</span>: <span class="math">a^i b^i \in L</span>, pero <span class="math">a^j b^i \notin L</span>. Entonces hay infinitas clases, una por cada <span class="math">a^i</span>, y <span class="math">L</span> no es regular. Con <span class="math">\text{PAREN}</span> pasa igual, con <span class="math">z = )^i</span>.</p></div><figure class="fig fig-esquema" id="05-diagrama-4"><div class="lienzo"><svg viewBox="0 0 880 380" style="min-width:720px" role="img" aria-label="Las clases de Myhill-Nerode de dos lenguajes. A la izquierda, los binarios divisibles entre 3 tienen tres clases, según el resto al dividir entre 3: la clase del resto 0 con ε, 0, 11 y 110; la del resto 1 con 1, 100 y 111; la del resto 2 con 10, 101 y 1000. Cada clase es un estado del autómata. A la derecha, para el lenguaje a a la n, b a la n, una tabla con las cadenas ε, a, aa, aaa y aaaa como filas y los sufijos b a la 0 hasta b a la 4 como columnas: la marca de aceptación está solo en la diagonal, así que todas las filas son distintas y hay infinitas clases.">
+<defs><marker id="c5d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">DIV3: 3 CLASES = 3 ESTADOS</text>
+<rect x="16" y="36" width="400" height="94" rx="12" class="c-enl"/>
+<text x="32" y="62" class="t t-s t-b">q0 · resto 0</text>
+<text x="32" y="88" class="t t-s t-mono">ε, 0, 11</text>
+<text x="32" y="110" class="t t-s t-mono">110, 1001, …</text>
+<rect x="16" y="142" width="400" height="94" rx="12" class="c-red"/>
+<text x="32" y="168" class="t t-s t-b">q1 · resto 1</text>
+<text x="32" y="194" class="t t-s t-mono">1, 100, 111</text>
+<text x="32" y="216" class="t t-s t-mono">1101, …</text>
+<rect x="16" y="248" width="400" height="94" rx="12" class="c-tra"/>
+<text x="32" y="274" class="t t-s t-b">q2 · resto 2</text>
+<text x="32" y="300" class="t t-s t-mono">10, 101, 1000</text>
+<text x="32" y="322" class="t t-s t-mono">1011, …</text>
+<text x="450" y="22" class="t t-xs t-b k-apl">aⁿbⁿ: INFINITAS CLASES</text>
+<text x="450" y="44" class="t t-s t-mono t-b">aⁱ bʲ ∈ L  ⟺  i = j</text>
+<text x="598" y="74" class="t t-xs t-mono t-b" text-anchor="middle">b⁰</text>
+<text x="654" y="74" class="t t-xs t-mono t-b" text-anchor="middle">b¹</text>
+<text x="710" y="74" class="t t-xs t-mono t-b" text-anchor="middle">b²</text>
+<text x="766" y="74" class="t t-xs t-mono t-b" text-anchor="middle">b³</text>
+<text x="822" y="74" class="t t-xs t-mono t-b" text-anchor="middle">b⁴</text>
+<text x="560" y="109" class="t t-s t-mono t-b" text-anchor="end">ε</text>
+<rect x="570" y="82" width="52" height="34" rx="6" class="c-apl"/>
+<text x="596" y="105" class="t t-s t-b" text-anchor="middle">✓</text>
+<rect x="626" y="82" width="52" height="34" rx="6" class="caja"/>
+<text x="652" y="105" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="682" y="82" width="52" height="34" rx="6" class="caja"/>
+<text x="708" y="105" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="738" y="82" width="52" height="34" rx="6" class="caja"/>
+<text x="764" y="105" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="794" y="82" width="52" height="34" rx="6" class="caja"/>
+<text x="820" y="105" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="560" y="149" class="t t-s t-mono t-b" text-anchor="end">a</text>
+<rect x="570" y="122" width="52" height="34" rx="6" class="caja"/>
+<text x="596" y="145" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="626" y="122" width="52" height="34" rx="6" class="c-apl"/>
+<text x="652" y="145" class="t t-s t-b" text-anchor="middle">✓</text>
+<rect x="682" y="122" width="52" height="34" rx="6" class="caja"/>
+<text x="708" y="145" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="738" y="122" width="52" height="34" rx="6" class="caja"/>
+<text x="764" y="145" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="794" y="122" width="52" height="34" rx="6" class="caja"/>
+<text x="820" y="145" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="560" y="189" class="t t-s t-mono t-b" text-anchor="end">aa</text>
+<rect x="570" y="162" width="52" height="34" rx="6" class="caja"/>
+<text x="596" y="185" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="626" y="162" width="52" height="34" rx="6" class="caja"/>
+<text x="652" y="185" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="682" y="162" width="52" height="34" rx="6" class="c-apl"/>
+<text x="708" y="185" class="t t-s t-b" text-anchor="middle">✓</text>
+<rect x="738" y="162" width="52" height="34" rx="6" class="caja"/>
+<text x="764" y="185" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="794" y="162" width="52" height="34" rx="6" class="caja"/>
+<text x="820" y="185" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="560" y="229" class="t t-s t-mono t-b" text-anchor="end">aaa</text>
+<rect x="570" y="202" width="52" height="34" rx="6" class="caja"/>
+<text x="596" y="225" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="626" y="202" width="52" height="34" rx="6" class="caja"/>
+<text x="652" y="225" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="682" y="202" width="52" height="34" rx="6" class="caja"/>
+<text x="708" y="225" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="738" y="202" width="52" height="34" rx="6" class="c-apl"/>
+<text x="764" y="225" class="t t-s t-b" text-anchor="middle">✓</text>
+<rect x="794" y="202" width="52" height="34" rx="6" class="caja"/>
+<text x="820" y="225" class="t t-s t-m" text-anchor="middle">·</text>
+<text x="560" y="269" class="t t-s t-mono t-b" text-anchor="end">aaaa</text>
+<rect x="570" y="242" width="52" height="34" rx="6" class="caja"/>
+<text x="596" y="265" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="626" y="242" width="52" height="34" rx="6" class="caja"/>
+<text x="652" y="265" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="682" y="242" width="52" height="34" rx="6" class="caja"/>
+<text x="708" y="265" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="738" y="242" width="52" height="34" rx="6" class="caja"/>
+<text x="764" y="265" class="t t-s t-m" text-anchor="middle">·</text>
+<rect x="794" y="242" width="52" height="34" rx="6" class="c-apl"/>
+<text x="820" y="265" class="t t-s t-b" text-anchor="middle">✓</text>
+<text x="710" y="296" class="t t-s t-b" text-anchor="middle">cada fila es distinta:</text>
+<text x="710" y="316" class="t t-s t-b" text-anchor="middle">aⁱ y aʲ se separan con bⁱ</text>
+<text x="710" y="336" class="t t-s t-m" text-anchor="middle">→ no hay un número finito de estados</text>
+</svg></div><figcaption><b>Las clases de dos lenguajes.</b> A la izquierda, <span class="math">\text{DIV3}</span>: tres cajas, una por resto, con cadenas de ejemplo en cada una (la del resto 0 tiene <span class="math">\varepsilon</span>, <code>0</code>, <code>11</code>, <code>110</code>, <code>1001</code>). Cada caja es un estado del autómata. A la derecha, para <span class="math">a^n b^n</span>, una tabla con las filas <span class="math">\varepsilon</span>, <code>a</code>, <code>aa</code>, <code>aaa</code>, <code>aaaa</code> y las columnas <span class="math">b^0</span> a <span class="math">b^4</span>: la marca de pertenencia está solo en la diagonal, porque <span class="math">a^i b^j \in L</span> exactamente si <span class="math">i = j</span>. Todas las filas son distintas, así que cada <span class="math">a^i</span> es una clase aparte: hay infinitas.</figcaption></figure><div class="prose"><p><b>El <span class="math">n</span>-ésimo símbolo desde el final.</b> El <a href="03-no-determinismo.html">capítulo 3</a> demostró que todo AFD para <span class="math">L_n</span>, las cadenas binarias cuyo <span class="math">n</span>-ésimo símbolo desde el final es 1, necesita <span class="math">2^n</span> estados. Con Myhill-Nerode esa prueba es un conteo de clases: las <span class="math">2^n</span> cadenas de largo <span class="math">n</span> son <b>distinguibles de a pares</b>, porque si difieren en la posición <span class="math">j</span>, la cadena <span class="math">z = 0^{j-1}</span> deja ese símbolo en el lugar <span class="math">n</span>-ésimo desde el final y solo una de las dos queda en <span class="math">L_n</span>. Entonces <span class="math">\equiv_{L_n}</span> tiene al menos <span class="math">2^n</span> clases, y ningún truco evita pagar la cuenta si se quiere un AFD: con <span class="math">n = 3</span>, un AFN de 4 estados da un AFD mínimo de 8.</p><p>En resumen: <span class="math">\text{DIV3}</span> tiene 3 clases, <span class="math">(a \cup b)^* abb</span> tiene 4, <span class="math">L_3</span> tiene 8, y <span class="math">a^n b^n</span> y <span class="math">\text{PAREN}</span> tienen infinitas.</p><p>El lema de bombeo es solo una condición necesaria; Myhill-Nerode es un «si y solo si» y además entrega el mejor autómata posible, que es el siguiente tema.</p></div></section>
+<section><h2>Minimización de autómatas: el algoritmo de Hopcroft</h2><div class="prose"><p>Dos autómatas pueden reconocer el mismo lenguaje con distinto número de estados. El producto de <span class="math">\text{DIV3}</span> con «el valor es par» (capítulo 2) tiene 6 estados alcanzables y reconoce los múltiplos de 6, que necesitan 4; la construcción de subconjuntos de <span class="math">(a \cup b)^* abb</span> (capítulo 3) da 5 y bastan 4. ¿Cómo se sabe cuándo se puede reducir, y cómo?</p><p>Trabajamos con autómatas sin estados inaccesibles (los que no se alcanzan desde <span class="math">q_0</span> se borran antes, con un recorrido del grafo). Los estados <span class="math">p</span> y <span class="math">q</span> son <b>equivalentes</b> (<i>equivalent</i>), <span class="math">p \approx q</span>, si para toda cadena <span class="math">w</span> se cumple que <span class="math">\delta^*(p, w) \in F \iff \delta^*(q, w) \in F</span>. Si no, <span class="math">w</span> los <b>distingue</b>. Es <span class="math">\equiv_L</span>, ahora entre estados.</p><p><b>Marcado de pares.</b> El algoritmo clásico (de Edward Moore, 1956, en la forma de tabla de Hopcroft y Ullman) marca los pares distinguibles por rondas:</p><ul><li><b>Ronda 0:</b> se marcan los pares <span class="math">\{p, q\}</span> con exactamente un estado final.</li><li><b>Ronda <span class="math">k</span>:</b> se marca un par <span class="math">\{p, q\}</span> todavía sin marcar si para algún símbolo <span class="math">a</span> el par <span class="math">\{\delta(p, a), \delta(q, a)\}</span> ya está marcado.</li><li>Se repite hasta que una ronda no marca nada.</li></ul><p>Los pares que quedan sin marcar son los equivalentes.</p></div><div class="enunciado enunciado-teorema" id="c5-marcado"><p class="enunciado-t"><b>Teorema 5.9</b> <span class="nombre">(corrección del marcado)</span></p><p>Un par <span class="math">\{p, q\}</span> se marca en la ronda <span class="math">k</span> si y solo si la cadena más corta que lo distingue tiene largo <span class="math">k</span>. En particular, al terminar, los pares sin marcar son exactamente los equivalentes.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-marcado">Teorema 5.9</a></summary><p>Por inducción en <span class="math">k</span>. Con <span class="math">k = 0</span>: <span class="math">\varepsilon</span> distingue a <span class="math">p</span> de <span class="math">q</span> exactamente cuando uno es final y el otro no. Para <span class="math">k &gt; 0</span>: si la cadena más corta que distingue a <span class="math">p</span> de <span class="math">q</span> es <span class="math">aw</span> con <span class="math">|aw| = k</span>, entonces <span class="math">w</span> es la más corta que distingue a <span class="math">\delta(p, a)</span> de <span class="math">\delta(q, a)</span> (una más corta daría una <span class="math">aw'</span> más corta para <span class="math">p</span> y <span class="math">q</span>), así que ese par se marcó en la ronda <span class="math">k - 1</span> y <span class="math">\{p, q\}</span> en la <span class="math">k</span>. Recíprocamente, si <span class="math">\{p, q\}</span> se marca en la ronda <span class="math">k</span> por un símbolo <span class="math">a</span>, el par de llegada tiene una cadena <span class="math">w</span> de largo <span class="math">k - 1</span> que lo distingue, y <span class="math">aw</span> distingue a <span class="math">p</span> de <span class="math">q</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Con el resultado se construye el autómata mínimo: un estado por cada clase de equivalentes, con transiciones y finales heredados (bien definidos: si <span class="math">p \approx q</span> pero <span class="math">\delta(p, a) \not\approx \delta(q, a)</span>, una cadena <span class="math">w</span> distinguiría el par de llegada y <span class="math">aw</span> distinguiría a <span class="math">p</span> de <span class="math">q</span>). Cada estado corresponde a una clase de Myhill-Nerode, porque si <span class="math">x</span> lleva a <span class="math">p</span> e <span class="math">y</span> lleva a <span class="math">q</span>, entonces <span class="math">x \equiv_L y \iff p \approx q</span>. Por el teorema de Myhill-Nerode, es <b>el</b> AFD mínimo.</p><p>El resto módulo 6 con finales <span class="math">\{0, 3\}</span> es el ejemplo del curso: <span class="math">\delta(r, b) = (2r + b) \bmod 6</span>, seis estados, de los que sobra información para saber si el valor es múltiplo de 3.</p></div><figure class="fig fig-esquema" id="05-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 400" style="min-width:720px" role="img" aria-label="La minimización del autómata del resto módulo 6, con finales 0 y 3, por marcado de pares. A la izquierda, la tabla triangular de los 15 pares de estados. Ocho pares se marcan en la ronda 0, porque uno es final y el otro no; cuatro se marcan en la ronda 1, porque con el símbolo 1 uno llega a un par ya marcado; en la ronda 2 no se marca ninguno. Quedan sin marcar los tres pares 0 y 3, 1 y 4, 2 y 5, que son equivalentes. A la derecha, el autómata mínimo de tres estados que resulta de fusionarlos: el de los múltiplos de 3.">
+<defs><marker id="c5d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LA TABLA DE PARES: UNA CELDA POR PAR DE ESTADOS</text>
+<text x="87" y="52" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<text x="133" y="52" class="t t-s t-mono t-b" text-anchor="middle">1</text>
+<text x="179" y="52" class="t t-s t-mono t-b" text-anchor="middle">2</text>
+<text x="225" y="52" class="t t-s t-mono t-b" text-anchor="middle">3</text>
+<text x="271" y="52" class="t t-s t-mono t-b" text-anchor="middle">4</text>
+<text x="56" y="87" class="t t-s t-mono t-b" text-anchor="end">1</text>
+<rect x="66" y="60" width="42" height="42" rx="6" class="c-apl"/>
+<text x="87" y="86" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<text x="56" y="133" class="t t-s t-mono t-b" text-anchor="end">2</text>
+<rect x="66" y="106" width="42" height="42" rx="6" class="c-apl"/>
+<text x="87" y="132" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="112" y="106" width="42" height="42" rx="6" class="c-tra"/>
+<text x="133" y="132" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<text x="56" y="179" class="t t-s t-mono t-b" text-anchor="end">3</text>
+<rect x="66" y="152" width="42" height="42" rx="6" class="c-enl"/>
+<text x="87" y="178" class="t t-s t-b t-mono" text-anchor="middle">≡</text>
+<rect x="112" y="152" width="42" height="42" rx="6" class="c-apl"/>
+<text x="133" y="178" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="158" y="152" width="42" height="42" rx="6" class="c-apl"/>
+<text x="179" y="178" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<text x="56" y="225" class="t t-s t-mono t-b" text-anchor="end">4</text>
+<rect x="66" y="198" width="42" height="42" rx="6" class="c-apl"/>
+<text x="87" y="224" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="112" y="198" width="42" height="42" rx="6" class="c-enl"/>
+<text x="133" y="224" class="t t-s t-b t-mono" text-anchor="middle">≡</text>
+<rect x="158" y="198" width="42" height="42" rx="6" class="c-tra"/>
+<text x="179" y="224" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="204" y="198" width="42" height="42" rx="6" class="c-apl"/>
+<text x="225" y="224" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<text x="56" y="271" class="t t-s t-mono t-b" text-anchor="end">5</text>
+<rect x="66" y="244" width="42" height="42" rx="6" class="c-apl"/>
+<text x="87" y="270" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="112" y="244" width="42" height="42" rx="6" class="c-tra"/>
+<text x="133" y="270" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="158" y="244" width="42" height="42" rx="6" class="c-enl"/>
+<text x="179" y="270" class="t t-s t-b t-mono" text-anchor="middle">≡</text>
+<rect x="204" y="244" width="42" height="42" rx="6" class="c-apl"/>
+<text x="225" y="270" class="t t-s t-b t-mono" text-anchor="middle">0</text>
+<rect x="250" y="244" width="42" height="42" rx="6" class="c-tra"/>
+<text x="271" y="270" class="t t-s t-b t-mono" text-anchor="middle">1</text>
+<rect x="16" y="295" width="14" height="14" rx="3" class="c-apl"/>
+<text x="38" y="306" class="t t-s">ronda 0: final contra no final (8 pares)</text>
+<rect x="16" y="317" width="14" height="14" rx="3" class="c-tra"/>
+<text x="38" y="328" class="t t-s">ronda 1: un símbolo lleva a un par marcado (4)</text>
+<rect x="16" y="339" width="14" height="14" rx="3" class="c-enl"/>
+<text x="38" y="350" class="t t-s">sin marcar: equivalentes, se fusionan (3)</text>
+<text x="480" y="22" class="t t-xs t-b k-red">SE FUSIONAN LOS EQUIVALENTES: 6 ESTADOS → 3</text>
+<circle cx="560" cy="150" r="0.1" class="caja"/>
+<path d="M552 121C536 90 584 90 568 121" class="ln" marker-end="url(#c5d5-m)"/>
+<text x="560" y="86" class="t t-xs t-mono" text-anchor="middle">0</text>
+<path d="M586.3 135.6Q653.7 98.9 728.1 92.7" class="ln" fill="none" marker-end="url(#c5d5-m)"/>
+<text x="652.291" y="99.0072" class="t t-xs t-mono" text-anchor="middle">1</text>
+<path d="M768.0 118.9Q782.0 170.0 768.5 219.1" class="ln" fill="none" marker-end="url(#c5d5-m)"/>
+<text x="786.11" y="172.518" class="t t-xs t-mono" text-anchor="middle">0</text>
+<path d="M733.7 104.4Q666.3 141.1 591.9 147.3" class="ln" fill="none" marker-end="url(#c5d5-m)"/>
+<text x="667.709" y="146.993" class="t t-xs t-mono" text-anchor="middle">1</text>
+<path d="M752.0 221.1Q738.0 170.0 751.5 120.9" class="ln" fill="none" marker-end="url(#c5d5-m)"/>
+<text x="733.89" y="173.482" class="t t-xs t-mono" text-anchor="middle">0</text>
+<path d="M752 279C736 310 784 310 768 279" class="ln" marker-end="url(#c5d5-m)"/>
+<text x="760" y="320" class="t t-xs t-mono" text-anchor="middle">1</text>
+<circle cx="560" cy="150" r="30" class="c-enl"/>
+<circle cx="560" cy="150" r="26" class="c-enl"/>
+<text x="560" y="154" class="t t-s t-b t-mono" text-anchor="middle">{0,3}</text>
+<circle cx="760" cy="90" r="30" class="c-red"/>
+<text x="760" y="94" class="t t-s t-b t-mono" text-anchor="middle">{1,4}</text>
+<circle cx="760" cy="250" r="30" class="c-tra"/>
+<text x="760" y="254" class="t t-s t-b t-mono" text-anchor="middle">{2,5}</text>
+<path d="M504 150L528 150" class="ln" marker-end="url(#c5d5-m)"/>
+<text x="670" y="340" class="t t-s t-b" text-anchor="middle">= el autómata de DIV3 (clases por resto)</text>
+<text x="670" y="360" class="t t-s t-m" text-anchor="middle">y = n.º de clases de Myhill-Nerode</text>
+</svg></div><figcaption><b>El marcado de pares en el resto módulo 6.</b> A la izquierda, la tabla triangular de los 15 pares. En la ronda 0 se marcan 8 (en rosa): los que mezclan un final, 0 o 3, con un no final. En la ronda 1 se marcan 4 más (en morado): por ejemplo <span class="math">\{1, 2\}</span>, porque con el símbolo 1 van a <span class="math">\{3, 5\}</span>, ya marcado. En la ronda 2 no se marca nada. Quedan en verde los pares <span class="math">\{0,3\}</span>, <span class="math">\{1,4\}</span> y <span class="math">\{2,5\}</span>, equivalentes. A la derecha, el autómata que resulta de fusionarlos: tres estados, el de <span class="math">\text{DIV3}</span>.</figcaption></figure><div class="prose"><p>El marcado da, con los datos del curso:</p><div class="tbl"><table><thead><tr><th>Autómata</th><th>Estados</th><th>Mínimo</th><th>Se fusionan</th></tr></thead><tbody><tr><td>Resto módulo 6, finales <span class="math">\{0, 3\}</span></td><td>6</td><td>3</td><td><span class="math">\{0,3\}</span>, <span class="math">\{1,4\}</span>, <span class="math">\{2,5\}</span></td></tr><tr><td><span class="math">\text{DIV3} \cap</span> «valor par» (múltiplos de 6)</td><td>6</td><td>4</td><td>los dos estados de resto 1, y los dos de resto 2</td></tr><tr><td><span class="math">\text{DIV3} \cup</span> «valor par»</td><td>6</td><td>5</td><td>los dos de resto 0</td></tr><tr><td><span class="math">(a \cup b)^* abb</span> por subconjuntos</td><td>5</td><td>4</td><td><span class="math">A</span> y <span class="math">C</span></td></tr><tr><td><span class="math">L_3</span> por subconjuntos</td><td>8</td><td>8</td><td>ninguno: ya es mínimo</td></tr></tbody></table></div></div><div class="lab" id="05-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Minimización: marca los pares de estados distinguibles y mira fusionarse los equivalentes</h3></div><p class="hint">Elige un autómata y pulsa «Siguiente ronda»: la tabla marca los pares ronda por ronda. Toca una celda para ver la cadena más corta que distingue ese par. Al terminar, las celdas verdes son los pares equivalentes: el dibujo de la izquierda pinta del mismo color los estados que se fusionan, y el de la derecha es el autómata mínimo. Prueba los cinco: el último ya es mínimo.</p><style>
+[id="05-lab-2"] .c5l2-fila{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+[id="05-lab-2"] .c5l2-fila>div{flex:1 1 280px;min-width:0}
+[id="05-lab-2"] .c5l2-rot{font:700 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin:4px 0 4px}
+[id="05-lab-2"] .c5l2-sv{width:100%;height:auto;display:block;background:var(--paper);border-radius:8px}
+[id="05-lab-2"] .c5l2-sv text{font:600 12px var(--f-mono);fill:var(--ink)}
+[id="05-lab-2"] .c5l2-sv .el{font:500 10px var(--f-mono);fill:var(--muted)}
+[id="05-lab-2"] .c5l2-sv path{fill:none;stroke:var(--muted);stroke-width:1.3}
+[id="05-lab-2"] .c5l2-sv circle{fill:var(--card);stroke:var(--muted);stroke-width:1.5}
+[id="05-lab-2"] .c5l2-sv .k0{fill:var(--c-red-s);stroke:var(--c-red)}
+[id="05-lab-2"] .c5l2-sv .k1{fill:var(--c-apl-s);stroke:var(--c-apl)}
+[id="05-lab-2"] .c5l2-sv .k2{fill:var(--c-enl-s);stroke:var(--c-enl)}
+[id="05-lab-2"] .c5l2-sv .k3{fill:var(--c-tra-s);stroke:var(--c-tra)}
+[id="05-lab-2"] .c5l2-sv .k4{fill:var(--c-fis-s);stroke:var(--c-fis)}
+[id="05-lab-2"] .c5l2-sv .k5{fill:var(--accent-soft);stroke:var(--accent)}
+[id="05-lab-2"] .c5l2-sv .k6{fill:var(--good-soft);stroke:var(--good)}
+[id="05-lab-2"] .c5l2-sv .k7{fill:var(--warm-soft);stroke:var(--warm)}
+[id="05-lab-2"] .c5l2-sv marker path{fill:var(--muted);stroke:none}
+[id="05-lab-2"] .c5l2-tb{border-collapse:separate;border-spacing:3px;font:600 .78rem var(--f-mono)}
+[id="05-lab-2"] .c5l2-tb th{font:600 .74rem var(--f-mono);color:var(--muted);padding:0 4px;text-align:center;border:0}
+[id="05-lab-2"] .c5l2-tb td{border:1.5px solid var(--line);border-radius:6px;background:var(--card);width:34px;height:30px;padding:0;text-align:center;cursor:pointer;color:var(--muted)}
+[id="05-lab-2"] .c5l2-tb td.m0{background:var(--c-apl-s);border-color:var(--c-apl);color:var(--ink)}
+[id="05-lab-2"] .c5l2-tb td.m1{background:var(--c-tra-s);border-color:var(--c-tra);color:var(--ink)}
+[id="05-lab-2"] .c5l2-tb td.m2{background:var(--c-fis-s);border-color:var(--c-fis);color:var(--ink)}
+[id="05-lab-2"] .c5l2-tb td.m3{background:var(--c-red-s);border-color:var(--c-red);color:var(--ink)}
+[id="05-lab-2"] .c5l2-tb td.m4,[id="05-lab-2"] .c5l2-tb td.m5,[id="05-lab-2"] .c5l2-tb td.m6{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+[id="05-lab-2"] .c5l2-tb td.eq{background:var(--c-enl-s);border-color:var(--c-enl);color:var(--ink)}
+[id="05-lab-2"] .c5l2-tb td.sel{outline:2px solid var(--ink);outline-offset:1px}
+[id="05-lab-2"] .c5l2-tabla{overflow-x:auto}
+</style>
+<div class="opciones">
+  <label>Autómata
+    <select id="c5l2-a">
+      <option value="m6">Resto módulo 6, finales {0, 3} (6 estados)</option>
+      <option value="inter">DIV3 ∩ «valor par»: el producto (6 estados)</option>
+      <option value="union">DIV3 ∪ «valor par»: el producto (6 estados)</option>
+      <option value="thom">(a|b)*abb por subconjuntos (5 estados)</option>
+      <option value="n3">El 3.º símbolo desde el final es 1, por subconjuntos (8 estados)</option>
+    </select>
+  </label>
+</div>
+<div class="btns">
+  <button type="button" id="c5l2-paso" class="primary">Siguiente ronda</button>
+  <button type="button" id="c5l2-todo">Hasta el final</button>
+  <button type="button" id="c5l2-rei">Reiniciar</button>
+</div>
+<div class="c5l2-fila">
+  <div>
+    <span class="c5l2-rot">El autómata</span>
+    <svg class="c5l2-sv" id="c5l2-orig" viewBox="0 0 400 340" role="img" aria-label="El autómata de partida"></svg>
+  </div>
+  <div>
+    <span class="c5l2-rot">La tabla de pares: toca una celda para ver por qué</span>
+    <div class="c5l2-tabla"><table class="c5l2-tb" id="c5l2-tb" aria-label="Tabla de pares de estados"></table></div>
+  </div>
+  <div>
+    <span class="c5l2-rot">El resultado</span>
+    <svg class="c5l2-sv" id="c5l2-min" viewBox="0 0 400 340" role="img" aria-label="El autómata mínimo"></svg>
+  </div>
+</div>
+<div class="readout texto" id="c5l2-out" aria-live="polite"></div>
+<p class="hint">Ronda 0: se marca todo par con exactamente un estado final. Cada ronda siguiente marca el par {p, q} si algún símbolo lleva a un par ya marcado. Los pares que nunca se marcan son equivalentes y se fusionan; los estados de un mismo color del dibujo de la izquierda terminan en el mismo estado del autómata mínimo.</p></div><div class="prose"><p>El marcado es fácil de seguir a mano, pero con <span class="math">n</span> estados y <span class="math">k</span> símbolos cuesta <span class="math">O(k n^2)</span>. En 1971, John Hopcroft dio un algoritmo de tiempo <span class="math">O(k\, n \log n)</span>, uno de los que usan los generadores de analizadores léxicos (<i>lexer generators</i>, los que cortan el texto en palabras y símbolos). En vez de mirar pares, <b>refina una partición</b> de los estados.</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">P ← { F, Q ∖ F }                 (sin bloques vacíos)</span>
+<span class="ln">W ← { el más chico de los dos }  (los bloques que faltan por usar como separadores)</span>
+<span class="ln">mientras W no esté vacío:</span>
+<span class="ln">    saca un bloque A de W</span>
+<span class="ln">    para cada símbolo c:</span>
+<span class="ln">        X ← { q : δ(q, c) ∈ A }</span>
+<span class="ln">        para cada bloque Y de P que X parte (Y ∩ X y Y ∖ X no vacíos):</span>
+<span class="ln">            reemplaza Y en P por Y ∩ X y Y ∖ X</span>
+<span class="ln">            si Y estaba en W: lo reemplaza en W por las dos mitades</span>
+<span class="ln">            si no: agrega a W la mitad más chica</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Al terminar, los bloques de <span class="math">P</span> son las clases. Con el resto módulo 6, <span class="math">P = \{\{0, 3\}, \{1, 2, 4, 5\}\}</span> y <span class="math">W = \{\{0, 3\}\}</span>. Con <span class="math">A = \{0, 3\}</span>, el símbolo 0 da <span class="math">X = \{0, 3\}</span>, que no parte nada; el símbolo 1 da <span class="math">X = \{1, 4\}</span> (los que con un 1 van a 0 o a 3) y parte <span class="math">\{1, 2, 4, 5\}</span> en <span class="math">\{1, 4\}</span> y <span class="math">\{2, 5\}</span>. Con <span class="math">\{1, 4\}</span> como separador ya nada se parte. Quedan los mismos tres bloques del marcado.</p></div><figure class="fig fig-esquema" id="05-diagrama-7"><div class="lienzo"><svg viewBox="0 0 880 420" style="min-width:720px" role="img" aria-label="El refinamiento de particiones sobre el autómata del resto módulo 6 con finales 0 y 3. Primera banda: la partición inicial tiene dos bloques, el de los finales {0, 3} y el de los no finales {1, 2, 4, 5}, separados por la cadena vacía. Segunda banda: con el bloque {0, 3} como separador y el símbolo 1, el conjunto X = {1, 4} parte el segundo bloque y quedan tres bloques, {0, 3}, {1, 4} y {2, 5}; la cadena 1 distingue a {1, 4} de {2, 5} porque el 1 lleva a 3, que es final, y el 2 lleva a 5, que no lo es. Tercera banda: los tres bloques son estables, ningún separador parte nada más, y son los tres estados de DIV3, los restos 0, 1 y 2.">
+<defs><marker id="c5d7-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">REFINAR LA PARTICIÓN: DE 2 BLOQUES A 3, Y SE ESTABILIZA</text>
+<text x="16" y="70" class="t t-s t-b">1. Partición inicial</text>
+<text x="16" y="90" class="t t-xs t-mono">P0 = { F, Q∖F }</text>
+<rect x="300" y="44" width="170" height="54" rx="10" class="c-enl"/>
+<text x="385" y="77" class="t t-s t-b t-mono" text-anchor="middle">{0, 3}</text>
+<rect x="490" y="44" width="340" height="54" rx="10" class="c-apl"/>
+<text x="660" y="77" class="t t-s t-b t-mono" text-anchor="middle">{1, 2, 4, 5}</text>
+<text x="385" y="116" class="t t-xs t-m" text-anchor="middle">finales</text>
+<text x="660" y="116" class="t t-xs t-m" text-anchor="middle">no finales: los separa la cadena vacía</text>
+<path d="M60 130L60 176" class="ln" marker-end="url(#c5d7-m)"/>
+<text x="76" y="146" class="t t-s">separador A = {0, 3}, símbolo 1:</text>
+<text x="76" y="166" class="t t-s">X = {q : δ(q, 1) ∈ A} = {1, 4} parte {1, 2, 4, 5}</text>
+<text x="16" y="224" class="t t-s t-b">2. Un paso de refinamiento</text>
+<text x="16" y="244" class="t t-xs t-mono">P1 = 3 bloques</text>
+<rect x="300" y="190" width="170" height="54" rx="10" class="c-enl"/>
+<text x="385" y="223" class="t t-s t-b t-mono" text-anchor="middle">{0, 3}</text>
+<rect x="490" y="190" width="160" height="54" rx="10" class="c-red"/>
+<text x="570" y="223" class="t t-s t-b t-mono" text-anchor="middle">{1, 4}</text>
+<rect x="670" y="190" width="160" height="54" rx="10" class="c-tra"/>
+<text x="750" y="223" class="t t-s t-b t-mono" text-anchor="middle">{2, 5}</text>
+<text x="660" y="268" class="t t-xs t-m" text-anchor="middle">la cadena «1» los distingue: 1 → 3 (final), 2 → 5 (no final)</text>
+<path d="M60 284L60 326" class="ln" marker-end="url(#c5d7-m)"/>
+<text x="76" y="300" class="t t-s">separadores {0, 3}, {1, 4} y {2, 5}, con los símbolos 0 y 1:</text>
+<text x="76" y="320" class="t t-s">ya nada se parte</text>
+<text x="16" y="374" class="t t-s t-b">3. Partición estable</text>
+<text x="16" y="394" class="t t-xs t-mono">= clases de Myhill-Nerode</text>
+<rect x="300" y="340" width="170" height="54" rx="10" class="c-enl"/>
+<text x="385" y="371" class="t t-s t-b" text-anchor="middle">estado resto 0</text>
+<text x="385" y="388" class="t t-xs t-mono" text-anchor="middle">(final)</text>
+<rect x="490" y="340" width="160" height="54" rx="10" class="c-red"/>
+<text x="570" y="371" class="t t-s t-b" text-anchor="middle">estado resto 1</text>
+<rect x="670" y="340" width="160" height="54" rx="10" class="c-tra"/>
+<text x="750" y="371" class="t t-s t-b" text-anchor="middle">estado resto 2</text>
+</svg></div><figcaption><b>El refinamiento de particiones en el resto módulo 6.</b> De arriba abajo, tres bandas. La partición inicial <span class="math">\{F, Q \setminus F\}</span>: los bloques <span class="math">\{0, 3\}</span> y <span class="math">\{1, 2, 4, 5\}</span>, separados por <span class="math">\varepsilon</span>. Con el separador <span class="math">\{0, 3\}</span> y el símbolo 1, <span class="math">X = \{1, 4\}</span> parte el segundo bloque: queda <span class="math">\{0, 3\}</span>, <span class="math">\{1, 4\}</span> y <span class="math">\{2, 5\}</span>; la cadena <code>1</code> distingue a <span class="math">\{1, 4\}</span> de <span class="math">\{2, 5\}</span>, porque <span class="math">1 \to 3</span> (final) y <span class="math">2 \to 5</span> (no). Abajo, los tres bloques se ven estables: con cualquier separador y símbolo, ningún bloque se parte más. Son los tres estados de <span class="math">\text{DIV3}</span>.</figcaption></figure><div class="prose"><p><b>Por qué es correcto.</b> El invariante es que <i>dos estados de bloques distintos siempre son distinguibles</i>; así nunca se separan estados equivalentes. Al empezar se cumple: <span class="math">\varepsilon</span> separa <span class="math">F</span> de <span class="math">Q \setminus F</span>. Si un paso parte <span class="math">Y</span> con el separador <span class="math">A</span> y el símbolo <span class="math">c</span>, hay <span class="math">p, q \in Y</span> con <span class="math">\delta(p, c) \in A</span> y <span class="math">\delta(q, c) \notin A</span>; los destinos están en bloques distintos, así que por el invariante los distingue alguna <span class="math">w</span>, y <span class="math">cw</span> distingue a <span class="math">p</span> de <span class="math">q</span>. Al terminar, ningún bloque se parte más (la mitad más chica basta: lo que parte la grande es la diferencia entre lo que parte el bloque entero y la chica): con cada símbolo, todos los estados de un bloque van al mismo bloque, y por inducción en <span class="math">|w|</span> también con cada <span class="math">w</span>. Como un bloque es todo final o todo no final, sus estados son equivalentes. Los bloques son las clases de equivalencia y, por Myhill-Nerode, los estados del AFD mínimo.</p><p>La velocidad viene de «agregar la mitad más chica»: cada vez que un estado vuelve a <span class="math">W</span>, su bloque mide a lo sumo la mitad, así que entra a lo sumo <span class="math">\log_2 n</span> veces. Y minimizar un <b>AFN</b> al más pequeño posible es mucho más difícil: es PSPACE-difícil (<i>PSPACE-hard</i>: al menos tan difícil como todo lo que se resuelve con memoria polinomial; una pregunta para investigar).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Un minimizador de AFD en veinte líneas</h3></div><p>El marcado de pares sobre el resto módulo 6 y sobre el AFD de <span class="math">(a \cup b)^* abb</span>, comprobando que el mínimo responde igual que el original. Usa la carpeta <code>teoria</code> y su módulo <code>afd.py</code> (clase <code>AFD</code>).</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>c05_minimizar.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Minimiza un AFD marcando pares de estados distinguibles, ronda por ronda.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c05_minimizar.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">from itertools import combinations, product</span>
+<span class="ln">from afd import AFD</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def minimizar(estados, alfabeto, delta, finales):</span>
+<span class="ln">    """Devuelve (clases, rondas): las clases de estados equivalentes y los pares marcados en cada ronda."""</span>
+<span class="ln">    marcados = {frozenset(par) for par in combinations(estados, 2) if (par[0] in finales) != (par[1] in finales)}</span>
+<span class="ln">    rondas = [sorted(tuple(sorted(p)) for p in marcados)]</span>
+<span class="ln">    while True:</span>
+<span class="ln">        nuevos = {frozenset((p, q)) for p, q in combinations(estados, 2)</span>
+<span class="ln">                  if frozenset((p, q)) not in marcados</span>
+<span class="ln">                  and any(frozenset((delta[p, a], delta[q, a])) in marcados for a in alfabeto)}</span>
+<span class="ln">        if not nuevos:</span>
+<span class="ln">            break</span>
+<span class="ln">        marcados |= nuevos</span>
+<span class="ln">        rondas.append(sorted(tuple(sorted(p)) for p in nuevos))</span>
+<span class="ln">    clases = []</span>
+<span class="ln">    for p in estados:</span>
+<span class="ln">        if not any(p in c for c in clases):</span>
+<span class="ln">            clases.append([q for q in estados if q == p or frozenset((p, q)) not in marcados])</span>
+<span class="ln">    return clases, rondas</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def mostrar(nombre, estados, alfabeto, delta, inicial, finales):</span>
+<span class="ln">    clases, rondas = minimizar(estados, alfabeto, delta, finales)</span>
+<span class="ln">    print(f"{nombre}: {len(estados)} estados -&gt; {len(clases)}")</span>
+<span class="ln">    for k, r in enumerate(rondas):</span>
+<span class="ln">        print(f"  ronda {k}: {len(r)} pares marcados")</span>
+<span class="ln">    print("  clases:", clases)</span>
+<span class="ln">    # el autómata mínimo: un estado por clase</span>
+<span class="ln">    donde = {q: i for i, c in enumerate(clases) for q in c}</span>
+<span class="ln">    delta_min = {(i, a): donde[delta[c[0], a]] for i, c in enumerate(clases) for a in alfabeto}</span>
+<span class="ln">    original = AFD(delta, inicial, finales)</span>
+<span class="ln">    minimo = AFD(delta_min, donde[inicial], {donde[q] for q in finales})</span>
+<span class="ln">    iguales = all(original.acepta(w) == minimo.acepta(w)</span>
+<span class="ln">                  for n in range(0, 11) for w in ("".join(t) for t in product(alfabeto, repeat=n)))</span>
+<span class="ln">    print(f"  mismas respuestas en todas las cadenas de largo &lt;= 10: {iguales}")</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># 1. El resto módulo 6, con finales {0, 3}: debe reducirse a DIV3</span>
+<span class="ln">est = list(range(6))</span>
+<span class="ln">delta6 = {(r, b): (2 * r + int(b)) % 6 for r in est for b in "01"}</span>
+<span class="ln">mostrar("resto mod 6", est, "01", delta6, 0, {0, 3})</span>
+<span class="ln"></span>
+<span class="ln"># 2. El AFD de (a|b)*abb por subconjuntos (capítulos 3 y 4)</span>
+<span class="ln">delta_t = {("A", "a"): "B", ("A", "b"): "C", ("B", "a"): "B", ("B", "b"): "D", ("C", "a"): "B", ("C", "b"): "C",</span>
+<span class="ln">           ("D", "a"): "B", ("D", "b"): "E", ("E", "a"): "B", ("E", "b"): "C"}</span>
+<span class="ln">mostrar("(a|b)*abb", list("ABCDE"), "ab", delta_t, "A", {"E"})</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 55 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c05_minimizar.py</code>.</span></li><li><span>Cambia los finales del resto módulo 6 a <code>{0, 2, 4}</code> (los pares) y vuelve a correrlo.</span></li></ol><p><b>Qué observar:</b> el resto módulo 6 pasa de 6 a 3 estados, con las clases <span class="math">\{0,3\}</span>, <span class="math">\{1,4\}</span> y <span class="math">\{2,5\}</span> y 8 y 4 pares marcados en las rondas 0 y 1. El de <span class="math">(a|b)^*abb</span> pasa de 5 a 4, fusionando <span class="math">A</span> y <span class="math">C</span>, con 4, 3 y 2 pares marcados. En los dos casos el mínimo responde igual que el original en todas las cadenas de largo hasta 10. Con finales <span class="math">\{0, 2, 4\}</span> el lenguaje es «el valor es par» y el mínimo tiene 2 estados.</p></div></section>
+<section><h2>Propiedades decidibles: vacuidad, finitud y equivalencia</h2><div class="prose"><p>Una ventaja de los lenguajes regulares es que casi toda pregunta sobre ellos se puede contestar con un algoritmo que siempre termina. Cada pregunta es un <b>problema de decisión</b> (<i>decision problem</i>), y como en el capítulo 1 se identifica con el lenguaje de las entradas cuya respuesta es «sí». Tres con nombre fijo en el curso:</p><div class="math-display">A_{\text{AFD}} = \{\langle M, w \rangle : M \text{ es un AFD que acepta } w\}, \qquad E_{\text{AFD}} = \{\langle M \rangle : M \text{ es un AFD y } L(M) = \emptyset\},</div><div class="math-display">EQ_{\text{AFD}} = \{\langle M_1, M_2 \rangle : M_1, M_2 \text{ son AFD y } L(M_1) = L(M_2)\}.</div><p><span class="math">\langle M \rangle</span> es el autómata codificado como cadena. Un lenguaje es <b>decidible</b> (<i>decidable</i>) si hay un algoritmo que siempre termina y responde bien; se define con máquinas de Turing en el capítulo <a href="08-maquinas-de-turing.html">8</a> y se estudia en el <a href="09-indecidibilidad.html">9</a>.</p></div><div class="enunciado enunciado-teorema" id="c5-decidibles"><p class="enunciado-t"><b>Teorema 5.10</b> <span class="nombre">(las propiedades básicas de los regulares son decidibles)</span></p><p><span class="math">A_{\text{AFD}}</span>, <span class="math">E_{\text{AFD}}</span> y <span class="math">EQ_{\text{AFD}}</span> son decidibles, y también lo es decidir si <span class="math">L(M)</span> es finito.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c5-decidibles">Teorema 5.10</a></summary><p><b>Pertenencia.</b> Simular <span class="math">M</span> sobre <span class="math">w</span>: <span class="math">|w|</span> pasos.</p><p><b>Vacuidad.</b> <span class="math">L(M) \ne \emptyset</span> si y solo si algún estado final es alcanzable desde <span class="math">q_0</span> en el grafo del autómata (un camino de <span class="math">q_0</span> a un final lee una cadena aceptada, y una cadena aceptada es un camino). Un recorrido del grafo decide en tiempo <span class="math">O(|Q||\Sigma|)</span>.</p><p><b>Finitud.</b> Afirmamos que <span class="math">L(M)</span> es infinito si y solo si existe un estado <span class="math">q</span> que es alcanzable desde <span class="math">q_0</span>, desde el cual se alcanza un final, y que está en un ciclo. (<span class="math">\Leftarrow</span>) El camino <span class="math">q_0 \to q</span>, el ciclo repetido <span class="math">m</span> veces y el camino <span class="math">q \to F</span> dan cadenas aceptadas de largo creciente con <span class="math">m</span>: infinitas. (<span class="math">\Rightarrow</span>) Hay solo finitas cadenas de largo menor que <span class="math">|Q|</span>, así que si <span class="math">L(M)</span> es infinito hay una cadena aceptada de largo <span class="math">\ge |Q|</span>. Su corrida tiene <span class="math">|Q| + 1</span> o más estados, así que repite uno, <span class="math">q</span>, que entonces está en un ciclo, es alcanzable (la corrida llegó a él) y desde él se alcanza el final de la corrida. El algoritmo borra los estados que no son alcanzables o desde los que no se llega a un final, y busca un ciclo en lo que queda.</p><p><b>Equivalencia.</b> Los regulares se cierran por complemento (se cambian finales por no finales) y por intersección y unión (el producto del capítulo 2). Entonces <span class="math">L(M_1) \triangle L(M_2) = (L_1 \cap \overline{L_2}) \cup (\overline{L_1} \cap L_2)</span>, la <b>diferencia simétrica</b> (<i>symmetric difference</i>), es regular y se construye un AFD para ella con <span class="math">|Q_1||Q_2|</span> estados. <span class="math">L(M_1) = L(M_2)</span> si y solo si esa diferencia es vacía, y la vacuidad ya se sabe decidir. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="05-diagrama-6"><div class="lienzo"><svg viewBox="0 0 880 400" style="min-width:720px" role="img" aria-label="Tres preguntas decidibles sobre un autómata finito determinista. Primera, vacuidad: se recorre el grafo desde el estado inicial y se mira si algún estado final es alcanzable; en el ejemplo, los estados alcanzables son p0 y p1 y el final p2 no lo es, así que el lenguaje es vacío. Segunda, finitud: el lenguaje es infinito si hay un ciclo en un estado alcanzable desde el que se llega a un final; en el ejemplo, que acepta a y ab, el único ciclo está en el estado trampa d, que no llega a ningún final, así que el lenguaje es finito. Tercera, equivalencia: dos autómatas son equivalentes si la diferencia simétrica de sus lenguajes es vacía, lo que se comprueba con el producto y la vacuidad.">
+<defs><marker id="c5d6-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<rect x="16" y="36" width="272" height="350" rx="12" class="caja"/>
+<text x="152" y="60" class="t t-xs t-b k-red" text-anchor="middle">VACUIDAD</text>
+<text x="152" y="80" class="t t-s t-b" text-anchor="middle">E_AFD: ¿L(M) = ∅?</text>
+<rect x="304" y="36" width="272" height="350" rx="12" class="caja"/>
+<text x="440" y="60" class="t t-xs t-b k-red" text-anchor="middle">FINITUD</text>
+<text x="440" y="80" class="t t-s t-b" text-anchor="middle">¿L(M) es finito?</text>
+<rect x="592" y="36" width="272" height="350" rx="12" class="caja"/>
+<text x="728" y="60" class="t t-xs t-b k-red" text-anchor="middle">EQUIVALENCIA</text>
+<text x="728" y="80" class="t t-s t-b" text-anchor="middle">EQ_AFD: ¿L(M₁) = L(M₂)?</text>
+<g transform="translate(16,0)">
+<path d="M97.1 154.4Q135.0 142.0 171.0 153.8" class="ln" fill="none" marker-end="url(#c5d6-m)"/>
+<text x="134.525" y="140.045" class="t t-xs t-mono" text-anchor="middle">a</text>
+<path d="M172.9 165.6Q135.0 178.0 99.0 166.2" class="ln" fill="none" marker-end="url(#c5d6-m)"/>
+<text x="135.475" y="185.955" class="t t-xs t-mono" text-anchor="middle">b</text>
+<path d="M182 143C166 112 214 112 198 143" class="ln" marker-end="url(#c5d6-m)"/>
+<text x="190" y="108" class="t t-xs t-mono" text-anchor="middle">a</text>
+<circle cx="80" cy="160" r="18" class="c-red"/>
+<text x="80" y="164" class="t t-s t-b t-mono" text-anchor="middle">p0</text>
+<circle cx="190" cy="160" r="18" class="c-red"/>
+<text x="190" y="164" class="t t-s t-b t-mono" text-anchor="middle">p1</text>
+<circle cx="190" cy="270" r="18" class="c-apl"/>
+<circle cx="190" cy="270" r="14" class="c-apl"/>
+<text x="190" y="274" class="t t-s t-b t-mono" text-anchor="middle">p2</text>
+<path d="M36 160L60 160" class="ln" marker-end="url(#c5d6-m)"/>
+</g>
+<text x="176" y="274" class="t t-xs t-m" text-anchor="end">sin camino hasta p2</text>
+<text x="152" y="330" class="t t-s t-mono t-b" text-anchor="middle">alcanzables: {p0, p1}</text>
+<text x="152" y="350" class="t t-s t-b k-apl" text-anchor="middle">ningún final: L = ∅</text>
+<text x="152" y="372" class="t t-xs t-m" text-anchor="middle">un recorrido del grafo basta</text>
+<path d="M380.9 153.8Q402.0 146.0 421.2 153.1" class="ln" fill="none" marker-end="url(#c5d6-m)"/>
+<text x="401.531" y="141.716" class="t t-xs t-mono" text-anchor="middle">a</text>
+<path d="M456.9 153.8Q478.0 146.0 497.2 153.1" class="ln" fill="none" marker-end="url(#c5d6-m)"/>
+<text x="477.531" y="141.716" class="t t-xs t-mono" text-anchor="middle">b</text>
+<path d="M500.8 169.6Q467.9 190.4 449.8 222.6" class="ln" fill="none" marker-end="url(#c5d6-m)"/>
+<text x="463.59" y="188.642" class="t t-xs t-mono" text-anchor="middle">a,b</text>
+<path d="M432 257C416 288 464 288 448 257" class="ln" marker-end="url(#c5d6-m)"/>
+<text x="440" y="298" class="t t-xs t-mono" text-anchor="middle">a,b</text>
+<circle cx="364" cy="160" r="18" class="c-red"/>
+<text x="364" y="164" class="t t-s t-b t-mono" text-anchor="middle">s0</text>
+<circle cx="440" cy="160" r="18" class="c-red"/>
+<circle cx="440" cy="160" r="14" class="c-red"/>
+<text x="440" y="164" class="t t-s t-b t-mono" text-anchor="middle">s1</text>
+<circle cx="516" cy="160" r="18" class="c-red"/>
+<circle cx="516" cy="160" r="14" class="c-red"/>
+<text x="516" y="164" class="t t-s t-b t-mono" text-anchor="middle">s2</text>
+<circle cx="440" cy="240" r="18" class="c-apl"/>
+<text x="440" y="244" class="t t-s t-b t-mono" text-anchor="middle">d</text>
+<path d="M320 160L344 160" class="ln" marker-end="url(#c5d6-m)"/>
+<text x="440" y="330" class="t t-s t-b" text-anchor="middle">único ciclo: d, sin camino a un final</text>
+<text x="440" y="350" class="t t-s t-b k-apl" text-anchor="middle">sin ciclo útil: L = {a, ab} finito</text>
+<text x="440" y="372" class="t t-xs t-m" text-anchor="middle">un ciclo útil daría cadenas sin fin</text>
+<rect x="612" y="100" width="100" height="44" rx="8" class="c-red"/>
+<text x="662" y="127" class="t t-s t-b" text-anchor="middle">M₁ (6 est.)</text>
+<rect x="612" y="170" width="100" height="44" rx="8" class="c-tra"/>
+<text x="662" y="197" class="t t-s t-b" text-anchor="middle">M₂ (3 est.)</text>
+<path d="M712 122L744 160" class="ln" marker-end="url(#c5d6-m)"/>
+<path d="M712 192L744 170" class="ln" marker-end="url(#c5d6-m)"/>
+<rect x="744" y="138" width="104" height="54" rx="8" class="c-apl"/>
+<text x="796" y="160" class="t t-s t-b" text-anchor="middle">producto</text>
+<text x="796" y="178" class="t t-s t-mono" text-anchor="middle">M₁ × M₂</text>
+<text x="728" y="250" class="t t-s t-b" text-anchor="middle" transform="translate(-0,0)">se acepta en uno solo?</text>
+<text x="728" y="276" class="t t-s" text-anchor="middle">6 pares alcanzables,</text>
+<text x="728" y="296" class="t t-s" text-anchor="middle">ninguno distingue</text>
+<text x="728" y="330" class="t t-s t-mono t-b" text-anchor="middle">L(M₁) △ L(M₂) = ∅</text>
+<text x="728" y="350" class="t t-s t-b k-enl" text-anchor="middle">son equivalentes</text>
+<text x="728" y="372" class="t t-xs t-m" text-anchor="middle">o: mismo autómata mínimo</text>
+</svg></div><figcaption><b>Tres preguntas, tres recorridos del grafo.</b> Vacuidad: del estado inicial se alcanzan <span class="math">p_0</span> y <span class="math">p_1</span>, y el final <span class="math">p_2</span> no, así que el lenguaje es vacío. Finitud: el autómata de <span class="math">\{a, ab\}</span> solo tiene un ciclo, en el estado trampa <span class="math">d</span>, que no llega a ningún final: el lenguaje es finito. Equivalencia: se construye el producto de los dos autómatas y se comprueba que ningún par alcanzable acepta en uno solo; en el ejemplo, los 6 pares alcanzables de <span class="math">M_1</span> (el resto módulo 6) con <span class="math">M_2</span> (<span class="math">\text{DIV3}</span>) coinciden.</figcaption></figure><div class="prose"><p>Con <span class="math">M_1</span>, el resto módulo 6 con finales <span class="math">\{0, 3\}</span>, y <span class="math">M_2</span>, el de <span class="math">\text{DIV3}</span>, el producto tiene 6 pares alcanzables, <span class="math">(r_6, r_6 \bmod 3)</span>, y en ninguno se acepta en uno solo: <span class="math">r_6 \in \{0, 3\}</span> exactamente cuando <span class="math">r_6 \bmod 3 = 0</span>. Otra forma es minimizar los dos y comparar: por Myhill-Nerode, el lenguaje es el mismo si y solo si los mínimos son iguales salvo nombres.</p><p>Con un AFN o una expresión regular como entrada, la pertenencia y la vacuidad siguen siendo polinomiales (se recorre el AFN sin convertirlo, como en el <a href="03-no-determinismo.html">capítulo 3</a>), pero la equivalencia y la universalidad (¿acepta todas las cadenas?) se disparan, y la equivalencia de dos expresiones regulares es <b>PSPACE-completa</b> (<i>PSPACE-complete</i>: de lo más difícil que cabe en memoria polinomial; Meyer y Stockmeyer, 1972). Con un lenguaje <b>libre de contexto</b> (<i>context-free</i>, el del <a href="06-gramaticas.html">capítulo 6</a>), la vacuidad y la pertenencia siguen siendo decidibles (la pertenencia, con el algoritmo <b>CYK</b> de Cocke, Younger y Kasami que se ve en ese capítulo), pero la equivalencia de dos gramáticas ya es indecidible (el <a href="07-automatas-de-pila.html">capítulo 7</a> lo enuncia). La pregunta más inocente pierde su algoritmo más arriba en la escalera.</p></div><div class="ml"><b>En la práctica</b><p><b>Lo regular donde ocurre.</b> Los analizadores léxicos de los compiladores se escriben como expresiones regulares, se convierten en un AFD y se minimizan: así trabaja <code>flex</code>, un generador de analizadores léxicos. El tope de lo regular explica por qué dejan el anidamiento de paréntesis, llaves y etiquetas para una segunda etapa, el analizador sintáctico (<i>parser</i>), que ve gramáticas (capítulo 6 y <a href="https://aaramirez.github.io/compiladores/temario.html" target="_blank" rel="noopener">Compiladores</a>). Es también la razón de un clásico de los foros: no se analiza HTML con una expresión regular, porque las etiquetas se anidan sin tope. Y motores como RE2 (de Google) garantizan tiempo lineal porque solo aceptan lo regular y recorren un autómata, sin la explosión del retroceso del capítulo 4.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c5-ejr-1"><p class="enunciado-t"><b>Ejercicio 5.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Con el AFD de <span class="math">\text{DIV3}</span> (<span class="math">p = 3</span>) y la cadena <span class="math">s = 1001</span>, escribe la partición <span class="math">s = xyz</span> que da la demostración del lema de bombeo y comprueba que <span class="math">x y^i z</span> se acepta para <span class="math">i = 0</span> y para <span class="math">i = 3</span>.</p></div><details class="pista"><summary>Pista</summary><p>Escribe los estados que visita el autómata al leer <span class="math">1001</span> y busca el primero que se repite.</p></details><details class="solucion"><summary>Solución</summary><p>La corrida es <span class="math">q_0, q_1, q_2, q_1, q_0</span>. Se repite <span class="math">q_1</span>, después del primer y del tercer símbolo: <span class="math">x = 1</span>, <span class="math">y = 00</span>, <span class="math">z = 1</span>, con <span class="math">|xy| = 3 \le p</span>. Con <span class="math">i = 0</span> queda <span class="math">11</span> (3): se acepta. Con <span class="math">i = 3</span> queda <span class="math">10000001</span>, que vale <span class="math">129 = 3 \cdot 43</span>: se acepta.</p></details><div class="ejercicio" id="c5-ejr-2"><p class="enunciado-t"><b>Ejercicio 5.2</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra con el lema de bombeo que <span class="math">L = \{a^{n^2} : n \ge 0\}</span> (la cantidad de <span class="math">a</span> es un cuadrado perfecto) no es regular.</p></div><details class="pista"><summary>Pista</summary><p>Elige <span class="math">s = a^{p^2}</span> y mira qué cuadrados hay después de <span class="math">p^2</span>.</p></details><details class="solucion"><summary>Solución</summary><p>El adversario elige <span class="math">p</span>; tomamos <span class="math">s = a^{p^2} \in L</span>, de largo <span class="math">p^2 \ge p</span>. Toda partición tiene <span class="math">y = a^k</span> con <span class="math">1 \le k \le p</span>. Con <span class="math">i = 2</span>, la cadena tiene <span class="math">p^2 + k</span> letras, con <span class="math">p^2 &lt; p^2 + k \le p^2 + p &lt; p^2 + 2p + 1 = (p+1)^2</span>. Un número estrictamente entre dos cuadrados consecutivos no es un cuadrado, así que <span class="math">x y^2 z \notin L</span>. Ganamos contra toda partición.</p></details><div class="ejercicio" id="c5-ejr-3"><p class="enunciado-t"><b>Ejercicio 5.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra que el lenguaje <span class="math">L</span> de las cadenas de <span class="math">\{0, 1\}^*</span> que empiezan y terminan con el mismo símbolo es regular dando un AFD, y explica por qué <span class="math">L</span> es el lenguaje de las cadenas con igual número de apariciones de <code>01</code> y de <code>10</code>.</p></div><details class="pista"><summary>Pista</summary><p>Cuatro estados que recuerdan el primer símbolo y el último, más uno inicial.</p></details><details class="solucion"><summary>Solución</summary><p>Los estados son <span class="math">i</span> (inicial y final, porque <span class="math">\varepsilon \in L</span>) y <span class="math">(f, l)</span>, con <span class="math">f, l \in \{0, 1\}</span> el primer y el último símbolo. Desde <span class="math">i</span>, el símbolo <span class="math">c</span> lleva a <span class="math">(c, c)</span>; desde <span class="math">(f, l)</span>, el símbolo <span class="math">c</span> lleva a <span class="math">(f, c)</span>. Son finales <span class="math">i</span>, <span class="math">(0, 0)</span> y <span class="math">(1, 1)</span>. Para la equivalencia: los cambios de símbolo se alternan, así que con un número par hay tantos de cada tipo y la cadena termina en su primer símbolo, y con uno impar termina en el otro. Es mínimo, con 5 estados.</p></details><div class="ejercicio" id="c5-ejr-4"><p class="enunciado-t"><b>Ejercicio 5.4</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Cuenta las clases de Myhill-Nerode del lenguaje <span class="math">L</span> de las cadenas sobre <span class="math">\{a, b\}</span> que contienen la subcadena <code>ab</code>, y da el AFD mínimo.</p></div><details class="pista"><summary>Pista</summary><p>Agrupa las cadenas por lo que les falta para entrar en <span class="math">L</span>: ya contienen <code>ab</code>, o terminan en <code>a</code> sin contenerla, o ni la contienen ni terminan en <code>a</code>.</p></details><details class="solucion"><summary>Solución</summary><p>Hay tres clases. <span class="math">[\varepsilon]</span> son las cadenas <span class="math">b^i</span> (sin <code>ab</code> y que no terminan en <code>a</code>); <span class="math">[a]</span>, las <span class="math">b^i a^j</span> con <span class="math">j \ge 1</span> (sin <code>ab</code>, terminan en <code>a</code>); <span class="math">[ab]</span>, todas las que ya contienen <code>ab</code>. Son distinguibles de a pares: <span class="math">z = b</span> separa <span class="math">\varepsilon</span> de <span class="math">a</span> (<code>b</code> <span class="math">\notin L</span>, <code>ab</code> <span class="math">\in L</span>) y <span class="math">z = \varepsilon</span> separa <span class="math">[ab]</span> de las otras dos. Y no hay más: <span class="math">b^i z \in L</span> si y solo si <span class="math">z \in L</span>, igual que para <span class="math">\varepsilon</span>; y <span class="math">b^i a^j z \in L</span> si y solo si <span class="math">z \in L</span> o <span class="math">z</span> empieza con <code>b</code>, igual que para <code>a</code>. El AFD mínimo tiene tres estados: <span class="math">\varepsilon \xrightarrow{a} a</span>, <span class="math">\varepsilon \xrightarrow{b} \varepsilon</span>, <span class="math">a \xrightarrow{a} a</span>, <span class="math">a \xrightarrow{b} ab</span>, y <span class="math">ab</span> es final y se queda en sí mismo con <span class="math">a</span> y con <span class="math">b</span>.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Un autómata finito recuerda solo su estado, así que no puede contar sin tope: los paréntesis balanceados, <span class="math">a^n b^n</span> y los números primos quedan fuera de lo regular. El lema de bombeo dice que en toda cadena larga de un lenguaje regular hay un trozo que se puede repetir sin salir del lenguaje; se usa como un juego contra un adversario, y es una condición necesaria, no suficiente. Myhill y Nerode agrupan las cadenas por su futuro: cada grupo es un estado, un número finito de grupos es exactamente un autómata, y el AFD mínimo es único. Con eso se minimiza, con el marcado de pares o con el algoritmo de Hopcroft, y se decide la vacuidad, la finitud y la equivalencia. Un lenguaje es regular si y solo si tiene un número finito de clases de Myhill-Nerode.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Por qué ningún AFD reconoce <span class="math">\text{PAREN}</span>?</summary><p>Con <span class="math">p</span> estados, dos de las <span class="math">p + 1</span> cadenas <span class="math">(^0, \dots, (^p</span> caen en el mismo estado. Como <span class="math">(^i )^i</span> se acepta, también se aceptaría <span class="math">(^j )^i</span>, que no está balanceada.</p></details><details><summary>¿En qué sentido se usa el lema de bombeo?</summary><p>Solo para demostrar que un lenguaje no es regular: es una condición necesaria. Que un lenguaje se pueda bombear no prueba que sea regular.</p></details><details><summary>¿Qué cuenta el teorema de Myhill-Nerode?</summary><p>Las clases de cadenas indistinguibles (<span class="math">xz \in L \iff yz \in L</span> para toda <span class="math">z</span>). Son finitas si y solo si <span class="math">L</span> es regular, y su número es el de estados del AFD mínimo, único salvo el nombre de los estados.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es el lema de bombeo de Ogden y qué agrega al de los lenguajes regulares?<small>Pista: busca «Ogden's lemma context-free» (se usa con las gramáticas del capítulo 6).</small></li><li>¿Por qué minimizar un AFN al más pequeño posible es PSPACE-difícil?<small>Pista: busca «Jiang Ravikumar minimal NFA problems are hard».</small></li><li>¿Qué es una bisimulación y en qué se parece a la minimización de un autómata?<small>Pista: busca «bisimulation equivalence partition refinement Paige Tarjan».</small></li><li>¿Qué son los lenguajes sin estrella (<i>star-free</i>) y qué dice el teorema de Schützenberger?<small>Pista: busca «star-free languages Schützenberger theorem aperiodic monoid».</small></li><li>¿Qué son los lenguajes de Dyck y qué dice el teorema de Chomsky-Schützenberger sobre ellos?<small>Pista: busca «Chomsky–Schützenberger representation theorem Dyck language».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://es.wikipedia.org/wiki/Lema_de_bombeo" target="_blank" rel="noopener">Lema de bombeo <small>el artículo en castellano, con el enunciado y varios ejemplos</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Teorema_de_Myhill-Nerode" target="_blank" rel="noopener">Teorema de Myhill-Nerode <small>el enunciado y las clases de equivalencia, en castellano</small></a><a class="vid" href="https://en.wikipedia.org/wiki/DFA_minimization" target="_blank" rel="noopener">DFA minimization <small>los algoritmos de Moore, Hopcroft y Brzozowski comparados, en inglés</small></a><a class="vid" href="https://swtch.com/~rsc/regexp/regexp1.html" target="_blank" rel="noopener">Regular Expression Matching Can Be Simple And Fast <small>de Russ Cox, por qué los autómatas le ganan al retroceso, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const MAXI=12;
+  const primo=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true;};
+  const L={
+    anbn:{ok:w=>/^a*b*$/.test(w)&&(w.match(/a/g)||[]).length===(w.match(/b/g)||[]).length,
+          buena:p=>'a'.repeat(p)+'b'.repeat(p),mala:p=>'ab'.repeat(p)},
+    paren:{ok:w=>{if(/[^()]/.test(w))return false;let c=0;for(const ch of w){c+=ch==='('?1:-1;if(c<0)return false;}return c===0;},
+          buena:p=>'('.repeat(p)+')'.repeat(p),mala:p=>'()'.repeat(p)},
+    igual:{ok:w=>/^[ab]*$/.test(w)&&(w.match(/a/g)||[]).length===(w.match(/b/g)||[]).length,
+          buena:p=>'a'.repeat(p)+'b'.repeat(p),mala:p=>'ab'.repeat(p)},
+    gt:{ok:w=>/^a*b*$/.test(w)&&(w.match(/a/g)||[]).length>(w.match(/b/g)||[]).length,
+          buena:p=>'a'.repeat(p+1)+'b'.repeat(p),mala:p=>'a'.repeat(p+2)+'b'},
+    primos:{ok:w=>/^a*$/.test(w)&&primo(w.length),
+          buena:p=>{let q=p;while(!primo(q))q++;return 'a'.repeat(q);},mala:p=>{let q=p;while(!primo(q))q++;return 'a'.repeat(q);}},
+    ww:{ok:w=>w.length%2===0&&/^[ab]*$/.test(w)&&w.slice(0,w.length/2)===w.slice(w.length/2),
+          buena:p=>'a'.repeat(p)+'b'+'a'.repeat(p)+'b',mala:p=>'ab'.repeat(Math.max(2,p))},
+    div3:{ok:w=>{if(/[^01]/.test(w))return false;let r=0;for(const ch of w)r=(2*r+(+ch))%3;return r===0;},
+          buena:p=>{let k=Math.ceil(Math.pow(2,p)/3);let s=(3*k).toString(2);while(s.length<p)s='0'+s;return s;},mala:p=>{let k=Math.ceil(Math.pow(2,p)/3)+1;let s=(3*k).toString(2);while(s.length<p)s='0'+s;return s;}},
+    ab:{ok:w=>/^[ab]*ab$/.test(w),buena:p=>'a'.repeat(p)+'b',mala:p=>'b'.repeat(p)+'ab'}
+  };
+  let splits=[],sel=0;
+  const lang=()=>L[$('#c5l1-l').value];
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function particiones(s,p){
+    const r=[];
+    for(let ly=1;ly<=p;ly++)for(let lx=0;lx+ly<=p&&lx+ly<=s.length;lx++)r.push({x:s.slice(0,lx),y:s.slice(lx,lx+ly),z:s.slice(lx+ly)});
+    r.sort((a,b)=>a.x.length-b.x.length||a.y.length-b.y.length);
+    return r;
+  }
+  const bomba=(t,i)=>t.x+t.y.repeat(i)+t.z;
+  function iGanador(t){const l=lang();for(let i=0;i<=MAXI;i++)if(!l.ok(bomba(t,i)))return i;return -1;}
+  function chips(t,i){
+    const mk=(c,txt)=>txt?'<span class="'+c+'">'+esc(txt)+'</span>':'';
+    if(i===0)return mk('x',t.x)+(t.y?'<span class="y n" title="y borrada">∅</span>':'')+mk('z',t.z);
+    return mk('x',t.x)+Array.from({length:i},()=>mk('y',t.y)).join('')+mk('z',t.z);
+  }
+  function validar(){
+    const s=$('#c5l1-s').value.trim(),p=+$('#c5l1-p').value,l=lang();
+    if(s.length<p)return {err:'La cadena tiene que tener largo al menos p = '+p+' (ahora mide '+s.length+').'};
+    if(!l.ok(s))return {err:'La cadena «'+esc(s)+'» no pertenece al lenguaje: elige una de L.'};
+    return {s,p};
+  }
+  function pintar(){
+    const v=validar(),tab=$('#c5l1-tab'),out=$('#c5l1-out'),cad=$('#c5l1-cad');
+    $('#c5l1-po').textContent=$('#c5l1-p').value;$('#c5l1-io').textContent=$('#c5l1-i').value;
+    if(v.err){splits=[];tab.innerHTML='';cad.innerHTML='';out.innerHTML='<span><span class="warn">'+v.err+'</span></span>';return;}
+    splits=particiones(v.s,v.p);if(sel>=splits.length)sel=0;
+    const g=splits.map(iGanador);
+    tab.innerHTML=splits.map((t,k)=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===sel)+'" class="'+(g[k]>=0?'gana':'pierde')+'"><span>'+(t.x?esc(t.x):'ε')+' | <b style="color:var(--c-apl)">'+esc(t.y)+'</b> | '+(t.z?esc(t.z):'ε')+'</span><b>'+(g[k]>=0?'ganas con i = '+g[k]:'el adversario se salva')+'</b></button>').join('');
+    const t=splits[sel],i=+$('#c5l1-i').value,w=bomba(t,i),dentro=lang().ok(w);
+    cad.innerHTML=chips(t,i);
+    const gana=g.filter(x=>x>=0).length,total=g.length;
+    let m='Partición elegida: x = «'+esc(t.x)+'», y = «'+esc(t.y)+'», z = «'+esc(t.z)+'». Con i = '+i+' queda xyⁱz = «'+esc(w)+'»'+(w.length>40?'…':'')+', que '+(dentro?'<span class="warn">sigue en el lenguaje: esta i no te sirve</span>':'<span class="ok">sale del lenguaje: ganas contra esta partición</span>')+'.<br>';
+    if(gana===total)m+='<span class="ok">Ganas la partida: las '+total+' particiones tienen un i que saca la cadena del lenguaje, así que el lenguaje no es regular.</span>';
+    else m+='<span class="warn">Pierdes: el adversario tiene '+(total-gana)+' de '+total+' particiones seguras</span> (xyⁱz queda en el lenguaje para todo i de 0 a '+MAXI+'). Eso no prueba nada: o elegiste mal la cadena, o el lenguaje es regular y el lema de bombeo dice que el adversario siempre se salva.';
+    out.innerHTML='<span>'+m+'</span>';
+  }
+  function poner(c){$('#c5l1-s').value=c;sel=0;pintar();}
+  $('#c5l1-l').addEventListener('change',()=>{const l=lang(),p=+$('#c5l1-p').value;$('#c5l1-s').value=l.buena(p);sel=0;pintar();});
+  $('#c5l1-p').addEventListener('input',()=>{const l=lang();$('#c5l1-s').value=l.buena(+$('#c5l1-p').value);sel=0;pintar();});
+  $('#c5l1-s').addEventListener('input',()=>{sel=0;pintar();});
+  $('#c5l1-i').addEventListener('input',pintar);
+  $('#c5l1-buena').addEventListener('click',()=>poner(lang().buena(+$('#c5l1-p').value)));
+  $('#c5l1-mala').addEventListener('click',()=>poner(lang().mala(+$('#c5l1-p').value)));
+  $('#c5l1-azar').addEventListener('click',()=>{if(splits.length){sel=Math.floor(Math.random()*splits.length);pintar();}});
+  $('#c5l1-dura').addEventListener('click',()=>{
+    if(!splits.length)return;
+    const g=splits.map(iGanador);let k=g.findIndex(x=>x<0);
+    if(k<0){let best=0;g.forEach((x,j)=>{if(x>g[best])best=j;});k=best;}
+    sel=k;if(g[k]>=0)$('#c5l1-i').value=g[k];pintar();
+  });
+  $('#c5l1-tab').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;sel=+b.dataset.k;const g=iGanador(splits[sel]);if(g>=0&&g<=MAXI)$('#c5l1-i').value=g;pintar();});
+  pintar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const A={
+    m6:{al:'01',ini:'0',fin:['0','3'],est:['0','1','2','3','4','5'],d:{}},
+    inter:{al:'01',ini:'0p',fin:['0p'],est:['0p','0i','1p','1i','2p','2i'],d:{}},
+    union:{al:'01',ini:'0p',fin:['0p','0i','1p','2p'],est:['0p','0i','1p','1i','2p','2i'],d:{}},
+    thom:{al:'ab',ini:'A',fin:['E'],est:['A','B','C','D','E'],d:{A:{a:'B',b:'C'},B:{a:'B',b:'D'},C:{a:'B',b:'C'},D:{a:'B',b:'E'},E:{a:'B',b:'C'}}},
+    n3:{al:'01',ini:'000',fin:['100','101','110','111'],est:['000','001','010','011','100','101','110','111'],d:{}}
+  };
+  for(let r=0;r<6;r++){A.m6.d[''+r]={0:''+(2*r%6),1:''+((2*r+1)%6)};}
+  [['0p',0,0],['0i',0,1],['1p',1,0],['1i',1,1],['2p',2,0],['2i',2,1]].forEach(([n,r])=>{
+    const f=b=>(2*r+b)%3+(b===0?'p':'i');A.inter.d[n]={0:f(0),1:f(1)};A.union.d[n]={0:f(0),1:f(1)};});
+  A.n3.est.forEach(s=>{A.n3.d[s]={0:s.slice(1)+'0',1:s.slice(1)+'1'};});
+  let a,marca,ronda,hecho,sel;
+  const key=(p,q)=>p<q?p+'|'+q:q+'|'+p;
+  const ESC=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function cargar(){
+    a=A[$('#c5l2-a').value];marca={};ronda=-1;hecho=false;sel=null;
+    pintar('Pulsa «Siguiente ronda». La ronda 0 marca los pares con un estado final y otro que no lo es.');
+  }
+  function paso(){
+    if(hecho)return;
+    const est=a.est,nuevas={};let n=0;
+    if(ronda<0){
+      for(let i=0;i<est.length;i++)for(let j=0;j<i;j++){const p=est[i],q=est[j];if((a.fin.includes(p))!==(a.fin.includes(q))){nuevas[key(p,q)]={r:0,s:null};n++;}}
+      ronda=0;
+    }else{
+      const r=ronda+1;
+      for(let i=0;i<est.length;i++)for(let j=0;j<i;j++){const p=est[i],q=est[j];if(marca[key(p,q)])continue;
+        for(const c of a.al){const u=a.d[p][c],v=a.d[q][c];if(u!==v&&marca[key(u,v)]){nuevas[key(p,q)]={r,s:c,u,v};n++;break;}}}
+      if(n===0){hecho=true;return;}
+      ronda=r;
+    }
+    Object.assign(marca,nuevas);
+    return n;
+  }
+  function distingue(p,q){
+    let w='';
+    for(let g=0;g<30;g++){
+      const m=marca[key(p,q)];if(!m)return null;
+      if(m.s===null)return w;
+      w+=m.s;p=m.u;q=m.v;
+    }
+    return w;
+  }
+  function clases(){
+    const est=a.est,cl=[],vis={};
+    est.forEach(p=>{if(vis[p])return;const g=est.filter(q=>q===p||!marca[key(p,q)]);g.forEach(q=>vis[q]=1);cl.push(g);});
+    return cl;
+  }
+  function sv(el,est,d,ini,fin,color,nombre){
+    const n=est.length,cx=200,cy=170,R=n<=3?80:n<=6?105:118,r=n>6?19:22,pos={};
+    est.forEach((s,i)=>{const ang=-Math.PI/2+2*Math.PI*i/n;pos[s]={x:cx+R*Math.cos(ang),y:cy+R*Math.sin(ang),ang};});
+    const ar={};
+    est.forEach(s=>Object.keys(d[s]).forEach(c=>{const t=d[s][c],k=s+'>'+t;(ar[k]=ar[k]||{s,t,l:[]}).l.push(c);}));
+    let h='<defs><marker id="'+el+'m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>';
+    Object.values(ar).forEach(e=>{
+      const P=pos[e.s],Q=pos[e.t],lab=e.l.join(',');
+      if(e.s===e.t){
+        const ox=Math.cos(P.ang),oy=Math.sin(P.ang),bx=P.x+ox*r,by=P.y+oy*r,px=-oy,py=ox;
+        h+='<path d="M'+(bx-px*7).toFixed(1)+' '+(by-py*7).toFixed(1)+'C'+(bx+ox*30-px*16).toFixed(1)+' '+(by+oy*30-py*16).toFixed(1)+' '+(bx+ox*30+px*16).toFixed(1)+' '+(by+oy*30+py*16).toFixed(1)+' '+(bx+px*7).toFixed(1)+' '+(by+py*7).toFixed(1)+'" marker-end="url(#'+el+'m)"/>';
+        h+='<text class="el" x="'+(bx+ox*38).toFixed(1)+'" y="'+(by+oy*38+3).toFixed(1)+'" text-anchor="middle">'+lab+'</text>';
+        return;
+      }
+      const mx=(P.x+Q.x)/2,my=(P.y+Q.y)/2,dx=Q.x-P.x,dy=Q.y-P.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,off=Math.min(40,L*0.2);
+      const qx=mx+nx*off,qy=my+ny*off;
+      let d1x=qx-P.x,d1y=qy-P.y,l1=Math.hypot(d1x,d1y);d1x/=l1;d1y/=l1;
+      let d2x=qx-Q.x,d2y=qy-Q.y,l2=Math.hypot(d2x,d2y);d2x/=l2;d2y/=l2;
+      const sx=P.x+d1x*r,sy=P.y+d1y*r,ex=Q.x+d2x*(r+3),ey=Q.y+d2y*(r+3);
+      h+='<path d="M'+sx.toFixed(1)+' '+sy.toFixed(1)+'Q'+qx.toFixed(1)+' '+qy.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1)+'" marker-end="url(#'+el+'m)"/>';
+      const lx=0.25*sx+0.5*qx+0.25*ex,ly=0.25*sy+0.5*qy+0.25*ey;
+      h+='<text class="el" x="'+(lx+nx*7).toFixed(1)+'" y="'+(ly+ny*7+3).toFixed(1)+'" text-anchor="middle">'+lab+'</text>';
+    });
+    est.forEach(s=>{
+      const P=pos[s],k=color?color(s):0;
+      h+='<circle class="k'+k+'" cx="'+P.x.toFixed(1)+'" cy="'+P.y.toFixed(1)+'" r="'+r+'"/>';
+      if(fin.includes(s))h+='<circle class="k'+k+'" cx="'+P.x.toFixed(1)+'" cy="'+P.y.toFixed(1)+'" r="'+(r-4)+'"/>';
+      const t=nombre?nombre(s):s;
+      h+='<text x="'+P.x.toFixed(1)+'" y="'+(P.y+4).toFixed(1)+'" text-anchor="middle" style="font-size:'+(t.length>4?9:t.length>2?11:12)+'px">'+ESC(t)+'</text>';
+    });
+    const I=pos[ini],ox=Math.cos(I.ang),oy=Math.sin(I.ang);
+    h+='<path d="M'+(I.x+ox*(r+28)).toFixed(1)+' '+(I.y+oy*(r+28)).toFixed(1)+'L'+(I.x+ox*(r+3)).toFixed(1)+' '+(I.y+oy*(r+3)).toFixed(1)+'" marker-end="url(#'+el+'m)"/>';
+    $('#'+el).innerHTML=h;
+  }
+  function pintar(msg){
+    const est=a.est,cl=hecho?clases():null;
+    // tabla
+    let t='<tr><th></th>'+est.slice(0,-1).map(s=>'<th>'+ESC(s)+'</th>').join('')+'</tr>';
+    for(let i=1;i<est.length;i++){
+      t+='<tr><th>'+ESC(est[i])+'</th>';
+      for(let j=0;j<est.length-1;j++){
+        if(j>=i){t+='<td style="visibility:hidden;border:0"></td>';continue;}
+        const k=key(est[i],est[j]),m=marca[k];
+        const c=m?'m'+Math.min(m.r,6):(hecho?'eq':'');
+        t+='<td data-p="'+ESC(est[i])+'" data-q="'+ESC(est[j])+'" class="'+c+(sel===k?' sel':'')+'">'+(m?m.r:(hecho?'≡':''))+'</td>';
+      }
+      t+='</tr>';
+    }
+    $('#c5l2-tb').innerHTML=t;
+    const col=s=>cl?cl.findIndex(g=>g.includes(s))%8:0;
+    sv('c5l2-orig',est,a.d,a.ini,a.fin,col);
+    if(cl){
+      const nom=g=>'{'+g.join(',')+'}',idx={};cl.forEach((g,i)=>g.forEach(s=>idx[s]=i));
+      const d={};cl.forEach((g,i)=>{d[i]={};a.al.split('').forEach(c=>d[i][c]=idx[a.d[g[0]][c]]);});
+      const ids=cl.map((g,i)=>''+i);
+      const dd={};ids.forEach(i=>{dd[i]={};Object.keys(d[i]).forEach(c=>dd[i][c]=''+d[i][c]);});
+      sv('c5l2-min',ids,dd,''+idx[a.ini],ids.filter(i=>cl[+i].some(s=>a.fin.includes(s))).map(String),i=>+i%8,i=>nom(cl[+i]));
+    }else{
+      $('#c5l2-min').innerHTML='<text x="200" y="170" text-anchor="middle" class="el" style="font-size:12px">Aquí aparece el autómata mínimo al terminar</text>';
+    }
+    const marcados=Object.keys(marca).length,total=est.length*(est.length-1)/2;
+    let m=msg||'';
+    if(!msg){
+      if(hecho)m='<span class="ok">Terminó: ninguna ronda marca pares nuevos. '+est.length+' estados → '+cl.length+' en el autómata mínimo</span> (clases: '+cl.map(g=>'{'+g.join(', ')+'}').join(' · ')+'). '+(cl.length===est.length?'Todos los pares se distinguen: el autómata ya era mínimo.':'Se fusionaron '+(est.length-cl.length)+'.');
+      else m='Ronda '+ronda+' hecha: '+marcados+' de '+total+' pares marcados. Pulsa «Siguiente ronda» para ver si aparece alguno más.';
+    }
+    if(sel){
+      const [p,q]=sel.split('|'),w=distingue(p,q);
+      m+=w===null?'<br>El par {'+ESC(p)+', '+ESC(q)+'} no está marcado: ninguna cadena los distingue (son equivalentes).':'<br>El par {'+ESC(p)+', '+ESC(q)+'} se distingue con la cadena «'+(w||'ε')+'»: desde uno se acepta y desde el otro no.';
+    }
+    $('#c5l2-out').innerHTML='<span>'+m+'</span>';
+  }
+  $('#c5l2-a').addEventListener('change',cargar);
+  $('#c5l2-rei').addEventListener('click',cargar);
+  $('#c5l2-paso').addEventListener('click',()=>{paso();pintar();});
+  $('#c5l2-todo').addEventListener('click',()=>{let k=0;while(!hecho&&k++<50)paso();pintar();});
+  $('#c5l2-tb').addEventListener('click',e=>{const td=e.target.closest('td[data-p]');if(!td)return;sel=key(td.dataset.p,td.dataset.q);pintar();});
+  cargar();
+})();
+</script>
+</body>
+</html>

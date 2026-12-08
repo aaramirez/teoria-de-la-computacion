@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Máquinas de Turing · Teoría de la computación · Teoría de la computación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="maquinas-de-turing">
+<header class="topbar"><a class="brand" href="index.html">Teoría de la <b>computación</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 08 DE 13</span><h1>Máquinas de Turing y la tesis de Church-Turing</h1><p class="lede">En 1936, un joven matemático de Cambridge quiso decir con precisión qué es calcular, y para eso imaginó a una persona con un lápiz, una tira de papel y poca memoria. De ese experimento salió la máquina más importante de la computación: una cinta, un cabezal y una tabla de reglas. No es un diseño para construir sino una definición, tan simple que se puede razonar sobre ella y tan poderosa que todo programa cabe adentro. Este capítulo la define, la programa, la hace simular a otra máquina y examina la tesis que dice que no existe nada más fuerte.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>El modelo de Turing (1936): una persona que calcula con lápiz y papel</h2><div class="prose"><p>Hasta 1936 «calcular» era una palabra sin definición matemática. Las matemáticas tenían métodos, algoritmos como el de Euclides, pero nadie había dicho qué quiere decir que <b>cualquier</b> método exista. Sin eso no se podía demostrar que algo no tiene método, que es justo lo que pedía el <i>Entscheidungsproblem</i> del capítulo 1. Alan Turing lo resolvió en el artículo <i>On Computable Numbers, with an Application to the Entscheidungsproblem</i>, escrito en 1936 y publicado entre 1936 y 1937: en vez de adivinar una fórmula, <b>observó a quien calcula</b>.</p></div><div class="analogia"><b>Imagínalo así</b><p>Piensa en una persona sumando a mano, con una hoja cuadriculada, un lápiz y una goma. Mira un cuadrito, escribe o borra un símbolo y, según lo que ve y lo que «tiene en mente» («estoy llevando una»), pasa a otro. Turing notó que todo eso se puede <b>limitar</b> sin perder nada: los símbolos son finitos, lo que mira a la vez es finito, sus estados mentales son finitos, y la hoja se puede cortar en renglones y pegar en una tira. Queda una <b>cinta</b> de celdas, un <b>cabezal</b> que lee y escribe una celda y un <b>control</b> con estados finitos. Lo único ilimitado es la cinta.</p></div><div class="prose"><p>Eso es una <b>máquina de Turing</b> (<i>Turing machine</i>, <b>MT</b>, <i>TM</i>). Cada paso consulta una tabla con dos datos, el estado y el símbolo bajo el cabezal, y hace tres cosas: escribe un símbolo en esa celda, mueve el cabezal una celda a la izquierda o a la derecha, y cambia de estado. Comparada con un autómata finito, tiene dos ventajas: puede <b>escribir</b>, y puede <b>volver</b> sobre lo ya leído. Comparada con un autómata de pila, ve cualquier símbolo, a cambio de caminar hasta él.</p></div><figure class="fig fig-esquema" id="08-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 304" style="min-width:700px" role="img" aria-label="El modelo de Turing. Arriba, una cinta con las celdas X, a, Y, b, Z, c, blanco, blanco, que sigue a la derecha sin fin (la cinta de aabbcc tras la primera marca de cada letra), con el cabezal sobre la segunda b. Debajo del cabezal, el control finito con el estado q3. A la derecha, la tabla de reglas con una fila resaltada: en q3 leyendo b, escribe b, mueve a la izquierda y pasa a q3. A la izquierda, la correspondencia con una persona que calcula: la hoja es la cinta, la mirada es el cabezal y el estado mental es el estado.">
+<defs><marker id="c8d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">EL MODELO DE TURING</text>
+<rect x="250" y="50" width="46" height="34" class="caja"/>
+<text x="273" y="72" class="t t-b t-mono" text-anchor="middle">X</text>
+<rect x="296" y="50" width="46" height="34" class="caja"/>
+<text x="319" y="72" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="342" y="50" width="46" height="34" class="caja"/>
+<text x="365" y="72" class="t t-b t-mono" text-anchor="middle">Y</text>
+<rect x="388" y="50" width="46" height="34" class="c-fis"/>
+<text x="411" y="72" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="434" y="50" width="46" height="34" class="caja"/>
+<text x="457" y="72" class="t t-b t-mono" text-anchor="middle">Z</text>
+<rect x="480" y="50" width="46" height="34" class="caja"/>
+<text x="503" y="72" class="t t-b t-mono" text-anchor="middle">c</text>
+<rect x="526" y="50" width="46" height="34" class="caja"/>
+<text x="549" y="72" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<rect x="572" y="50" width="46" height="34" class="caja"/>
+<text x="595" y="72" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<text x="624" y="73" class="t t-b">…</text>
+<text x="240" y="72" class="t t-s t-m" text-anchor="end">la cinta</text>
+<polygon points="411,92 401,112 421,112" class="c-fis"/>
+<line x1="411" y1="112" x2="411" y2="150" class="ln s-fis" style="stroke-width:2"/>
+<text x="429" y="108" class="t t-s t-b k-fis">cabezal: lee y escribe una celda</text>
+<rect x="316" y="150" width="190" height="86" rx="10" class="c-red"/>
+<text x="411" y="182" class="t t-b" text-anchor="middle">control finito</text>
+<text x="411" y="208" class="t t-mono t-b" text-anchor="middle">estado q₃</text>
+<text x="660" y="176" class="t t-xs t-b">LA TABLA DE REGLAS</text>
+<rect x="590" y="186" width="260" height="26" rx="5" class="caja"/>
+<text x="720" y="204" class="t t-s t-mono" text-anchor="middle">q₂, c → q₃, Z, I</text>
+<rect x="590" y="214" width="260" height="26" rx="5" class="c-fis"/>
+<text x="720" y="232" class="t t-s t-mono" text-anchor="middle">q₃, b → q₃, b, I</text>
+<rect x="590" y="242" width="260" height="26" rx="5" class="caja"/>
+<text x="720" y="260" class="t t-s t-mono" text-anchor="middle">q₃, X → q₀, X, D</text>
+<path d="M507 205L590 205" class="ln ln-d" marker-end="url(#c8d1-m)"/>
+<text x="16" y="176" class="t t-xs t-b">LA PERSONA</text>
+<rect x="16" y="186" width="200" height="26" rx="5" class="caja"/>
+<text x="116" y="204" class="t t-s" text-anchor="middle">la hoja → la cinta</text>
+<rect x="16" y="214" width="200" height="26" rx="5" class="caja"/>
+<text x="116" y="232" class="t t-s" text-anchor="middle">la mirada → el cabezal</text>
+<rect x="16" y="242" width="200" height="26" rx="5" class="caja"/>
+<text x="116" y="260" class="t t-s" text-anchor="middle">el estado mental → el estado</text>
+<text x="430" y="290" class="t t-s t-b" text-anchor="middle">cada paso: escribe, mueve una celda y cambia de estado</text>
+</svg></div><figcaption><b>El modelo de Turing.</b> Arriba, la cinta, una fila de celdas con <code>X a Y b Z c ⊔ ⊔ …</code> (la cinta de <code>aabbcc</code> tras la primera marca de cada letra), que sigue a la derecha sin fin. Debajo, el cabezal como un triángulo apuntando a la segunda <code>b</code>, unido por una línea a la caja «control finito» con el estado actual <span class="math">q_3</span>. A la derecha, la tabla de reglas con una fila resaltada: «en <span class="math">q_3</span>, leyendo <span class="math">b</span>: escribe <span class="math">b</span>, mueve a la izquierda, pasa a <span class="math">q_3</span>». A la izquierda, la correspondencia con la persona de la analogía: la hoja es la cinta, la mirada es el cabezal y el estado mental es el estado.</figcaption></figure></section>
+<section><h2>Definición formal y configuraciones</h2><div class="enunciado enunciado-definicion" id="c8-def-mt"><p class="enunciado-t"><b>Definición 8.1</b> <span class="nombre">(máquina de Turing)</span></p><p>Una máquina de Turing (determinista, de una cinta) es una séptupla <span class="math">M = (Q, \Sigma, \Gamma, \delta, q_0, q_{\text{acepta}}, q_{\text{rechaza}})</span> donde:</p><ol class="steps"><li><span><span class="math">Q</span> es un conjunto finito de <b>estados</b>;</span></li><li><span><span class="math">\Sigma</span> es el <b>alfabeto de entrada</b>, que no contiene el <b>blanco</b> <span class="math">\sqcup</span>;</span></li><li><span><span class="math">\Gamma</span> es el <b>alfabeto de la cinta</b>, con <span class="math">\sqcup \in \Gamma</span> y <span class="math">\Sigma \subseteq \Gamma</span>;</span></li><li><span><span class="math">\delta : Q \times \Gamma \to Q \times \Gamma \times \{\text{I}, \text{D}\}</span> es la <b>función de transición</b>, y se escribe <span class="math">\delta(q, a) = (r, b, \text{I}|\text{D})</span>: en el estado <span class="math">q</span>, leyendo <span class="math">a</span>, escribe <span class="math">b</span>, mueve a la izquierda (I) o a la derecha (D) y pasa a <span class="math">r</span>;</span></li><li><span><span class="math">q_0 \in Q</span> es el estado inicial; <span class="math">q_{\text{acepta}} \ne q_{\text{rechaza}}</span> son los estados de parada.</span></li></ol></div><div class="prose"><p>La cinta empieza con la entrada <span class="math">w</span> en las primeras celdas y blancos en el resto, el cabezal sobre la primera celda y la máquina en <span class="math">q_0</span>. Cuando la máquina entra en <span class="math">q_{\text{acepta}}</span> o en <span class="math">q_{\text{rechaza}}</span> se detiene y no hay más transiciones. En el código, los estados de parada se llaman <code>qa</code> y <code>qr</code>, y el blanco se escribe <code>_</code>, porque <code>⊔</code> es incómodo de teclear. La cinta se extiende solo hacia la derecha, como en Sipser: en la primera celda, ir a la izquierda es quedarse.</p></div><div class="enunciado enunciado-definicion" id="c8-def-config"><p class="enunciado-t"><b>Definición 8.2</b> <span class="nombre">(configuración)</span></p><p>Una <b>configuración</b> (<i>configuration</i>) es una foto de la máquina: lo que hay en la cinta, la posición del cabezal y el estado. Se escribe <span class="math">u\,q\,v</span>: la cinta tiene <span class="math">uv</span> (y blancos después), el estado es <span class="math">q</span> y el cabezal está sobre el primer símbolo de <span class="math">v</span>. La configuración <b>inicial</b> con entrada <span class="math">w</span> es <span class="math">q_0 w</span>. La configuración <span class="math">C_1</span> <b>produce</b> <span class="math">C_2</span> si <span class="math">C_2</span> se obtiene de <span class="math">C_1</span> con un paso de <span class="math">\delta</span>; <b>acepta</b> si su estado es <span class="math">q_{\text{acepta}}</span> y <b>rechaza</b> si es <span class="math">q_{\text{rechaza}}</span>.</p></div><div class="prose"><p>La máquina <b>acepta</b> <span class="math">w</span> si, partiendo de <span class="math">q_0w</span>, llega a una configuración que acepta. Si llega a una que rechaza, la <b>rechaza</b>. Y hay una tercera posibilidad que no existe en los autómatas finitos ni de pila: puede <b>no detenerse nunca</b>, y entonces entra en un bucle (<i>loop</i>). El lenguaje de <span class="math">M</span>, <span class="math">L(M)</span>, son las cadenas que acepta. Un lenguaje es <b>reconocible</b> (<i>Turing-recognizable</i>) si alguna MT lo reconoce, y <b>decidible</b> (<i>decidable</i>) si alguna MT lo reconoce y además se detiene con toda entrada. La diferencia entre las dos palabras es el tema del capítulo 9.</p><p><b>Convención de pasos del curso.</b> Un <b>paso</b> es una transición de la tabla, incluida la que entra a <span class="math">q_{\text{acepta}}</span> o a <span class="math">q_{\text{rechaza}}</span>. Si en la tabla no hay una regla para la pareja actual, la máquina rechaza en ese momento, sin gastar un paso más. Así, las cifras de los ejemplos de abajo son las que da el programa de la práctica.</p><p>Un ejemplo mínimo: la máquina que hace lo mismo que el autómata finito determinista (<b>AFD</b>, <i>DFA</i>) de <span class="math">\text{DIV3}</span> del capítulo 2. Lee a la derecha sin escribir nada nuevo, sus estados <span class="math">q_0, q_1, q_2</span> son el resto, <span class="math">\delta(q_r, b) = (q_{(2r+b) \bmod 3}, b, \text{D})</span>, y al ver el blanco acepta desde <span class="math">q_0</span> y rechaza desde <span class="math">q_1</span> o <span class="math">q_2</span>. Con <code>1001</code> (9):</p><div class="math-display" id="eq:c8-dib3">q_0\,1001 \vdash 1\,q_1\,001 \vdash 10\,q_2\,01 \vdash 100\,q_1\,1 \vdash 1001\,q_0\,\sqcup \vdash 1001\sqcup\, q_{\text{acepta}}\tag{8.1}</div><p>cinco pasos, con los mismos estados <span class="math">q_0\,q_1\,q_2\,q_1\,q_0</span> del capítulo 2. Con <code>1101</code> (13) rechaza en 5 pasos. Como nunca escribe algo nuevo ni vuelve atrás, esta MT muestra que <b>todo AFD es una máquina de Turing</b>.</p></div></section>
+<section><h2>Programar una máquina de Turing: aⁿbⁿcⁿ</h2><div class="prose"><p>El lenguaje <span class="math">\text{ABC} = \{a^nb^nc^n : n \ge 0\}</span> es el que ninguna pila puede reconocer (capítulo 7). Con una cinta es fácil, si se piensa como una persona con lápiz. <b>La idea</b>: tachar una <span class="math">a</span>, una <span class="math">b</span> y una <span class="math">c</span> por vuelta, y volver al principio; si se acaban las tres a la vez, aceptar. Para «tachar» se usan marcas: <span class="math">X</span> para una <span class="math">a</span> ya contada, <span class="math">Y</span> para una <span class="math">b</span>, <span class="math">Z</span> para una <span class="math">c</span>.</p><p>Cada vuelta: <span class="math">q_0</span> cambia la primera <span class="math">a</span> por <span class="math">X</span>; <span class="math">q_1</span> salta las <span class="math">a</span> y las <span class="math">Y</span> hasta una <span class="math">b</span>, que cambia por <span class="math">Y</span>; <span class="math">q_2</span> salta las <span class="math">b</span> y las <span class="math">Z</span> hasta una <span class="math">c</span>, que cambia por <span class="math">Z</span>; <span class="math">q_3</span> vuelve a la izquierda hasta la <span class="math">X</span> y regresa a <span class="math">q_0</span>. Cuando <span class="math">q_0</span> ve una <span class="math">Y</span> en vez de una <span class="math">a</span>, <span class="math">q_4</span> comprueba que solo queden <span class="math">Y</span> y <span class="math">Z</span> y acepta al llegar al blanco. Si falta una letra, no hay regla y rechaza.</p><p>La tabla completa tiene 17 reglas (lo que no aparece va a <span class="math">q_{\text{rechaza}}</span>):</p><div class="tbl"><table><thead><tr><th>Estado</th><th>Lee</th><th>Escribe</th><th>Mueve</th><th>Pasa a</th></tr></thead><tbody><tr><td><span class="math">q_0</span></td><td><span class="math">a</span></td><td><span class="math">X</span></td><td>D</td><td><span class="math">q_1</span></td></tr><tr><td><span class="math">q_0</span></td><td><span class="math">Y</span></td><td><span class="math">Y</span></td><td>D</td><td><span class="math">q_4</span></td></tr><tr><td><span class="math">q_0</span></td><td><span class="math">\sqcup</span></td><td><span class="math">\sqcup</span></td><td>D</td><td><code>qa</code></td></tr><tr><td><span class="math">q_1</span></td><td><span class="math">a</span>, <span class="math">Y</span></td><td>igual</td><td>D</td><td><span class="math">q_1</span></td></tr><tr><td><span class="math">q_1</span></td><td><span class="math">b</span></td><td><span class="math">Y</span></td><td>D</td><td><span class="math">q_2</span></td></tr><tr><td><span class="math">q_2</span></td><td><span class="math">b</span>, <span class="math">Z</span></td><td>igual</td><td>D</td><td><span class="math">q_2</span></td></tr><tr><td><span class="math">q_2</span></td><td><span class="math">c</span></td><td><span class="math">Z</span></td><td>I</td><td><span class="math">q_3</span></td></tr><tr><td><span class="math">q_3</span></td><td><span class="math">a</span>, <span class="math">b</span>, <span class="math">Y</span>, <span class="math">Z</span></td><td>igual</td><td>I</td><td><span class="math">q_3</span></td></tr><tr><td><span class="math">q_3</span></td><td><span class="math">X</span></td><td><span class="math">X</span></td><td>D</td><td><span class="math">q_0</span></td></tr><tr><td><span class="math">q_4</span></td><td><span class="math">Y</span>, <span class="math">Z</span></td><td>igual</td><td>D</td><td><span class="math">q_4</span></td></tr><tr><td><span class="math">q_4</span></td><td><span class="math">\sqcup</span></td><td><span class="math">\sqcup</span></td><td>D</td><td><code>qa</code></td></tr></tbody></table></div></div><figure class="fig fig-esquema" id="08-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 430" style="min-width:700px" role="img" aria-label="La máquina de a a la n, b a la n, c a la n como grafo de estados. q0 pasa a q1 al leer a y escribir X. q1 tiene un lazo que salta a y Y, y pasa a q2 al leer b y escribir Y. q2 tiene un lazo que salta b y Z, y pasa a q3 al leer c, escribir Z y mover a la izquierda. q3 tiene un lazo que retrocede sobre a, b, Y y Z, y vuelve a q0 al leer X. q0 pasa a q4 al leer Y, y a qa, estado de aceptación, al leer blanco. q4 tiene un lazo sobre Y y Z y pasa a qa al leer blanco. Lo que no está, va a qr.">
+<defs><marker id="c8d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LA MÁQUINA DE aⁿbⁿcⁿ: 7 ESTADOS Y 17 REGLAS</text>
+<path d="M20 150L122 150" class="ln" marker-end="url(#c8d2-m)"/>
+<circle cx="150" cy="150" r="26" class="caja"/><text x="150" y="155" text-anchor="middle" class="t t-b">q0</text>
+<circle cx="330" cy="150" r="26" class="caja"/><text x="330" y="155" text-anchor="middle" class="t t-b">q1</text>
+<circle cx="510" cy="150" r="26" class="caja"/><text x="510" y="155" text-anchor="middle" class="t t-b">q2</text>
+<circle cx="690" cy="150" r="26" class="caja"/><text x="690" y="155" text-anchor="middle" class="t t-b">q3</text>
+<path d="M176 150L302 150" class="ln" marker-end="url(#c8d2-m)"/>
+<text x="240" y="140" class="t t-s t-mono" text-anchor="middle">a → X, D</text>
+<path d="M356 150L482 150" class="ln" marker-end="url(#c8d2-m)"/>
+<text x="420" y="140" class="t t-s t-mono" text-anchor="middle">b → Y, D</text>
+<path d="M536 150L662 150" class="ln" marker-end="url(#c8d2-m)"/>
+<text x="600" y="140" class="t t-s t-mono" text-anchor="middle">c → Z, I</text>
+<path d="M316 173C286 230 374 230 344 173" class="ln" marker-end="url(#c8d2-m)"/>
+<text x="330" y="234" class="t t-xs t-mono" text-anchor="middle">a, Y → igual, D</text>
+<path d="M496 173C466 230 554 230 524 173" class="ln" marker-end="url(#c8d2-m)"/>
+<text x="510" y="234" class="t t-xs t-mono" text-anchor="middle">b, Z → igual, D</text>
+<path d="M676 173C646 230 734 230 704 173" class="ln" marker-end="url(#c8d2-m)"/>
+<text x="690" y="234" class="t t-xs t-mono" text-anchor="middle">a, b, Y, Z → igual, I</text>
+<path d="M690 124C690 36 150 36 150 124" class="ln s-red" style="stroke-width:2" marker-end="url(#c8d2-m)"/>
+<text x="420" y="46" class="t t-s t-mono k-red t-b" text-anchor="middle">X → X, D   (vuelve a empezar)</text>
+<circle cx="150" cy="330" r="26" class="caja"/><text x="150" y="335" text-anchor="middle" class="t t-b">q4</text>
+<circle cx="430" cy="330" r="26" class="c-enl"/><circle cx="430" cy="330" r="21" class="c-enl" style="fill:none"/><text x="430" y="335" text-anchor="middle" class="t t-b">qa</text>
+<path d="M150 176L150 304" class="ln" marker-end="url(#c8d2-m)"/>
+<text x="160" y="240" class="t t-s t-mono">Y → Y, D</text>
+<path d="M176 330L400 330" class="ln" marker-end="url(#c8d2-m)"/>
+<text x="290" y="352" class="t t-s t-mono" text-anchor="middle">⊔ → ⊔, D</text>
+<path d="M168 170C190 290 300 296 404 322" class="ln ln-d" marker-end="url(#c8d2-m)"/>
+<text x="330" y="296" class="t t-s t-mono">⊔ → ⊔, D (ε)</text>
+<path d="M136 352C100 400 200 400 164 352" class="ln" marker-end="url(#c8d2-m)"/>
+<text x="150" y="414" class="t t-xs t-mono" text-anchor="middle">Y, Z → igual, D</text>
+<text x="540" y="300" class="t t-s t-m">Lo que no está, va a qr.</text>
+<text x="540" y="320" class="t t-s t-m">q0 marca una a, q1 una b, q2 una c;</text>
+<text x="540" y="338" class="t t-s t-m">q3 vuelve a la X; q4 comprueba el final.</text>
+</svg></div><figcaption><b>La máquina de aⁿbⁿcⁿ como grafo.</b> Los nodos <span class="math">q_0</span> a <span class="math">q_3</span> en una fila (con el regreso de <span class="math">q_3</span> a <span class="math">q_0</span> por arriba), <span class="math">q_4</span> debajo de <span class="math">q_0</span> y <code>qa</code> con doble círculo; <code>qr</code> no se dibuja. Cada flecha lleva «lee → escribe, mueve»; las dos entradas a <code>qa</code> salen de <span class="math">q_0</span> y de <span class="math">q_4</span> con <span class="math">\sqcup</span>.</figcaption></figure><div class="prose"><p>Con <span class="math">aabbcc</span>, tras la primera vuelta (9 pasos) la cinta es <code>XaYbZc</code>; tras la segunda (18), <code>XXYYZZ</code>; y los últimos 5 pasos comprueban que no sobra nada: <b>23 pasos</b> en total.</p></div><figure class="fig fig-flujo" id="08-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 400" style="min-width:700px" role="img" aria-label="La cinta de la máquina de a a la n b a la n c a la n con la entrada aabbcc, al empezar cada vuelta. Paso 0, estado q0: a a b b c c, con el cabezal en la primera celda. Paso 9, estado q0: X a Y b Z c, con el cabezal en la segunda celda. Paso 18, estado q0: X X Y Y Z Z, con el cabezal en la tercera. Paso 23, estado qa: X X Y Y Z Z. Entre cintas, los pasos de cada tramo: 9, 9 y 5. X, Y y Z marcan una a, una b y una c ya contadas.">
+<defs><marker id="c8d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LA CINTA DE aabbcc AL EMPEZAR CADA VUELTA</text>
+<text x="16" y="72" class="t t-b">paso 0</text>
+<text x="16" y="90" class="t t-mono t-s">q0</text>
+<rect x="120" y="50" width="52" height="34" class="c-fis"/>
+<text x="146" y="72" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="172" y="50" width="52" height="34" class="caja"/>
+<text x="198" y="72" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="224" y="50" width="52" height="34" class="caja"/>
+<text x="250" y="72" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="276" y="50" width="52" height="34" class="caja"/>
+<text x="302" y="72" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="328" y="50" width="52" height="34" class="caja"/>
+<text x="354" y="72" class="t t-b t-mono" text-anchor="middle">c</text>
+<rect x="380" y="50" width="52" height="34" class="caja"/>
+<text x="406" y="72" class="t t-b t-mono" text-anchor="middle">c</text>
+<rect x="432" y="50" width="52" height="34" class="caja"/>
+<text x="458" y="72" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<rect x="484" y="50" width="52" height="34" class="caja"/>
+<text x="510" y="72" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<polygon points="146,88 138,104 154,104" class="c-fis"/>
+<path d="M560 108L560 140" class="ln" marker-end="url(#c8d3-m)"/>
+<text x="574" y="130" class="t t-s t-b">9 pasos</text>
+<text x="16" y="168" class="t t-b">paso 9</text>
+<text x="16" y="186" class="t t-mono t-s">q0</text>
+<rect x="120" y="146" width="52" height="34" class="c-apl"/>
+<text x="146" y="168" class="t t-b t-mono" text-anchor="middle">X</text>
+<rect x="172" y="146" width="52" height="34" class="c-fis"/>
+<text x="198" y="168" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="224" y="146" width="52" height="34" class="c-fis"/>
+<text x="250" y="168" class="t t-b t-mono" text-anchor="middle">Y</text>
+<rect x="276" y="146" width="52" height="34" class="caja"/>
+<text x="302" y="168" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="328" y="146" width="52" height="34" class="c-red"/>
+<text x="354" y="168" class="t t-b t-mono" text-anchor="middle">Z</text>
+<rect x="380" y="146" width="52" height="34" class="caja"/>
+<text x="406" y="168" class="t t-b t-mono" text-anchor="middle">c</text>
+<rect x="432" y="146" width="52" height="34" class="caja"/>
+<text x="458" y="168" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<rect x="484" y="146" width="52" height="34" class="caja"/>
+<text x="510" y="168" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<polygon points="198,184 190,200 206,200" class="c-fis"/>
+<path d="M560 204L560 236" class="ln" marker-end="url(#c8d3-m)"/>
+<text x="574" y="226" class="t t-s t-b">9 pasos</text>
+<text x="16" y="264" class="t t-b">paso 18</text>
+<text x="16" y="282" class="t t-mono t-s">q0</text>
+<rect x="120" y="242" width="52" height="34" class="c-apl"/>
+<text x="146" y="264" class="t t-b t-mono" text-anchor="middle">X</text>
+<rect x="172" y="242" width="52" height="34" class="c-apl"/>
+<text x="198" y="264" class="t t-b t-mono" text-anchor="middle">X</text>
+<rect x="224" y="242" width="52" height="34" class="c-fis"/>
+<text x="250" y="264" class="t t-b t-mono" text-anchor="middle">Y</text>
+<rect x="276" y="242" width="52" height="34" class="c-fis"/>
+<text x="302" y="264" class="t t-b t-mono" text-anchor="middle">Y</text>
+<rect x="328" y="242" width="52" height="34" class="c-red"/>
+<text x="354" y="264" class="t t-b t-mono" text-anchor="middle">Z</text>
+<rect x="380" y="242" width="52" height="34" class="c-red"/>
+<text x="406" y="264" class="t t-b t-mono" text-anchor="middle">Z</text>
+<rect x="432" y="242" width="52" height="34" class="caja"/>
+<text x="458" y="264" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<rect x="484" y="242" width="52" height="34" class="caja"/>
+<text x="510" y="264" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<polygon points="250,280 242,296 258,296" class="c-fis"/>
+<path d="M560 300L560 332" class="ln" marker-end="url(#c8d3-m)"/>
+<text x="574" y="322" class="t t-s t-b">5 pasos</text>
+<text x="16" y="360" class="t t-b">paso 23</text>
+<text x="16" y="378" class="t t-mono t-s">qa</text>
+<rect x="120" y="338" width="52" height="34" class="c-apl"/>
+<text x="146" y="360" class="t t-b t-mono" text-anchor="middle">X</text>
+<rect x="172" y="338" width="52" height="34" class="c-apl"/>
+<text x="198" y="360" class="t t-b t-mono" text-anchor="middle">X</text>
+<rect x="224" y="338" width="52" height="34" class="c-fis"/>
+<text x="250" y="360" class="t t-b t-mono" text-anchor="middle">Y</text>
+<rect x="276" y="338" width="52" height="34" class="c-fis"/>
+<text x="302" y="360" class="t t-b t-mono" text-anchor="middle">Y</text>
+<rect x="328" y="338" width="52" height="34" class="c-red"/>
+<text x="354" y="360" class="t t-b t-mono" text-anchor="middle">Z</text>
+<rect x="380" y="338" width="52" height="34" class="c-red"/>
+<text x="406" y="360" class="t t-b t-mono" text-anchor="middle">Z</text>
+<rect x="432" y="338" width="52" height="34" class="caja"/>
+<text x="458" y="360" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<rect x="484" y="338" width="52" height="34" class="caja"/>
+<text x="510" y="360" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<polygon points="510,376 502,392 518,392" class="c-fis"/>
+<text x="700" y="70" class="t t-s t-b">Marcas</text>
+<rect x="700" y="82" width="30" height="24" class="c-apl"/><text x="715" y="99" class="t t-b t-mono" text-anchor="middle">X</text>
+<text x="740" y="99" class="t t-s">a contada</text>
+<rect x="700" y="112" width="30" height="24" class="c-fis"/><text x="715" y="129" class="t t-b t-mono" text-anchor="middle">Y</text>
+<text x="740" y="129" class="t t-s">b contada</text>
+<rect x="700" y="142" width="30" height="24" class="c-red"/><text x="715" y="159" class="t t-b t-mono" text-anchor="middle">Z</text>
+<text x="740" y="159" class="t t-s">c contada</text>
+<text x="700" y="205" class="t t-s">Total: 23 pasos,</text><text x="700" y="222" class="t t-s">9 + 9 + 5.</text>
+</svg></div><figcaption><b>La cinta de aⁿbⁿcⁿ al empezar cada vuelta, con aabbcc.</b> Cuatro cintas, una debajo de otra, con el cabezal marcado: paso 0, estado <span class="math">q_0</span>, <code>aabbcc</code>, cabezal en la primera celda; paso 9, estado <span class="math">q_0</span>, <code>XaYbZc</code>, cabezal en la segunda; paso 18, estado <span class="math">q_0</span>, <code>XXYYZZ</code>, cabezal en la tercera, sobre una <span class="math">Y</span>; paso 23, <code>qa</code>, <code>XXYYZZ</code>. A la izquierda de cada cinta, las marcas <span class="math">X</span>, <span class="math">Y</span> y <span class="math">Z</span> en distinto color; entre cintas, el número de pasos de la vuelta: 9, 9 y 5.</figcaption></figure><div class="enunciado enunciado-teorema" id="c8-abc"><p class="enunciado-t"><b>Teorema 8.3</b> <span class="nombre">(la máquina reconoce aⁿbⁿcⁿ en 4n² + 3n + 1 pasos)</span></p><p>La máquina de la tabla decide <span class="math">\text{ABC}</span>: acepta exactamente las cadenas <span class="math">a^nb^nc^n</span> y rechaza todas las demás, y con <span class="math">a^nb^nc^n</span> gasta <span class="math">4n^2 + 3n + 1</span> pasos.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-abc">Teorema 8.3</a></summary><p><i>Invariante.</i> Para cualquier entrada <span class="math">w</span>, en la <span class="math">k</span>-ésima visita a <span class="math">q_0</span> (<span class="math">k = 0, 1, \ldots</span>) el cabezal está sobre la celda <span class="math">k</span>, las celdas <span class="math">0, \ldots, k-1</span> tienen <span class="math">X</span> (así que <span class="math">w</span> empieza con <span class="math">a^k</span>) y el resto de la cinta es <span class="math">w</span> con sus primeras <span class="math">k</span> letras <span class="math">b</span> cambiadas por <span class="math">Y</span> y sus primeras <span class="math">k</span> letras <span class="math">c</span> por <span class="math">Z</span>. Con <span class="math">w = a^nb^nc^n</span> es <span class="math">X^k\,a^{n-k}\,Y^k\,b^{n-k}\,Z^k\,c^{n-k}</span>. Vale con <span class="math">k = 0</span>. De la visita <span class="math">k</span> a la <span class="math">k+1</span>: <span class="math">q_0</span> cambia por <span class="math">X</span> la <span class="math">a</span> de la celda <span class="math">k</span>; <span class="math">q_1</span> solo cruza <span class="math">a</span> e <span class="math">Y</span>, así que lo primero distinto, si es una <span class="math">b</span>, es la primera <span class="math">b</span> sin marcar, y la cambia por <span class="math">Y</span> (si no, no hay regla); igual <span class="math">q_2</span> con <span class="math">b</span>, <span class="math">Z</span> y la primera <span class="math">c</span>; <span class="math">q_3</span> retrocede hasta la primera <span class="math">X</span>, que es la de la celda <span class="math">k</span> (las <span class="math">X</span> solo ocupan las celdas <span class="math">0</span> a <span class="math">k</span>), y <span class="math">q_0</span> queda sobre la celda <span class="math">k + 1</span>.</p><p><i>Si acepta, la entrada es <span class="math">a^nb^nc^n</span>.</i> Solo se entra a <span class="math">q_{\text{acepta}}</span> desde <span class="math">q_0</span> o desde <span class="math">q_4</span>, leyendo un blanco. Desde <span class="math">q_0</span> en la visita <span class="math">k</span>: la celda <span class="math">k</span> es un blanco, así que <span class="math">w</span> no tiene letras más allá de la celda <span class="math">k-1</span> y no caben las <span class="math">k</span> letras <span class="math">b</span> marcadas; luego <span class="math">k = 0</span> y <span class="math">w = \varepsilon</span>. Desde <span class="math">q_4</span>: <span class="math">q_0</span> vio una <span class="math">Y</span> en la celda <span class="math">k</span> y <span class="math">q_4</span> solo cruza <span class="math">Y</span> y <span class="math">Z</span> hasta el blanco, así que desde la celda <span class="math">k</span> la cinta es <span class="math">Y^iZ^j</span>, sin <span class="math">a</span>, <span class="math">b</span> ni <span class="math">c</span> sin marcar. Por el invariante, <span class="math">w</span> tiene exactamente <span class="math">k</span> letras <span class="math">b</span> y <span class="math">k</span> letras <span class="math">c</span>, ninguna <span class="math">a</span> después de las <span class="math">k</span> primeras, y las <span class="math">b</span> van antes que las <span class="math">c</span> por el orden de las marcas: <span class="math">w = a^kb^kc^k</span>.</p><p><i>Si la entrada es <span class="math">a^nb^nc^n</span>, acepta.</i> Con <span class="math">k = n</span> la cinta es <span class="math">X^nY^nZ^n</span>, con el cabezal sobre la primera <span class="math">Y</span> (o sobre el blanco, si <span class="math">n = 0</span>): <span class="math">q_0</span> pasa a <span class="math">q_4</span>, que cruza las <span class="math">Y</span> y las <span class="math">Z</span> y acepta en el blanco.</p><p><i>Rechazo.</i> Cada vuelta convierte una <span class="math">a</span> en <span class="math">X</span> y nunca crea una, así que hay a lo más tantas vueltas como letras <span class="math">a</span>: la máquina siempre se detiene, y si no acepta, es porque no hay regla y rechaza.</p><p><i>Cuenta de pasos.</i> La vuelta <span class="math">k</span> gasta <span class="math">1</span> (leer <span class="math">a</span>) <span class="math">+ (n-1)</span> (<span class="math">q_1</span> cruza <span class="math">a</span> e <span class="math">Y</span>) <span class="math">+ 1</span> (la <span class="math">b</span>) <span class="math">+ (n - 1)</span> (<span class="math">q_2</span> cruza <span class="math">b</span> y <span class="math">Z</span>) <span class="math">+ 1</span> (la <span class="math">c</span>) <span class="math">+ (2n - 1)</span> (<span class="math">q_3</span> cruza lo que hay hasta la <span class="math">X</span>) <span class="math">+ 1</span> (la <span class="math">X</span>): <span class="math">4n + 1</span> pasos, igual para todas las vueltas. Las <span class="math">n</span> vueltas cuestan <span class="math">4n^2 + n</span>. El cierre gasta <span class="math">1</span> (<span class="math">q_0</span> ve la <span class="math">Y</span>) <span class="math">+ (2n - 1)</span> (las <span class="math">n - 1</span> letras <span class="math">Y</span> restantes y las <span class="math">n</span> letras <span class="math">Z</span>) <span class="math">+ 1</span> (el blanco) <span class="math">= 2n + 1</span>. En total, <span class="math">4n^2 + n + 2n + 1 = 4n^2 + 3n + 1</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Se verifica con la tabla de pasos del programa: <span class="math">n = 0</span> da 1 paso; <span class="math">n = 1</span>, 8; <span class="math">n = 2</span>, 23; <span class="math">n = 3</span>, 46; <span class="math">n = 4</span>, 77; <span class="math">n = 5</span>, 116. Los rechazos tienen su propia cuenta: <code>aabbc</code> rechaza en 13 pasos, <code>aabcc</code> en 9 y <code>abcabc</code> en 7. El tiempo es <b>cuadrático</b>: cada vuelta recorre la cinta entera, y hay <span class="math">n</span> vueltas.</p></div><div class="lab" id="08-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La máquina de Turing animada: escribe la tabla de reglas, carga la cinta y mira el cabezal trabajar</h3></div><p class="hint">Elige una máquina (aⁿbⁿcⁿ, el resto módulo 3 o sumar uno en binario) o edita las reglas a mano, escribe la cinta y pulsa «Paso». El cabezal avanza, la celda cambia, el estado se enciende en el grafo y el contador cuenta pasos. «Hasta el final» corre hasta que se detenga o llegue al límite que pongas.</p><style>
+[id="08-lab-1"] .c8l1-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:700px){[id="08-lab-1"] .c8l1-cols{grid-template-columns:1fr}}
+[id="08-lab-1"] textarea{width:100%;min-height:210px;font:500 .8rem/1.45 var(--f-mono);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;box-sizing:border-box;resize:vertical}
+[id="08-lab-1"] .c8l1-fig{background:var(--paper);border-radius:8px;padding:6px}
+[id="08-lab-1"] .c8l1-fig svg{width:100%;height:auto;display:block}
+[id="08-lab-1"] .c8l1-n{fill:var(--card);stroke:var(--line);stroke-width:1.4}
+[id="08-lab-1"] .c8l1-n.on{fill:var(--c-fis-s);stroke:var(--c-fis);stroke-width:3}
+[id="08-lab-1"] .c8l1-n.fin{stroke:var(--good)}
+[id="08-lab-1"] .c8l1-t{font:600 12px var(--f-mono);fill:var(--ink)}
+[id="08-lab-1"] .c8l1-l{stroke:var(--line);stroke-width:1.3;fill:none}
+[id="08-lab-1"] .c8l1-l.on{stroke:var(--c-fis);stroke-width:2.6}
+[id="08-lab-1"] .c8l1-e{font:600 11px var(--f-mono);fill:var(--c-fis)}
+[id="08-lab-1"] .c8l1-cinta{display:flex;flex-wrap:nowrap;gap:2px;overflow-x:auto;padding:4px 0 2px}
+[id="08-lab-1"] .c8l1-cinta span{flex:0 0 auto;font:700 1rem var(--f-mono);min-width:30px;text-align:center;padding:5px 2px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+[id="08-lab-1"] .c8l1-cinta .cab{border-color:var(--c-fis);background:var(--c-fis-s)}
+[id="08-lab-1"] .c8l1-cab{display:flex;gap:2px;overflow:hidden}
+[id="08-lab-1"] .c8l1-cab i{flex:0 0 auto;min-width:30px;text-align:center;font:700 .8rem var(--f-mono);color:var(--c-fis);font-style:normal}
+</style>
+<div class="opciones">
+  <label>Máquina
+    <select id="c8l1-m">
+      <option value="abc">aⁿbⁿcⁿ (17 reglas)</option>
+      <option value="div3">DIV3: múltiplos de 3 en binario</option>
+      <option value="inc">Sumar uno a un número binario</option>
+      <option value="libre">Mi propia tabla</option>
+    </select>
+  </label>
+  <label>Cinta (entrada)
+    <input type="text" id="c8l1-w" value="aabbcc" maxlength="40" autocomplete="off" spellcheck="false" style="font-family:var(--f-mono)">
+  </label>
+  <label>Límite de pasos
+    <input type="number" id="c8l1-lim" value="2000" min="1" max="100000" step="100">
+  </label>
+  <label><input type="checkbox" id="c8l1-dos"> Cinta infinita a ambos lados</label>
+</div>
+<div class="c8l1-cols">
+  <div>
+    <textarea id="c8l1-r" aria-label="La tabla de reglas, una por línea: estado,símbolo -> estado,escribe,mueve" spellcheck="false"></textarea>
+    <p class="hint">Una regla por línea: <code>q0,a -> q1,X,D</code> (estado, símbolo → estado nuevo, escribe, mueve I o D). El blanco es <code>_</code> y se muestra ⊔. Los estados <code>qa</code> y <code>qr</code> paran; si falta la regla, rechaza.</p>
+  </div>
+  <div class="c8l1-fig" id="c8l1-fig" aria-label="El grafo de la máquina: el estado actual encendido y la última regla aplicada"></div>
+</div>
+<div class="btns">
+  <button type="button" id="c8l1-paso" class="primary">Paso</button>
+  <button type="button" id="c8l1-todo">Hasta el final</button>
+  <button type="button" id="c8l1-rei">Reiniciar</button>
+</div>
+<div class="c8l1-cinta" id="c8l1-cinta" aria-label="La cinta con el cabezal resaltado"></div>
+<div class="c8l1-cab" id="c8l1-cab" aria-hidden="true"></div>
+<div class="readout texto" id="c8l1-out" aria-live="polite"></div>
+<p class="hint">Cada «Paso» aplica una regla: escribe en la celda, mueve el cabezal y cambia de estado. La rueda de estados resalta el estado actual y la flecha de la última regla. Prueba aabbcc (23 pasos), aabbc (rechaza en 13) y, en «Sumar uno», 1011 (acepta en 8 pasos y deja 1100).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Una máquina de Turing en Python: mt.py</h3></div><p>Vas a escribir un simulador de máquinas de Turing, correr la máquina de aⁿbⁿcⁿ y comprobar la fórmula <span class="math">4n^2 + 3n + 1</span>. Usa la carpeta <code>teoria</code> con el entorno virtual del capítulo 2.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>mt.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Máquina de Turing de una cinta (capítulo 8).</span>
+<span class="ln"></span>
+<span class="ln">El blanco es '_' (en el texto del curso se escribe ⊔). Las reglas son un diccionario</span>
+<span class="ln">{(estado, símbolo): (estado_nuevo, símbolo_escrito, 'I' o 'D')}. Los estados finales son 'qa'</span>
+<span class="ln">(acepta) y 'qr' (rechaza); si no hay regla para (estado, símbolo), la máquina rechaza.</span>
+<span class="ln"></span>
+<span class="ln">Convención de pasos del curso: un paso es una transición de la tabla, incluida la que entra a</span>
+<span class="ln">'qa' o 'qr'. Cuando falta la regla, rechaza en ese momento sin gastar un paso más.</span>
+<span class="ln"></span>
+<span class="ln">Cinta infinita a la derecha, como en Sipser: si el cabezal está en la celda 0 y se mueve a la</span>
+<span class="ln">izquierda, se queda en la celda 0. Con dos_lados=True la cinta es infinita a ambos lados</span>
+<span class="ln">(variante equivalente; la usan los castores afanosos).</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln"></span>
+<span class="ln">BLANCO = '_'</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">class MT:</span>
+<span class="ln">    def __init__(self, reglas, inicial='q0', dos_lados=False):</span>
+<span class="ln">        self.reglas = dict(reglas)</span>
+<span class="ln">        self.inicial = inicial</span>
+<span class="ln">        self.dos_lados = dos_lados</span>
+<span class="ln"></span>
+<span class="ln">    def configuraciones(self, w, limite=10**6):</span>
+<span class="ln">        """Genera (estado, cabezal, cinta, pasos) antes de cada paso; la cinta es un dict {posición: símbolo}."""</span>
+<span class="ln">        cinta = dict(enumerate(w))</span>
+<span class="ln">        q, h, pasos = self.inicial, 0, 0</span>
+<span class="ln">        yield q, h, cinta, pasos</span>
+<span class="ln">        while q not in ('qa', 'qr') and pasos &lt; limite:</span>
+<span class="ln">            clave = (q, cinta.get(h, BLANCO))</span>
+<span class="ln">            if clave not in self.reglas:</span>
+<span class="ln">                yield 'qr', h, cinta, pasos        # falta la regla: rechaza sin gastar un paso</span>
+<span class="ln">                return</span>
+<span class="ln">            q, escribe, mueve = self.reglas[clave]</span>
+<span class="ln">            cinta[h] = escribe</span>
+<span class="ln">            h += 1 if mueve == 'D' else -1</span>
+<span class="ln">            if h &lt; 0 and not self.dos_lados:</span>
+<span class="ln">                h = 0</span>
+<span class="ln">            pasos += 1</span>
+<span class="ln">            yield q, h, cinta, pasos</span>
+<span class="ln"></span>
+<span class="ln">    def correr(self, w, limite=10**6):</span>
+<span class="ln">        """Devuelve (resultado, pasos, cinta): 'acepta', 'rechaza' o 'limite'; la cinta final como texto."""</span>
+<span class="ln">        for q, h, cinta, pasos in self.configuraciones(w, limite):</span>
+<span class="ln">            pass</span>
+<span class="ln">        resultado = 'acepta' if q == 'qa' else 'rechaza' if q == 'qr' else 'limite'</span>
+<span class="ln">        return resultado, pasos, texto_cinta(cinta)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def texto_cinta(cinta):</span>
+<span class="ln">    """La cinta como texto, sin blancos a los lados (los del medio se conservan)."""</span>
+<span class="ln">    if not cinta:</span>
+<span class="ln">        return ''</span>
+<span class="ln">    lo, hi = min(cinta), max(cinta)</span>
+<span class="ln">    s = ''.join(cinta.get(i, BLANCO) for i in range(lo, hi + 1))</span>
+<span class="ln">    return s.strip(BLANCO)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def reglas_desde_texto(texto):</span>
+<span class="ln">    """Lee reglas en la forma 'q0,a -&gt; q1,X,D', una por línea (# comenta)."""</span>
+<span class="ln">    reglas = {}</span>
+<span class="ln">    for linea in texto.splitlines():</span>
+<span class="ln">        linea = linea.split('#')[0].strip()</span>
+<span class="ln">        if not linea:</span>
+<span class="ln">            continue</span>
+<span class="ln">        izq, der = linea.split('-&gt;')</span>
+<span class="ln">        q, a = [x.strip() for x in izq.split(',')]</span>
+<span class="ln">        r, b, m = [x.strip() for x in der.split(',')]</span>
+<span class="ln">        reglas[(q, a)] = (r, b, m)</span>
+<span class="ln">    return reglas</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln"># La máquina de aⁿbⁿcⁿ: 17 reglas, q0 a q4, y lo que no está va a qr.</span>
+<span class="ln">ABC = MT({</span>
+<span class="ln">    ('q0', 'a'): ('q1', 'X', 'D'), ('q0', 'Y'): ('q4', 'Y', 'D'), ('q0', BLANCO): ('qa', BLANCO, 'D'),</span>
+<span class="ln">    ('q1', 'a'): ('q1', 'a', 'D'), ('q1', 'Y'): ('q1', 'Y', 'D'), ('q1', 'b'): ('q2', 'Y', 'D'),</span>
+<span class="ln">    ('q2', 'b'): ('q2', 'b', 'D'), ('q2', 'Z'): ('q2', 'Z', 'D'), ('q2', 'c'): ('q3', 'Z', 'I'),</span>
+<span class="ln">    ('q3', 'a'): ('q3', 'a', 'I'), ('q3', 'b'): ('q3', 'b', 'I'), ('q3', 'Y'): ('q3', 'Y', 'I'),</span>
+<span class="ln">    ('q3', 'Z'): ('q3', 'Z', 'I'), ('q3', 'X'): ('q0', 'X', 'D'),</span>
+<span class="ln">    ('q4', 'Y'): ('q4', 'Y', 'D'), ('q4', 'Z'): ('q4', 'Z', 'D'), ('q4', BLANCO): ('qa', BLANCO, 'D'),</span>
+<span class="ln">})</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == '__main__':</span>
+<span class="ln">    sys.stdout.reconfigure(encoding='utf-8')</span>
+<span class="ln">    print(f'ABC tiene {len(ABC.reglas)} reglas')</span>
+<span class="ln">    for w in ['', 'abc', 'aabbcc', 'aaabbbccc', 'aabbc', 'aabcc', 'abcabc']:</span>
+<span class="ln">        resultado, pasos, cinta = ABC.correr(w)</span>
+<span class="ln">        print(f'{w or "ε":&gt;10}  {resultado:8} {pasos:3} pasos   cinta final: {cinta or "(vacía)"}')</span>
+<span class="ln">    for n in range(8):</span>
+<span class="ln">        pasos = ABC.correr('a' * n + 'b' * n + 'c' * n)[1]</span>
+<span class="ln">        print(f'n = {n}: {pasos} pasos, 4n²+3n+1 = {4 * n * n + 3 * n + 1}')</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 93 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python mt.py</code>.</span></li><li><span>Agrega al final del archivo la máquina de <span class="math">\text{DIV3}</span> de la sección 2 y verifica que <code>1001</code> acepta en 5 pasos y <code>1101</code> rechaza en 5:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">DIV3 = MT({(f'q{r}', b): (f'q{(2 * r + int(b)) % 3}', b, 'D') for r in range(3) for b in '01'}</span>
+<span class="ln">          | {('q0', BLANCO): ('qa', BLANCO, 'D'), ('q1', BLANCO): ('qr', BLANCO, 'D'), ('q2', BLANCO): ('qr', BLANCO, 'D')})</span>
+<span class="ln">print(DIV3.correr('1001'), DIV3.correr('1101'))</span></code></pre><button type="button" class="copiar copiar-todo">Copiar</button></div><p><b>Qué observar:</b> <code>ε</code> acepta en 1 paso, <code>abc</code> en 8, <code>aabbcc</code> en 23 y <code>aaabbbccc</code> en 46; <code>aabbc</code> rechaza en 13, <code>aabcc</code> en 9 y <code>abcabc</code> en 7. La cinta final de las aceptadas queda <code>XⁿYⁿZⁿ</code> (<code>XXYYZZ</code> con <span class="math">n = 2</span>): la máquina dejó el trabajo escrito. Las dos cifras de cada fila del segundo bloque coinciden (116 pasos con <span class="math">n = 5</span>, 218 con <span class="math">n = 7</span>), que es el teorema. La MT de <span class="math">\text{DIV3}</span> imprime <code>('acepta', 5, '1001') ('rechaza', 5, '1101')</code>.</p></div><div class="prose"><h3>Programar a ciegas: los castores afanosos</h3><p>Se puede preguntar lo contrario de programar: de todas las máquinas de <span class="math">n</span> estados que <b>se detienen</b> con la cinta en blanco, ¿cuál escribe más unos? Tibor Radó la llamó en 1962 el <b>castor afanoso</b> (<i>busy beaver</i>). Usa cinta infinita a ambos lados y dos símbolos; <span class="math">\Sigma(n)</span> es el mayor número de unos y <span class="math">S(n)</span> el mayor número de pasos, contando el que se detiene. En la tabla, <code>A0 1DB</code> es «en <span class="math">A</span> leyendo 0: escribe 1, mueve a la derecha y pasa a <span class="math">B</span>»; <span class="math">H</span> es la parada.</p><ul><li><b>2 estados:</b> <code>A0 1DB, A1 1IB, B0 1IA, B1 1DH</code> deja <b>4 unos en 6 pasos</b>. Hay <span class="math">12^4 = 20.736</span> máquinas de 2 estados (cada una de las 4 celdas tiene <span class="math">2 \cdot 2 \cdot 3</span> acciones), y probarlas todas confirma <span class="math">\Sigma(2) = 4</span> y <span class="math">S(2) = 6</span>.</li><li><b>3 estados:</b> <code>A0 1DB, A1 1DH, B0 0DC, B1 1DB, C0 1IC, C1 1IA</code> deja 6 unos en 14 pasos. <span class="math">\Sigma(3) = 6</span> y <span class="math">S(3) = 21</span> (Lin y Radó, 1965); el máximo de pasos lo logra otra máquina, <code>A0 1DB, A1 0DH, B0 1IB, B1 0DC, C0 1IC, C1 1IA</code>.</li><li><b>4 estados:</b> <code>A0 1DB, A1 1IB, B0 1IA, B1 0IC, C0 1DH, C1 1ID, D0 1DD, D1 0DA</code> deja 13 unos en 107 pasos (<span class="math">\Sigma(4) = 13</span>, <span class="math">S(4) = 107</span>; Brady, 1983).</li><li><b>5 estados:</b> <span class="math">\Sigma(5) = 4.098</span> y <span class="math">S(5) = 47.176.870</span>. Heiner Marxen y Jürgen Buntrock hallaron la máquina en 1989, y que no hay mejor se demostró en 2024 con el proyecto <i>bbchallenge</i>, con una prueba verificada en Coq (hoy Rocq, un asistente de demostración).</li><li><b>6 estados:</b> nadie sabe. La mejor máquina conocida escribe más de <span class="math">2\uparrow\uparrow\uparrow 5</span> unos, y algunas, como <i>Antihydra</i>, se detienen si y solo si se cumple una propiedad parecida a las de Collatz, aún sin resolver.</li></ul><p>La lista se atasca por el tema del capítulo 9: <b>ningún programa calcula <span class="math">S(n)</span></b>. Si existiera, bastaría correr una máquina de <span class="math">n</span> estados <span class="math">S(n)</span> pasos para saber si se detiene, y eso decidiría el problema de la parada. Radó probó más: <span class="math">\Sigma(n)</span> crece más rápido que cualquier función calculable. Incomputable no es «difícil con la tecnología de hoy»: ningún programa puede igualar esa función.</p></div><div class="lab" id="08-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El castor afanoso: prueba máquinas de 2 y 3 estados y busca la que más unos escribe antes de detenerse</h3></div><p class="hint">Elige una máquina conocida, genera una al azar o edita las acciones de la tabla, y corre. El laboratorio cuenta unos y pasos, avisa si pasó el límite sin detenerse y guarda la mejor de tus pruebas. El botón «Probar las 20.736 de 2 estados» las recorre todas y te muestra qué máquinas llegan a 4 unos y a 6 pasos.</p><style>
+[id="08-lab-2"] .c8l2-cinta{display:flex;flex-wrap:nowrap;gap:2px;overflow-x:auto;padding:4px 0 2px}
+[id="08-lab-2"] .c8l2-cinta span{flex:0 0 auto;font:700 .95rem var(--f-mono);min-width:26px;text-align:center;padding:4px 1px;border:1.5px solid var(--line);border-radius:5px;background:var(--card);color:var(--muted)}
+[id="08-lab-2"] .c8l2-cinta .uno{background:var(--c-red-s);border-color:var(--c-red);color:var(--ink)}
+[id="08-lab-2"] .c8l2-cinta .cab{border-color:var(--c-fis);box-shadow:0 0 0 2px var(--c-fis)}
+[id="08-lab-2"] .c8l2-cab{display:flex;gap:2px;overflow:hidden}
+[id="08-lab-2"] .c8l2-cab i{flex:0 0 auto;min-width:26px;text-align:center;font:700 .75rem var(--f-mono);color:var(--c-fis);font-style:normal}
+[id="08-lab-2"] .c8l2-tab{display:grid;gap:6px}
+[id="08-lab-2"] .c8l2-tab input{width:100%;box-sizing:border-box;font:600 .88rem var(--f-mono);padding:6px 8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+[id="08-lab-2"] .c8l2-reg{width:100%;border-collapse:collapse;font:500 .8rem var(--f-mono)}
+[id="08-lab-2"] .c8l2-reg th,[id="08-lab-2"] .c8l2-reg td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+[id="08-lab-2"] .c8l2-reg tr.sel td{background:var(--c-fis-s)}
+</style>
+<div class="opciones">
+  <label>Máquina
+    <select id="c8l2-m">
+      <option value="c2">Campeón de 2 estados</option>
+      <option value="c3">Una de 3 estados (6 unos)</option>
+      <option value="s3">La de 3 estados que más pasos da</option>
+      <option value="c4">Campeón de 4 estados</option>
+      <option value="libre">Mi propia tabla</option>
+    </select>
+  </label>
+  <label>Límite de pasos
+    <input type="number" id="c8l2-lim" value="1000" min="1" max="1000000" step="100">
+  </label>
+</div>
+<div class="c8l2-tab">
+  <input type="text" id="c8l2-t" aria-label="La tabla: estado y bit leído, bit escrito, movimiento y estado nuevo" spellcheck="false" autocomplete="off">
+  <p class="hint">Cada celda es <code>A0 1DB</code>: en el estado A leyendo 0, escribe 1, mueve a la derecha (D) o a la izquierda (I) y pasa a B. <code>H</code> es la parada. Separa las celdas con comas.</p>
+</div>
+<div class="btns">
+  <button type="button" id="c8l2-paso" class="primary">Paso</button>
+  <button type="button" id="c8l2-todo">Hasta el final</button>
+  <button type="button" id="c8l2-rei">Reiniciar</button>
+  <button type="button" id="c8l2-a2">Aleatoria de 2 estados</button>
+  <button type="button" id="c8l2-a3">Aleatoria de 3 estados</button>
+  <button type="button" id="c8l2-bf">Probar las 20.736 de 2 estados</button>
+</div>
+<div class="c8l2-cinta" id="c8l2-cinta" aria-label="La cinta, infinita a los dos lados, con los unos en azul y el cabezal resaltado"></div>
+<div class="c8l2-cab" id="c8l2-cab" aria-hidden="true"></div>
+<div class="readout texto" id="c8l2-out" aria-live="polite"></div>
+<p class="hint">La cinta empieza toda en ceros y se extiende a los dos lados. Cuentan los unos que quedan escritos y los pasos, incluido el que entra a H. La mejor máquina que hayas probado en esta sesión aparece en la lectura. Si una máquina no se detiene, el límite la corta y no cuenta.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Todas las máquinas de 2 estados</h3></div><p>Vas a recorrer las 20.736 máquinas de 2 estados y comprobar que el campeón escribe 4 unos en 6 pasos. Cada castor se convierte también en un objeto <code>MT</code> de tu <code>mt.py</code>, con cinta a los dos lados.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\activate</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><ol class="steps"><li><span>Guarda este programa como <code>c08_castor.py</code>:</span></li></ol><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Castores afanosos (capítulo 8): las máquinas campeonas y la fuerza bruta sobre las de 2 estados.</span>
+<span class="ln"></span>
+<span class="ln">Una máquina se escribe como una tabla de texto: 'A0 1DB, A1 1IB, B0 1IA, B1 1DH' significa</span>
+<span class="ln">«en el estado A leyendo 0: escribe 1, mueve a la derecha (D) y pasa a B», etc.; H es la parada.</span>
+<span class="ln">La cinta es infinita a ambos lados y empieza en blanco (todo ceros).</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"></span>
+<span class="ln">from mt import MT</span>
+<span class="ln"></span>
+<span class="ln">CAMPEONES = {</span>
+<span class="ln">    2: 'A0 1DB, A1 1IB, B0 1IA, B1 1DH',</span>
+<span class="ln">    3: 'A0 1DB, A1 1DH, B0 0DC, B1 1DB, C0 1IC, C1 1IA',</span>
+<span class="ln">    4: 'A0 1DB, A1 1IB, B0 1IA, B1 0IC, C0 1DH, C1 1ID, D0 1DD, D1 0DA',</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def leer(tabla):</span>
+<span class="ln">    """De 'A0 1DB, ...' a {(estado, bit): (escribe, mueve, estado_nuevo)}."""</span>
+<span class="ln">    t = {}</span>
+<span class="ln">    for celda in tabla.split(','):</span>
+<span class="ln">        clave, accion = celda.split()</span>
+<span class="ln">        t[(clave[0], int(clave[1]))] = (int(accion[0]), accion[1], accion[2])</span>
+<span class="ln">    return t</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def correr(t, limite=10_000):</span>
+<span class="ln">    """Devuelve (unos, pasos), o None si no se detiene antes del límite. El paso que entra a H cuenta."""</span>
+<span class="ln">    cinta, pos, q, pasos = {}, 0, 'A', 0</span>
+<span class="ln">    while q != 'H':</span>
+<span class="ln">        if pasos &gt;= limite:</span>
+<span class="ln">            return None</span>
+<span class="ln">        e, m, q = t[(q, cinta.get(pos, 0))]</span>
+<span class="ln">        cinta[pos] = e</span>
+<span class="ln">        pos += 1 if m == 'D' else -1</span>
+<span class="ln">        pasos += 1</span>
+<span class="ln">    return sum(cinta.values()), pasos</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def a_mt(tabla):</span>
+<span class="ln">    """La misma máquina como objeto MT del capítulo: el 0 es el blanco '_' y H es 'qa'."""</span>
+<span class="ln">    reglas = {}</span>
+<span class="ln">    for (q, bit), (e, m, r) in leer(tabla).items():</span>
+<span class="ln">        reglas[(q, '_' if bit == 0 else '1')] = ('qa' if r == 'H' else r, '_' if e == 0 else '1', m)</span>
+<span class="ln">    return MT(reglas, inicial='A', dos_lados=True)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def todas(n):</span>
+<span class="ln">    """Las (2·2·(n+1))^(2n) máquinas de n estados, como tablas."""</span>
+<span class="ln">    estados = 'ABCDE'[:n]</span>
+<span class="ln">    acciones = [f'{e}{m}{r}' for e in '01' for m in 'DI' for r in estados + 'H']</span>
+<span class="ln">    claves = [f'{q}{b}' for q in estados for b in '01']</span>
+<span class="ln">    for combo in product(acciones, repeat=len(claves)):</span>
+<span class="ln">        yield ', '.join(f'{k} {a}' for k, a in zip(claves, combo))</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">if __name__ == '__main__':</span>
+<span class="ln">    sys.stdout.reconfigure(encoding='utf-8')</span>
+<span class="ln">    for n, tabla in CAMPEONES.items():</span>
+<span class="ln">        unos, pasos = correr(leer(tabla))</span>
+<span class="ln">        r, p, cinta = a_mt(tabla).correr('')</span>
+<span class="ln">        print(f'{n} estados: {unos} unos en {pasos} pasos  (con MT: {r}, {p} pasos, cinta {cinta})')</span>
+<span class="ln">    mejor_unos = mejor_pasos = total = paran = 0</span>
+<span class="ln">    for tabla in todas(2):</span>
+<span class="ln">        total += 1</span>
+<span class="ln">        r = correr(leer(tabla), limite=100)</span>
+<span class="ln">        if r:</span>
+<span class="ln">            paran += 1</span>
+<span class="ln">            mejor_unos, mejor_pasos = max(mejor_unos, r[0]), max(mejor_pasos, r[1])</span>
+<span class="ln">    print(f'2 estados: {total} máquinas, {paran} se detienen, máximo de unos {mejor_unos}, máximo de pasos {mejor_pasos}')</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 71 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><ol class="steps" start="2" style="counter-reset:st 1"><li><span>Corre <code>python c08_castor.py</code>. Tarda menos de un segundo.</span></li><li><span>Cambia <code>limite=100</code> por <code>limite=5</code> en el bucle de la fuerza bruta y vuelve a correr; luego prueba <code>limite=6</code>.</span></li></ol><p><b>Qué observar:</b> salen <code>2 estados: 4 unos en 6 pasos</code>, <code>3 estados: 6 unos en 14 pasos</code> y <code>4 estados: 13 unos en 107 pasos</code>, y la versión con <code>MT</code> coincide en pasos y en unos. La fuerza bruta recorre 20.736 máquinas: 9.784 se detienen y ninguna escribe más de 4 unos ni tarda más de 6 pasos. Con <code>limite=5</code> se detienen 9.744 y el mejor da 3 unos; con <code>limite=6</code> vuelven a ser 9.784: las que se detienen lo hacen en 6 pasos o menos, y las otras 10.952 no se detienen nunca. Con 3 estados ya son 16.777.216 máquinas y la fuerza bruta ingenua no escala.</p></div></section>
+<section><h2>Variantes equivalentes: varias cintas, no determinismo, cinta infinita a ambos lados</h2><div class="prose"><p>La definición tiene decisiones arbitrarias (una cinta, un cabezal, determinismo). Si cambiarlas no cambia lo que se puede calcular, «calculable» no depende de ellas: es evidencia de que se tocó algo esencial.</p><h3>Varias cintas</h3><p>Una MT de <span class="math">k</span> cintas (<i>multitape</i>) tiene <span class="math">k</span> cabezales independientes y <span class="math">\delta : Q \times \Gamma^k \to Q \times \Gamma^k \times \{\text{I}, \text{D}\}^k</span>. Es mucho más cómoda: con dos cintas, aⁿbⁿ se hace copiando las <span class="math">a</span> y comparando con las <span class="math">b</span> en una sola pasada.</p></div><div class="enunciado enunciado-teorema" id="c8-multicinta"><p class="enunciado-t"><b>Teorema 8.4</b> <span class="nombre">(una MT de varias cintas equivale a una de una cinta)</span></p><p>Toda MT de <span class="math">k</span> cintas que usa tiempo <span class="math">t(n)</span> tiene una MT equivalente de una cinta que usa tiempo <span class="math">O(t(n)^2)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-multicinta">Teorema 8.4</a></summary><p>Sea <span class="math">M</span> de <span class="math">k</span> cintas. <span class="math">S</span> guarda las <span class="math">k</span> cintas una tras otra en la suya, separadas por <span class="math">\#</span>, y marca el cabezal de cada una con una versión <b>punteada</b> del símbolo (<span class="math">\dot{a}</span> en lugar de <span class="math">a</span>); el alfabeto sigue siendo finito.</p><p>Para simular un paso de <span class="math">M</span>, <span class="math">S</span> barre su cinta de izquierda a derecha y anota en su estado los <span class="math">k</span> símbolos punteados (caben, porque <span class="math">k</span> y <span class="math">|\Gamma|</span> son constantes); consulta <span class="math">\delta</span>, y hace un segundo barrido que escribe los símbolos nuevos y mueve los puntos. Si un cabezal se sale de su zona, <span class="math">S</span> <b>corre</b> el resto una celda para hacer sitio. Tras <span class="math">t</span> pasos de <span class="math">M</span> cada cinta tiene a lo más <span class="math">t</span> celdas escritas, así que la cinta de <span class="math">S</span> mide <span class="math">O(t)</span>, cada barrido cuesta <span class="math">O(t)</span> y cada paso simulado exige un número constante de barridos: en total <span class="math">O(t^2)</span>. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="08-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 300" style="min-width:700px" role="img" aria-label="Dos paneles. A la izquierda, una máquina de dos cintas, con a, b, b en la primera y el cabezal sobre la b del medio, y x, y en la segunda con el cabezal sobre la x. Una flecha lleva a una sola cinta con el contenido almacén, a, b con punto, b, almohadilla, x con punto, y, almohadilla: las dos cintas separadas por almohadillas y un punto sobre la celda de cada cabezal. A la derecha, el árbol de cálculos de una máquina no determinista: una raíz con tres hijos, cada uno con sus hijos, con una hoja aceptadora marcada. Una flecha de nivel a nivel indica que la simulación determinista revisa el árbol por anchura.">
+<defs><marker id="c8d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">DE DOS CINTAS A UNA, Y DE LA ADIVINANZA A LA BÚSQUEDA</text>
+<text x="16" y="50" class="t t-s t-b">Dos cintas</text>
+<rect x="16" y="60" width="44" height="30" class="caja"/>
+<text x="38" y="80" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="60" y="60" width="44" height="30" class="c-fis"/>
+<text x="82" y="80" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="104" y="60" width="44" height="30" class="caja"/>
+<text x="126" y="80" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="16" y="104" width="44" height="30" class="c-fis"/>
+<text x="38" y="124" class="t t-b t-mono" text-anchor="middle">x</text>
+<rect x="60" y="104" width="44" height="30" class="caja"/>
+<text x="82" y="124" class="t t-b t-mono" text-anchor="middle">y</text>
+<text x="160" y="80" class="t t-xs t-m">cinta 1</text><text x="160" y="124" class="t t-xs t-m">cinta 2</text>
+<path d="M80 150L80 178" class="ln" marker-end="url(#c8d4-m)"/>
+<text x="92" y="170" class="t t-xs t-m">una sola cinta</text>
+<text x="16" y="196" class="t t-s t-b">Una cinta con # y puntos</text>
+<rect x="16" y="206" width="36" height="30" class="caja"/>
+<text x="34" y="226" class="t t-b t-mono" text-anchor="middle">#</text>
+<rect x="52" y="206" width="36" height="30" class="caja"/>
+<text x="70" y="226" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="88" y="206" width="36" height="30" class="c-fis"/>
+<text x="106" y="226" class="t t-b t-mono" text-anchor="middle">ḃ</text>
+<rect x="124" y="206" width="36" height="30" class="caja"/>
+<text x="142" y="226" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="160" y="206" width="36" height="30" class="caja"/>
+<text x="178" y="226" class="t t-b t-mono" text-anchor="middle">#</text>
+<rect x="196" y="206" width="36" height="30" class="c-fis"/>
+<text x="214" y="226" class="t t-b t-mono" text-anchor="middle">ẋ</text>
+<rect x="232" y="206" width="36" height="30" class="caja"/>
+<text x="250" y="226" class="t t-b t-mono" text-anchor="middle">y</text>
+<rect x="268" y="206" width="36" height="30" class="caja"/>
+<text x="286" y="226" class="t t-b t-mono" text-anchor="middle">#</text>
+<text x="16" y="262" class="t t-xs t-m">el punto marca dónde está cada cabezal;</text>
+<text x="16" y="276" class="t t-xs t-m">cada paso simulado es un barrido: O(t) pasos</text>
+<line x1="400" y1="30" x2="400" y2="300" class="ln ln-d"/>
+<text x="430" y="50" class="t t-s t-b">Árbol de cálculos de una MT no determinista</text>
+<line x1="640" y1="80" x2="540" y2="150" class="ln"/>
+<line x1="640" y1="80" x2="640" y2="150" class="ln"/>
+<line x1="640" y1="80" x2="740" y2="150" class="ln"/>
+<line x1="540" y1="150" x2="500" y2="220" class="ln"/>
+<line x1="540" y1="150" x2="580" y2="220" class="ln"/>
+<line x1="640" y1="150" x2="620" y2="220" class="ln"/>
+<line x1="640" y1="150" x2="660" y2="220" class="ln"/>
+<line x1="740" y1="150" x2="700" y2="220" class="ln"/>
+<line x1="740" y1="150" x2="780" y2="220" class="ln"/>
+<circle cx="640" cy="80" r="9" class="caja"/>
+<circle cx="540" cy="150" r="9" class="caja"/>
+<circle cx="640" cy="150" r="9" class="caja"/>
+<circle cx="740" cy="150" r="9" class="caja"/>
+<circle cx="500" cy="220" r="9" class="caja"/>
+<circle cx="580" cy="220" r="9" class="caja"/>
+<circle cx="620" cy="220" r="9" class="caja"/>
+<circle cx="660" cy="220" r="9" class="caja"/>
+<circle cx="700" cy="220" r="9" class="caja"/>
+<circle cx="780" cy="220" r="9" class="caja"/>
+<circle cx="660" cy="220" r="10" class="c-enl"/>
+<text x="660" y="250" class="t t-xs t-b k-enl" text-anchor="middle">acepta</text>
+<text x="420" y="84" class="t t-s t-m">nivel 0</text>
+<text x="420" y="154" class="t t-s t-m">nivel 1</text>
+<text x="420" y="224" class="t t-s t-m">nivel 2</text>
+<path d="M420 100L420 210" class="ln s-red" style="stroke-width:2" marker-end="url(#c8d4-m)"/>
+<text x="430" y="268" class="t t-s t-b k-red">la simulación revisa por anchura:</text>
+<text x="430" y="284" class="t t-s">nivel 0, nivel 1, nivel 2…</text>
+</svg></div><figcaption><b>De dos cintas a una, y de la adivinanza a la búsqueda.</b> A la izquierda, una MT de dos cintas; una flecha lleva a una sola cinta con <code># a ḃ b # ẋ y #</code>: las dos cintas separadas por <span class="math">\#</span>, con un punto sobre cada celda con cabezal. A la derecha, el árbol de configuraciones de una MT no determinista, con una rama aceptadora en verde y un recorrido por niveles.</figcaption></figure><div class="prose"><h3>Cinta infinita a ambos lados</h3><p>Con cinta infinita a ambos lados, <span class="math">S</span> la guarda <b>doblada</b>: la celda <span class="math">i \ge 0</span> y la celda <span class="math">-i-1</span> van juntas en una celda de dos pistas, con una marca en el borde. Es lo que usan los castores, que se salen de la hoja por la izquierda, y se simula con un factor constante.</p><h3>No determinismo</h3><p>Una <b>máquina de Turing no determinista</b> (<i>nondeterministic Turing machine</i>, <b>MTN</b>, <i>NTM</i>) tiene <span class="math">\delta : Q \times \Gamma \to \mathcal{P}(Q \times \Gamma \times \{\text{I}, \text{D}\})</span> y <b>acepta</b> si <b>alguna</b> secuencia de opciones llega a <span class="math">q_{\text{acepta}}</span>: es la idea del capítulo 3 sobre el árbol de cálculos.</p></div><div class="enunciado enunciado-teorema" id="c8-nodet"><p class="enunciado-t"><b>Teorema 8.5</b> <span class="nombre">(una MT no determinista equivale a una determinista)</span></p><p>Todo lenguaje reconocido por una MT no determinista lo reconoce una MT determinista.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-nodet">Teorema 8.5</a></summary><p>Sea <span class="math">N</span> una MTN y <span class="math">b</span> el máximo número de opciones que <span class="math">\delta</span> ofrece en una pareja (estado, símbolo); numeramos las opciones <span class="math">1, \ldots, b</span>. Una <b>dirección</b> es una cadena sobre <span class="math">\{1, \ldots, b\}</span> y representa un camino del árbol de cálculos: «2, 1, 3» es «toma la opción 2, luego la 1, luego la 3».</p><p>La MT determinista <span class="math">D</span> de tres cintas guarda <span class="math">w</span> en la primera, simula en la segunda y lleva una dirección en la tercera. Con la dirección <span class="math">\varepsilon</span> en la cinta 3, <span class="math">D</span> repite: (1) copia <span class="math">w</span> en la cinta 2 y simula a <span class="math">N</span> eligiendo, en cada paso, la opción que dice la dirección (si la dirección se acaba o la opción no existe, va a 3); (2) si la simulación llega a <span class="math">q_{\text{acepta}}</span>, <b>acepta</b>; (3) cambia la dirección por la siguiente, en orden de largo y luego alfabético, y vuelve a (1).</p><p>Si <span class="math">N</span> acepta <span class="math">w</span>, hay una dirección de largo <span class="math">\ell</span> que llega a <span class="math">q_{\text{acepta}}</span>, y <span class="math">D</span> la alcanza tras revisar a lo más <span class="math">b^{\ell+1}</span> direcciones: acepta. Si <span class="math">N</span> no acepta, ninguna dirección acepta y <span class="math">D</span> no acepta. Por el teorema <a class="ref" href="#c8-multicinta">Teorema 8.4</a>, <span class="math">D</span> tiene una equivalente de una cinta. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>El recorrido es <b>por anchura</b> y no por profundidad, porque una rama infinita de <span class="math">N</span> atraparía a <span class="math">D</span> y nunca revisaría las demás. Y cuesta: si la rama que acepta tiene largo <span class="math">t</span>, <span class="math">D</span> gasta <span class="math">2^{O(t)}</span>. Esa es la diferencia entre adivinar y buscar, la pregunta de P contra <b>NP</b> (<i>nondeterministic polynomial time</i>) del capítulo 11.</p></div></section>
+<section><h2>La máquina universal y el programa almacenado</h2><div class="prose"><p>Todas las máquinas vistas son <b>de propósito fijo</b>: la tabla de aⁿbⁿcⁿ solo sirve para eso. Turing, en la sección 6 de su artículo de 1936, preguntó si se puede escribir una sola máquina, la <b>máquina universal</b> (<i>universal Turing machine</i>), que haga el trabajo de <b>cualquier</b> otra, si se le da la descripción de la otra en la cinta.</p></div><div class="analogia"><b>Imagínalo así</b><p>Una calculadora de bolsillo tiene la suma escrita en su circuito: es de propósito fijo. Un teléfono sabe leer <b>programas</b>: le entregas un archivo y se vuelve calculadora, juego o cámara. La máquina universal es el primer teléfono: el programa deja de ser el circuito y pasa a ser un dato.</p></div><div class="prose"><p>Para entregar una máquina como dato hay que escribirla con símbolos. Un <b>código</b> de una MT <span class="math">M</span> es una cadena <span class="math">\langle M \rangle</span> que la describe del todo. Por ejemplo, sobre <span class="math">\{0, 1\}</span>: numeramos los estados y los símbolos; una regla <span class="math">\delta(q_i, a_j) = (q_k, a_l, d)</span> se escribe <span class="math">0^{i+1}\,1\,0^{j+1}\,1\,0^{k+1}\,1\,0^{l+1}\,1\,0^{m}</span>, con <span class="math">m = 1</span> si <span class="math">d = \text{I}</span> y <span class="math">m = 2</span> si <span class="math">d = \text{D}</span>; y las reglas van separadas por <span class="math">11</span>. El castor de 2 estados, con <span class="math">A = q_0</span>, <span class="math">B = q_1</span>, <span class="math">H = q_2</span> y los símbolos <span class="math">0, 1</span> como <span class="math">a_0, a_1</span>, se escribe con <b>56 bits</b>:</p><p><code>01010010010011010010010010110010101001011001001000100100</code></p><p>Es una cadena como cualquier otra, y una MT puede leerla. Que <b>cualquier</b> MT tenga un código es lo que permite hablar de «una máquina que recibe máquinas».</p></div><div class="enunciado enunciado-teorema" id="c8-universal"><p class="enunciado-t"><b>Teorema 8.6</b> <span class="nombre">(existe una máquina de Turing universal (Turing, 1936))</span></p><p>Existe una MT <span class="math">U</span> que, con entrada <span class="math">\langle M, w \rangle</span> (el código de una MT <span class="math">M</span> y una cadena <span class="math">w</span>), <b>simula</b> a <span class="math">M</span> con la entrada <span class="math">w</span>: acepta si <span class="math">M</span> acepta a <span class="math">w</span>, rechaza si <span class="math">M</span> rechaza a <span class="math">w</span>, y no se detiene si <span class="math">M</span> no se detiene con <span class="math">w</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c8-universal">Teorema 8.6</a></summary><p><span class="math">U</span> tiene tres cintas (por el teorema <a class="ref" href="#c8-multicinta">Teorema 8.4</a>, equivale a una de una cinta):</p><ul><li><b>Cinta 1:</b> el código <span class="math">\langle M \rangle</span> de las reglas, que no cambia.</li><li><b>Cinta 2:</b> la cinta de <span class="math">M</span>, escrita con el código de sus símbolos.</li><li><b>Cinta 3:</b> el estado actual de <span class="math">M</span>, escrito con el código de los estados.</li></ul><p><span class="math">U</span> empieza validando que la entrada tenga la forma <span class="math">\langle M, w \rangle</span>, copia <span class="math">w</span> en la cinta 2 (con el cabezal al principio) y pone en la cinta 3 el código del estado inicial. Luego repite:</p><ol class="steps"><li><span>Si la cinta 3 tiene el código de <span class="math">q_{\text{acepta}}</span>, <b>acepta</b>; si tiene el de <span class="math">q_{\text{rechaza}}</span>, <b>rechaza</b>.</span></li><li><span>Si no, lee en la cinta 2 el código del símbolo bajo el cabezal de <span class="math">M</span>.</span></li><li><span><b>Busca</b> en la cinta 1, de regla en regla, una cuyo estado y símbolo de entrada coincidan con los de las cintas 3 y 2. Si no hay ninguna, rechaza.</span></li><li><span>Con la regla encontrada: escribe en la cinta 2 el símbolo nuevo, mueve el cabezal de la cinta 2 en el sentido indicado y copia en la cinta 3 el código del estado nuevo. Vuelve al paso 1.</span></li></ol><p>Cada vuelta del ciclo hace exactamente lo que <span class="math">M</span> hace en un paso, así que, por inducción en el número de pasos, después de <span class="math">t</span> vueltas las cintas 2 y 3 contienen la cinta y el estado de <span class="math">M</span> después de <span class="math">t</span> pasos. Por eso <span class="math">U</span> acepta, rechaza o se cuelga exactamente cuando <span class="math">M</span> lo hace. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-arquitectura" id="08-diagrama-5"><div class="lienzo"><svg viewBox="0 0 880 330" style="min-width:700px" role="img" aria-label="La máquina universal con tres cintas. Cinta 1, el programa: el código de las reglas de M, con la regla q1, b a q2, Y, D resaltada. Cinta 2, los datos: la cinta de M con X, a, Y, b, Z, c, blanco y el cabezal simulado sobre la b. Cinta 3, el estado actual de M: q1. En el centro, el control de U con tres cabezales. A la derecha, el ciclo de cuatro pasos: leer el símbolo de la cinta 2, buscar la regla en la cinta 1, escribir, mover y cambiar estado, y volver al paso 1.">
+<defs><marker id="c8d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">LA MÁQUINA UNIVERSAL POR DENTRO</text>
+<text x="16" y="52" class="t t-s t-b">Cinta 1: el programa ⟨M⟩ (no cambia)</text>
+<rect x="16" y="60" width="144" height="32" rx="5" class="caja"/><text x="88" y="81" class="t t-s t-mono" text-anchor="middle">q0,a → q1,X,D</text>
+<rect x="166" y="60" width="144" height="32" rx="5" class="caja"/><text x="238" y="81" class="t t-s t-mono" text-anchor="middle">q0,Y → q4,Y,D</text>
+<rect x="316" y="60" width="144" height="32" rx="5" class="caja"/><text x="388" y="81" class="t t-s t-mono" text-anchor="middle">q1,a → q1,a,D</text>
+<rect x="466" y="60" width="144" height="32" rx="5" class="c-fis"/><text x="538" y="81" class="t t-s t-mono" text-anchor="middle">q1,b → q2,Y,D</text>
+<text x="626" y="81" class="t t-b">…</text>
+<text x="16" y="132" class="t t-s t-b">Cinta 2: la cinta de M (los datos)</text>
+<rect x="16" y="140" width="44" height="32" class="caja"/>
+<text x="38" y="161" class="t t-b t-mono" text-anchor="middle">X</text>
+<rect x="60" y="140" width="44" height="32" class="caja"/>
+<text x="82" y="161" class="t t-b t-mono" text-anchor="middle">a</text>
+<rect x="104" y="140" width="44" height="32" class="caja"/>
+<text x="126" y="161" class="t t-b t-mono" text-anchor="middle">Y</text>
+<rect x="148" y="140" width="44" height="32" class="c-fis"/>
+<text x="170" y="161" class="t t-b t-mono" text-anchor="middle">b</text>
+<rect x="192" y="140" width="44" height="32" class="caja"/>
+<text x="214" y="161" class="t t-b t-mono" text-anchor="middle">Z</text>
+<rect x="236" y="140" width="44" height="32" class="caja"/>
+<text x="258" y="161" class="t t-b t-mono" text-anchor="middle">c</text>
+<rect x="280" y="140" width="44" height="32" class="caja"/>
+<text x="302" y="161" class="t t-b t-mono" text-anchor="middle">⊔</text>
+<text x="16" y="212" class="t t-s t-b">Cinta 3: el estado actual de M</text>
+<rect x="16" y="220" width="100" height="32" rx="5" class="c-red"/><text x="66" y="241" class="t t-s t-mono t-b" text-anchor="middle">q1</text>
+<rect x="400" y="130" width="160" height="90" rx="12" class="c-apl"/>
+<text x="480" y="166" class="t t-b" text-anchor="middle">control de U</text>
+<text x="480" y="188" class="t t-xs t-m" text-anchor="middle">tres cabezales</text>
+<text x="720" y="52" class="t t-xs t-b">EL CICLO</text>
+<rect x="660" y="62" width="190" height="34" rx="6" class="caja"/><text x="755" y="83" class="t t-s" text-anchor="middle">1. leer el símbolo de la cinta 2</text>
+<path d="M755 96L755 108" class="ln" marker-end="url(#c8d5-m)"/>
+<rect x="660" y="108" width="190" height="34" rx="6" class="caja"/><text x="755" y="129" class="t t-s" text-anchor="middle">2. buscar la regla en la cinta 1</text>
+<path d="M755 142L755 154" class="ln" marker-end="url(#c8d5-m)"/>
+<rect x="660" y="154" width="190" height="34" rx="6" class="caja"/><text x="755" y="175" class="t t-s" text-anchor="middle">3. escribir, mover, cambiar estado</text>
+<path d="M755 188L755 200" class="ln" marker-end="url(#c8d5-m)"/>
+<rect x="660" y="200" width="190" height="34" rx="6" class="caja"/><text x="755" y="221" class="t t-s" text-anchor="middle">4. volver al paso 1</text>
+<text x="16" y="296" class="t t-s t-b">Un paso de M = una vuelta del ciclo de U: la regla resaltada se aplica sobre la b.</text>
+<text x="16" y="316" class="t t-s">Programa, datos y estado: la misma arquitectura de un computador de programa almacenado.</text>
+</svg></div><figcaption><b>La máquina universal por dentro.</b> Tres cintas con su cabezal unidas a la caja «control de <span class="math">U</span>»: la 1, «programa», con el código de las reglas de <span class="math">M</span> y la que coincide resaltada; la 2, «datos», con la cinta de <span class="math">M</span>; la 3, «estado», con el código del estado actual. A la derecha, el ciclo: leer símbolo, buscar regla, aplicar, repetir.</figcaption></figure><div class="prose"><p>Hay <b>programa</b> (la cinta 1), <b>datos</b> (la 2) y <b>registro de estado</b> (la 3), y el control repite «busca la instrucción y ejecútala»: la arquitectura que John von Neumann describió para el EDVAC (<i>Electronic Discrete Variable Automatic Computer</i>) en 1945, con el programa en memoria como cualquier dato. Un computador RV32I (el conjunto básico de instrucciones enteras de 32 bits de RISC-V, <i>RISC-V 32-bit integer</i>), como el de <a href="https://aaramirez.github.io/arquitectura-del-computador/temario.html" target="_blank" rel="noopener">Arquitectura del computador</a>, hace en silicio lo que hace <span class="math">U</span>. Es la idea de los intérpretes y los emuladores: cada juego es un dato.</p><p>La universalidad cuesta poco: <span class="math">U</span> simula <span class="math">t</span> pasos de <span class="math">M</span> en <span class="math">O(t\,|\langle M \rangle|)</span> pasos. Y puede ser muy pequeña: Marvin Minsky dio en 1962 una de 7 estados y 4 símbolos. Por eso <span class="math">A_{\text{MT}} = \{\langle M, w \rangle : M \text{ acepta } w\}</span> es <b>reconocible</b> (lo reconoce <span class="math">U</span>); que no sea decidible es el capítulo 9.</p></div><div class="lab" id="08-lab-3"><div class="lab-title"><span class="tag">Laboratorio</span><h3>La máquina universal: carga la descripción de otra máquina en la cinta y mira cómo la simula</h3></div><p class="hint">Elige la máquina <span class="math">M</span> y su entrada. El laboratorio muestra el código de <span class="math">M</span> en la cinta 1, la cinta simulada en la 2 y el estado en la 3. Cada «Paso de M» resalta las reglas que la universal compara hasta encontrar la que aplica, la ejecuta y cuenta cuántas comparaciones gastó. El contador de pasos simulados coincide con el de la máquina original; el de comparaciones muestra lo que cuesta la universalidad.</p><style>
+[id="08-lab-3"] .c8l3-z{background:var(--paper);border-radius:8px;padding:8px 10px;display:grid;gap:6px}
+[id="08-lab-3"] .c8l3-z em{font:600 .72rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-style:normal}
+[id="08-lab-3"] .c8l3-reg{display:flex;flex-wrap:wrap;gap:4px}
+[id="08-lab-3"] .c8l3-reg span{font:500 .78rem var(--f-mono);padding:3px 7px;border:1px solid var(--line);border-radius:5px;background:var(--card)}
+[id="08-lab-3"] .c8l3-reg .cmp{background:var(--c-fis-s);border-color:var(--c-fis)}
+[id="08-lab-3"] .c8l3-reg .hit{background:var(--good-soft);border-color:var(--good);font-weight:700}
+[id="08-lab-3"] .c8l3-bin{font:500 .72rem/1.5 var(--f-mono);word-break:break-all;color:var(--muted)}
+[id="08-lab-3"] .c8l3-cinta{display:flex;flex-wrap:nowrap;gap:2px;overflow-x:auto;padding:2px 0}
+[id="08-lab-3"] .c8l3-cinta span{flex:0 0 auto;font:700 .95rem var(--f-mono);min-width:28px;text-align:center;padding:4px 2px;border:1.5px solid var(--line);border-radius:5px;background:var(--card)}
+[id="08-lab-3"] .c8l3-cinta .cab{border-color:var(--c-fis);background:var(--c-fis-s)}
+[id="08-lab-3"] .c8l3-est{font:700 1rem var(--f-mono);display:inline-block;padding:4px 12px;border:2px solid var(--c-red);background:var(--c-red-s);border-radius:6px}
+</style>
+<div class="opciones">
+  <label>Máquina M
+    <select id="c8l3-m">
+      <option value="abc">aⁿbⁿcⁿ</option>
+      <option value="div3">DIV3: múltiplos de 3</option>
+      <option value="inc">Sumar uno en binario</option>
+      <option value="cas">Castor afanoso de 2 estados</option>
+    </select>
+  </label>
+  <label>Entrada w
+    <input type="text" id="c8l3-w" value="aabbcc" maxlength="30" autocomplete="off" spellcheck="false" style="font-family:var(--f-mono)">
+  </label>
+</div>
+<div class="btns">
+  <button type="button" id="c8l3-paso" class="primary">Paso de M</button>
+  <button type="button" id="c8l3-todo">Hasta el final</button>
+  <button type="button" id="c8l3-rei">Reiniciar</button>
+</div>
+<div class="c8l3-z"><em>Cinta 1: el programa ⟨M⟩ (las reglas, en este orden)</em><div class="c8l3-reg" id="c8l3-reg"></div></div>
+<div class="c8l3-z"><em>Su código binario</em><div class="c8l3-bin" id="c8l3-bin"></div></div>
+<div class="c8l3-z"><em>Cinta 2: la cinta de M</em><div class="c8l3-cinta" id="c8l3-cinta"></div></div>
+<div class="c8l3-z"><em>Cinta 3: el estado de M</em><div><span class="c8l3-est" id="c8l3-est"></span></div></div>
+<div class="readout texto" id="c8l3-out" aria-live="polite"></div>
+<p class="hint">En cada «Paso de M», la universal recorre las reglas de la cinta 1 en orden: las que compara y no coinciden quedan en ámbar, y la que coincide, en verde. Después aplica esa regla en la cinta 2 y cambia la cinta 3. Los pasos simulados son los de M (con aabbcc, 23); las comparaciones son el trabajo extra de buscar en el programa. El código binario escribe cada regla como 0ⁱ⁺¹ 1 0ʲ⁺¹ 1 0ᵏ⁺¹ 1 0ˡ⁺¹ 1 0ᵐ con m = 1 si va a la izquierda y 2 si va a la derecha, y separa las reglas con 11. La cinta crece solo a la derecha, salvo en el castor, que usa cinta a los dos lados.</p></div></section>
+<section><h2>Otros modelos equivalentes: el cálculo lambda, las funciones recursivas y los sistemas de reescritura</h2><div class="prose"><p>La máquina de Turing no fue el único intento de definir «calcular». En 1936 aparecieron otros, de personas que no se hablaban:</p><ul><li><b>Cálculo lambda</b> (<i>lambda calculus</i>, Alonzo Church): todo es una función que se aplica a otra, sin cinta ni estados; es la semilla de los lenguajes funcionales (se estudia a fondo en <a href="https://aaramirez.github.io/lenguajes-de-programacion/temario.html" target="_blank" rel="noopener">Lenguajes de programación</a>).</li><li><b>Funciones recursivas</b> (<i>recursive functions</i>; Gödel, Herbrand y Kleene): se construyen desde la suma, el sucesor y las proyecciones con composición, recursión y minimización <span class="math">\mu</span> (buscar el menor <span class="math">n</span> tal que…).</li><li><b>Sistemas de Post</b> y de <b>reescritura</b> (<i>rewriting systems</i>; Post, Thue, Márkov): cadenas y reglas «reemplaza esto por aquello». Con «<code>+1</code> → <code>1+</code>» el signo avanza hasta el final, y con «<code>+</code> → nada» se borra: <code>111+11</code> termina en <code>11111</code>.</li><li>Después, las <b>máquinas de registros</b> (<i>register machines</i>) de Minsky (1961) y la RAM (<i>random access machine</i>, máquina de acceso aleatorio) de Algoritmos, los <b>autómatas celulares</b> (<i>cellular automata</i>; la Regla 110 y el Juego de la Vida son universales) y los lenguajes de programación.</li></ul></div><div class="enunciado enunciado-teorema" id="c8-equiv"><p class="enunciado-t"><b>Teorema 8.7</b> <span class="nombre">(los modelos coinciden)</span></p><p>Una función de números naturales es calculable por una máquina de Turing si y solo si es <span class="math">\lambda</span>-definible si y solo si es recursiva general (Church, Kleene y Turing, 1936-1937).</p></div><div class="prose"><p>La demostración es un conjunto de simulaciones, de cada modelo en los otros. Y un compilador hace lo mismo hacia abajo: lleva un programa a las instrucciones de un computador, que es una MT con memoria finita.</p></div><figure class="fig fig-mapa" id="08-diagrama-6"><div class="lienzo"><svg viewBox="0 0 860 420" style="min-width:700px" role="img" aria-label="La máquina de Turing al centro, unida con flechas de doble sentido a seis modelos equivalentes: el cálculo lambda de Church, 1936; las funciones recursivas de Gödel, Herbrand y Kleene, 1936; los sistemas de Post y de reescritura; las máquinas de registros y la RAM de Minsky, 1961; los autómatas celulares como la Regla 110; y los lenguajes de programación. Cada flecha significa que se simulan una a otra. Aparte, una caja punteada: lo que no cabe, la parada, del capítulo 9.">
+<defs><marker id="c8d6-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="16" y="22" class="t t-xs t-b k-red">SEIS DEFINICIONES DE CALCULAR QUE COINCIDEN</text>
+<circle cx="430" cy="210" r="62" class="c-red"/>
+<text x="430" y="204" class="t t-b" text-anchor="middle">máquina</text><text x="430" y="224" class="t t-b" text-anchor="middle">de Turing</text>
+<line x1="372" y1="183" x2="193" y2="81" class="ln" marker-start="url(#c8d6-m)" marker-end="url(#c8d6-m)"/>
+<rect x="25" y="44" width="210" height="52" rx="8" class="caja"/>
+<text x="130" y="66" class="t t-s t-b" text-anchor="middle">Cálculo lambda</text>
+<text x="130" y="84" class="t t-xs t-m" text-anchor="middle">Church, 1936</text>
+<line x1="430" y1="146" x2="430" y2="78" class="ln" marker-start="url(#c8d6-m)" marker-end="url(#c8d6-m)"/>
+<rect x="325" y="26" width="210" height="52" rx="8" class="caja"/>
+<text x="430" y="48" class="t t-s t-b" text-anchor="middle">Funciones recursivas</text>
+<text x="430" y="66" class="t t-xs t-m" text-anchor="middle">Gödel, Herbrand, Kleene, 1936</text>
+<line x1="488" y1="183" x2="667" y2="81" class="ln" marker-start="url(#c8d6-m)" marker-end="url(#c8d6-m)"/>
+<rect x="625" y="44" width="210" height="52" rx="8" class="caja"/>
+<text x="730" y="66" class="t t-s t-b" text-anchor="middle">Sistemas de Post</text>
+<text x="730" y="84" class="t t-xs t-m" text-anchor="middle">Post, 1936; reescritura</text>
+<line x1="372" y1="237" x2="193" y2="339" class="ln" marker-start="url(#c8d6-m)" marker-end="url(#c8d6-m)"/>
+<rect x="25" y="324" width="210" height="52" rx="8" class="caja"/>
+<text x="130" y="346" class="t t-s t-b" text-anchor="middle">Máquinas de registros y RAM</text>
+<text x="130" y="364" class="t t-xs t-m" text-anchor="middle">Minsky, 1961</text>
+<line x1="430" y1="274" x2="430" y2="346" class="ln" marker-start="url(#c8d6-m)" marker-end="url(#c8d6-m)"/>
+<rect x="325" y="346" width="210" height="52" rx="8" class="caja"/>
+<text x="430" y="368" class="t t-s t-b" text-anchor="middle">Autómatas celulares</text>
+<text x="430" y="386" class="t t-xs t-m" text-anchor="middle">Regla 110; Juego de la Vida</text>
+<line x1="488" y1="237" x2="667" y2="339" class="ln" marker-start="url(#c8d6-m)" marker-end="url(#c8d6-m)"/>
+<rect x="625" y="324" width="210" height="52" rx="8" class="caja"/>
+<text x="730" y="346" class="t t-s t-b" text-anchor="middle">Lenguajes de programación</text>
+<text x="730" y="364" class="t t-xs t-m" text-anchor="middle">Python, C, Java…</text>
+<text x="430" y="300" class="t t-xs t-m" text-anchor="middle">cada flecha: «se simulan una a otra»</text>
+<rect x="16" y="204" width="200" height="44" rx="8" class="caja ln-d" style="stroke-dasharray:4 4"/>
+<text x="116" y="224" class="t t-s t-b k-warm" text-anchor="middle">Lo que no cabe</text><text x="116" y="240" class="t t-xs t-m" text-anchor="middle">la parada (capítulo 9)</text>
+</svg></div><figcaption><b>Seis definiciones de calcular que coinciden.</b> La máquina de Turing al centro, con flechas de doble sentido hacia el cálculo lambda, las funciones recursivas, los sistemas de Post, las máquinas de registros y RAM, los autómatas celulares y los lenguajes de programación. En una esquina, con línea punteada: «lo que no cabe: la parada», que enlaza con el capítulo 9.</figcaption></figure><div class="prose"><p>Hay sistemas universales <b>sin proponérselo</b>: la instrucción <code>mov</code> de x86, las animaciones de PowerPoint y el juego Magic: The Gathering (<a href="https://arxiv.org/abs/1904.09828" target="_blank" rel="noopener">arxiv.org/abs/1904.09828</a>). Decir que una herramienta es <b>completa en el sentido de Turing</b> (<i>Turing-complete</i>) es decir que simula a cualquier MT, salvo por la memoria finita de la realidad.</p></div><div class="ml"><b>En la práctica</b><p><b>¿Para qué sirve saber que algo es Turing-completo?</b> Quien diseña un lenguaje paga con ello la posibilidad de verificar: por eso muchas plantillas y lenguajes de consulta son más débiles a propósito, los scripts de Bitcoin no tienen bucles, y la máquina virtual de Ethereum, que sí es Turing-completa, acota la ejecución con el «gas», un presupuesto de pasos. Y si el lenguaje es completo, «¿termina siempre?» no tiene algoritmo (capítulo 9).</p></div></section>
+<section><h2>La tesis de Church-Turing y lo que afirma de verdad</h2><div class="prose"><p>Modelos definidos de formas muy distintas resultaron equivalentes. Church y Turing lo tomaron como señal: la clase de lo calculable <b>no depende del modelo</b>. Es la <b>tesis de Church-Turing</b> (<i>Church-Turing thesis</i>).</p></div><div class="enunciado enunciado-definicion" id="c8-tesis"><p class="enunciado-t"><b>Definición 8.8</b> <span class="nombre">(tesis de Church-Turing)</span></p><p>Todo lo que puede calcularse mediante un procedimiento efectivo, un método mecánico con pasos finitos y claros que una persona podría seguir con lápiz y papel, puede calcularse con una máquina de Turing.</p></div><div class="prose"><p>Es una <b>tesis</b> y no un teorema, porque une un concepto informal («procedimiento efectivo») con uno formal («máquina de Turing»). Su respaldo es triple: <b>convergencia</b> (todos los modelos razonables desde 1936 coinciden), el <b>análisis de Turing</b> de la primera sección (las limitaciones de quien calcula son las de la máquina) y el <b>fracaso de los contraejemplos</b> (todo algoritmo escrito en cualquier lenguaje se traduce a una MT).</p><p>Conviene separar tres afirmaciones. La <b>tesis</b> habla de qué se puede computar, no de cuánto tarda. La <b>tesis física</b> es una familia de afirmaciones sobre qué pueden hacer los sistemas del mundo real; la de Robin Gandy (1980) trata de los dispositivos mecánicos discretos y deterministas, y dice que todo lo que calculan se simula con una MT. La <b>tesis extendida</b> dice que cualquier modelo razonable se simula <b>con costo polinomial</b>, y se cree que la computación cuántica le lleva la contraria (capítulo 13 y <a href="https://aaramirez.github.io/computacion-cuantica/temario.html" target="_blank" rel="noopener">Computación cuántica</a>).</p><p>No dice que el cerebro sea una MT ni que toda pregunta tenga respuesta calculable. Al contrario, es la herramienta para <b>demostrar imposibilidades</b>: lo que ninguna MT calcula, no lo calcula ningún procedimiento mecánico, y no es una limitación de la tecnología actual. Esa es la dirección útil, y el tema del capítulo 9.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c8-ejr-1"><p class="enunciado-t"><b>Ejercicio 8.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Escribe las configuraciones de la máquina de <span class="math">\text{DIV3}</span> con la entrada <code>110</code> (6) y di cuántos pasos gasta.</p></div><details class="pista"><summary>Pista</summary><p>Una configuración por paso, más la inicial.</p></details><details class="solucion"><summary>Solución</summary><p><span class="math">q_0\,110 \vdash 1\,q_1\,10 \vdash 11\,q_0\,0 \vdash 110\,q_0\,\sqcup \vdash 110\sqcup\,q_{\text{acepta}}</span>: 4 pasos (tres símbolos y el blanco). Acepta, porque 6 es múltiplo de 3.</p></details><div class="ejercicio" id="c8-ejr-2"><p class="enunciado-t"><b>Ejercicio 8.2</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Diseña una MT, con una descripción por vueltas como la de aⁿbⁿcⁿ, que decida <span class="math">\{ww : w \in \{a, b\}^*\}</span>, el lenguaje que ninguna pila reconoce.</p></div><details class="pista"><summary>Pista</summary><p>Primero ubica la mitad; después compara las parejas de letras tachándolas.</p></details><details class="solucion"><summary>Solución</summary><p><i>Hallar la mitad:</i> marca de afuera hacia adentro la primera letra libre de la izquierda y la última de la derecha; si sobra una sin pareja, el largo es impar y rechaza. <i>Comparar:</i> toma la primera letra sin tachar de la mitad izquierda, recuerda en el estado si es <span class="math">a</span> o <span class="math">b</span>, táchala, ve a la primera sin tachar de la derecha, comprueba que sea la misma, táchala y vuelve. Si una pareja difiere, rechaza; si todas coinciden, acepta. Son <span class="math">|w|/2</span> vueltas de a lo más <span class="math">|w|</span> celdas: <span class="math">O(n^2)</span>.</p></details><div class="ejercicio" id="c8-ejr-3"><p class="enunciado-t"><b>Ejercicio 8.3</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Demuestra que si <span class="math">L</span> y su complemento <span class="math">\overline{L}</span> son reconocibles, entonces <span class="math">L</span> es decidible.</p></div><details class="pista"><summary>Pista</summary><p>Corre las dos máquinas «a la vez», un paso de cada una.</p></details><details class="solucion"><summary>Solución</summary><p>Sean <span class="math">M_1</span> y <span class="math">M_2</span> máquinas que reconocen <span class="math">L</span> y <span class="math">\overline{L}</span>. <span class="math">D</span>, con entrada <span class="math">w</span>, alterna un paso de <span class="math">M_1</span> y un paso de <span class="math">M_2</span> (con dos cintas). Como <span class="math">w \in L</span> o <span class="math">w \in \overline{L}</span>, una de las dos acepta en un número finito de pasos: si es <span class="math">M_1</span>, <span class="math">D</span> acepta; si es <span class="math">M_2</span>, <span class="math">D</span> rechaza. <span class="math">D</span> siempre se detiene y decide <span class="math">L</span>. <span class="math">\blacksquare</span></p></details><div class="ejercicio" id="c8-ejr-4"><p class="enunciado-t"><b>Ejercicio 8.4</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Una <b>máquina de dos pilas</b> tiene un control finito y dos pilas, sin cinta. Argumenta con la figura del capítulo 7 que simula a una MT.</p></div><details class="pista"><summary>Pista</summary><p>Una pila guarda lo que está a la izquierda del cabezal y la otra, la celda del cabezal y lo que está a su derecha.</p></details><details class="solucion"><summary>Solución</summary><p>Un paso con <span class="math">\delta(q, a) = (r, b, \text{D})</span> saca <span class="math">a</span> de la pila derecha, mete <span class="math">b</span> en la izquierda y pasa a <span class="math">r</span>. Un paso con <span class="math">\delta(q, a) = (r, b, \text{I})</span> saca <span class="math">a</span> de la derecha, saca <span class="math">c</span> de la izquierda (un blanco si está vacía), mete <span class="math">b</span> y luego <span class="math">c</span> en la derecha, de modo que <span class="math">c</span> queda en el tope (bajo el cabezal), y pasa a <span class="math">r</span>. Cada paso de <span class="math">M</span> cuesta un número constante de operaciones, y una pila vacía se lee como blancos infinitos.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una máquina de Turing es una cinta, un cabezal y una tabla finita de reglas: lo que una persona haría con lápiz y papel, sin cansarse. Se puede programar (aⁿbⁿcⁿ en <span class="math">4n^2 + 3n + 1</span> pasos) y sus variantes, con varias cintas, cinta doble o no determinismo, no ganan poder; solo cambian el costo. Lo central es la máquina universal, que recibe el programa de otra como un dato: la idea del computador de programa almacenado. Y todos los modelos propuestos para «calcular» coinciden, la tesis de Church-Turing. Lo que no cabe en el modelo no cabe en ninguno: el <a href="09-indecidibilidad.html">capítulo 9</a> muestra qué es y cómo se prueba.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿Cuántos pasos gasta la máquina de aⁿbⁿcⁿ con <span class="math">n = 3</span>?</summary><p>46, por <span class="math">4n^2 + 3n + 1</span>: cada vuelta cuesta <span class="math">4n + 1</span> y el cierre <span class="math">2n + 1</span>.</p></details><details><summary>¿Qué es una configuración?</summary><p>Una foto de la máquina, <span class="math">u\,q\,v</span>: la cinta es <span class="math">uv</span>, el estado es <span class="math">q</span> y el cabezal está sobre el primer símbolo de <span class="math">v</span>.</p></details><details><summary>¿Qué tres comportamientos tiene una MT con una entrada?</summary><p>Acepta, rechaza o no se detiene nunca.</p></details><details><summary>¿Por qué la simulación de una MT no determinista es por anchura?</summary><p>Porque una rama infinita atraparía una búsqueda por profundidad, que nunca revisaría las ramas que sí aceptan.</p></details><details><summary>¿Qué guardan las tres cintas de la universal?</summary><p>El código de las reglas de <span class="math">M</span> (programa), la cinta de <span class="math">M</span> (datos) y su estado actual.</p></details><details><summary>¿Por qué la tesis de Church-Turing no es un teorema?</summary><p>Porque une una noción informal, el procedimiento efectivo, con una formal, la máquina de Turing.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Cuál es la máquina de Turing universal más pequeña conocida y cómo se demuestra que lo es?<small>Pista: busca «smallest universal Turing machine Neary Woods».</small></li><li>¿Qué «decididores» (<i>deciders</i>) usó bbchallenge para probar que millones de máquinas de 5 estados no se detienen nunca?<small>Pista: busca «bbchallenge deciders non-halting machines».</small></li><li>¿Qué es una máquina de Turing con oráculo?<small>Pista: busca «oracle Turing machine Turing degrees».</small></li><li>¿Cómo se demostró que la Regla 110 es universal?<small>Pista: busca «Rule 110 universality Matthew Cook».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://www.cs.virginia.edu/~robins/Turing_Paper_1936.pdf" target="_blank" rel="noopener">On Computable Numbers <small>el artículo original de Turing, de 1936, en inglés</small></a><a class="vid" href="https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing" target="_blank" rel="noopener">Máquina de Turing <small>el modelo con ejemplos y variantes, en castellano</small></a><a class="vid" href="https://es.wikipedia.org/wiki/M%C3%A1quina_de_Turing_universal" target="_blank" rel="noopener">Máquina de Turing universal <small>la construcción y las más pequeñas conocidas, en castellano</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Tesis_de_Church-Turing" target="_blank" rel="noopener">Tesis de Church-Turing <small>la tesis y sus versiones, en castellano</small></a><a class="vid" href="https://en.wikipedia.org/wiki/Busy_beaver" target="_blank" rel="noopener">Busy beaver <small>los valores conocidos y el estado de BB(5) y BB(6), en inglés</small></a><a class="vid" href="https://bbchallenge.org" target="_blank" rel="noopener">bbchallenge <small>el proyecto colaborativo que demostró BB(5), en inglés</small></a><a class="vid" href="https://arxiv.org/abs/1904.09828" target="_blank" rel="noopener">Magic: The Gathering is Turing Complete <small>el artículo de Churchill, Biderman y Herrick, en inglés</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const P={
+    abc:{w:'aabbcc',r:'q0,a -> q1,X,D\nq0,Y -> q4,Y,D\nq0,_ -> qa,_,D\nq1,a -> q1,a,D\nq1,Y -> q1,Y,D\nq1,b -> q2,Y,D\nq2,b -> q2,b,D\nq2,Z -> q2,Z,D\nq2,c -> q3,Z,I\nq3,a -> q3,a,I\nq3,b -> q3,b,I\nq3,Y -> q3,Y,I\nq3,Z -> q3,Z,I\nq3,X -> q0,X,D\nq4,Y -> q4,Y,D\nq4,Z -> q4,Z,D\nq4,_ -> qa,_,D'},
+    div3:{w:'1001',r:'q0,0 -> q0,0,D\nq0,1 -> q1,1,D\nq1,0 -> q2,0,D\nq1,1 -> q0,1,D\nq2,0 -> q1,0,D\nq2,1 -> q2,1,D\nq0,_ -> qa,_,D\nq1,_ -> qr,_,D\nq2,_ -> qr,_,D'},
+    inc:{w:'1011',r:'# el número lleva un 0 delante si puede desbordarse (la cinta crece solo a la derecha)\nq0,0 -> q0,0,D\nq0,1 -> q0,1,D\nq0,_ -> q1,_,I\nq1,1 -> q1,0,I\nq1,0 -> qa,1,D\nq1,_ -> qa,1,D'}
+  };
+  let reglas,orden,cinta,q,h,pasos,fin,ultima,msg,cls,pos;
+  const vis=s=>s==='_'?'⊔':s;
+  function parsear(){
+    const t=$('#c8l1-r').value,R={},O=[];
+    for(const lin0 of t.split('\n')){
+      const lin=lin0.split('#')[0].trim();if(!lin)continue;
+      const m=/^(\w+)\s*,\s*(\S)\s*->\s*(\w+)\s*,\s*(\S)\s*,\s*([IDLR])$/.exec(lin);
+      if(!m)return {error:'No entiendo la línea «'+lin0.trim()+'». El formato es q0,a -> q1,X,D.'};
+      const mv=m[5]==='L'?'I':m[5]==='R'?'D':m[5];
+      const k=m[1]+','+m[2];
+      if(R[k])return {error:'La pareja ('+m[1]+', '+vis(m[2])+') tiene dos reglas: la máquina es determinista.'};
+      R[k]={q:m[3],e:m[4],m:mv,i:O.length,de:m[1]};O.push(k);
+    }
+    return {R,O};
+  }
+  function reiniciar(){
+    const p=parsear();
+    if(p.error){reglas=null;cls='warn';msg=p.error;pintar();return;}
+    reglas=p.R;orden=p.O;
+    const w=$('#c8l1-w').value.replace(/⊔/g,'_');
+    cinta={};[...w].forEach((c,i)=>cinta[i]=c);
+    q='q0';h=0;pasos=0;fin=false;ultima=null;cls='';
+    msg='Pulsa «Paso». La máquina empieza en q0 con el cabezal sobre la primera celda.';
+    pintar();
+  }
+  function paso1(){
+    if(!reglas||fin)return;
+    const lim=+$('#c8l1-lim').value;
+    if(q==='qa'||q==='qr'){fin=true;return;}
+    if(pasos>=lim){fin=true;cls='warn';msg='Se llegó al límite de '+lim+' pasos sin detenerse. ¿Es un bucle? Sube el límite si quieres seguir.';return;}
+    const s=cinta[h]===undefined?'_':cinta[h],k=q+','+s,r=reglas[k];
+    if(!r){q='qr';fin=true;cls='warn';ultima=null;msg='No hay regla para ('+k.split(',')[0]+', '+vis(s)+'): la máquina rechaza sin gastar un paso más.';return;}
+    cinta[h]=r.e;q=r.q;h+=r.m==='D'?1:-1;
+    if(h<0&&!$('#c8l1-dos').checked)h=0;
+    pasos++;ultima=k;
+    if(q==='qa'){fin=true;cls='ok';msg='Acepta en '+pasos+' pasos.';}
+    else if(q==='qr'){fin=true;cls='warn';msg='Rechaza en '+pasos+' pasos.';}
+    else{cls='';msg='Paso '+pasos+': en '+k.split(',')[0]+' leyó '+vis(s)+', escribió '+vis(r.e)+', movió '+(r.m==='D'?'a la derecha':'a la izquierda')+' y pasó a '+r.q+'.';}
+  }
+  function figura(){
+    if(!reglas){$('#c8l1-fig').innerHTML='';return;}
+    const est=[];Object.values(reglas).forEach(r=>{[r.de,r.q].forEach(x=>{if(!est.includes(x))est.push(x);});});
+    ['q0','qa','qr'].forEach(x=>{if(!est.includes(x)&&(x==='q0'||Object.values(reglas).some(r=>r.q===x)))est.push(x);});
+    const n=est.length,W=420,H=300,cx=W/2,cy=H/2,R=Math.min(W,H)/2-34;
+    const pt={};est.forEach((e,i)=>{const a=-Math.PI/2+2*Math.PI*i/n;pt[e]=[n===1?cx:cx+R*Math.cos(a),n===1?cy:cy+R*Math.sin(a)];});
+    let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafo de la máquina de Turing"><defs><marker id="c8l1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker><marker id="c8l1-mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--c-fis)"/></marker></defs>';
+    const pares={};
+    Object.entries(reglas).forEach(([k,r])=>{const pk=r.de+'>'+r.q;(pares[pk]=pares[pk]||[]).push(k);});
+    let lab='';
+    Object.entries(pares).forEach(([pk,ks])=>{
+      const [a,b]=pk.split('>');const on=ks.includes(ultima);
+      const [x1,y1]=pt[a],[x2,y2]=pt[b];
+      const marker=on?'url(#c8l1-mo)':'url(#c8l1-m)';
+      if(a===b){const dx=(x1-cx)||0,dy=(y1-cy)||-1,L=Math.hypot(dx,dy)||1,ox=dx/L*30,oy=dy/L*30;
+        s+='<path d="M'+(x1+ox*.6-8)+' '+(y1+oy*.6-8)+'C'+(x1+ox*2)+' '+(y1+oy*2)+' '+(x1+ox*2+14)+' '+(y1+oy*2+14)+' '+(x1+ox*.6+8)+' '+(y1+oy*.6+8)+'" class="c8l1-l'+(on?' on':'')+'" marker-end="'+marker+'"/>';
+        if(on)lab='<text x="'+(x1+ox*2.1)+'" y="'+(y1+oy*2.1)+'" text-anchor="middle" class="c8l1-e">'+vis(ultima.split(',')[1])+' → '+vis(reglas[ultima].e)+','+reglas[ultima].m+'</text>';}
+      else{
+        const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy*14,ny=ux*14;
+        const sx=x1+ux*21+nx*.4,sy=y1+uy*21+ny*.4,ex=x2-ux*24+nx*.4,ey=y2-uy*24+ny*.4,mx=(x1+x2)/2+nx,my=(y1+y2)/2+ny;
+        s+='<path d="M'+sx+' '+sy+'Q'+mx+' '+my+' '+ex+' '+ey+'" class="c8l1-l'+(on?' on':'')+'" marker-end="'+marker+'"/>';
+        if(on)lab='<text x="'+(mx+nx*.5)+'" y="'+(my+ny*.5)+'" text-anchor="middle" class="c8l1-e">'+vis(ultima.split(',')[1])+' → '+vis(reglas[ultima].e)+','+reglas[ultima].m+'</text>';}
+    });
+    est.forEach(e=>{const [x,y]=pt[e];
+      s+='<circle cx="'+x+'" cy="'+y+'" r="21" class="c8l1-n'+(e===q?' on':'')+(e==='qa'?' fin':'')+'"/>';
+      if(e==='qa')s+='<circle cx="'+x+'" cy="'+y+'" r="16" class="c8l1-n fin" style="fill:none"/>';
+      s+='<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" class="c8l1-t">'+e+'</text>';});
+    $('#c8l1-fig').innerHTML=s+lab+'</svg>';
+  }
+  function tira(){
+    const ini=Math.max($('#c8l1-dos').checked?h-8:0,h-8),fi=ini+18;let a='',b='';
+    for(let i=ini;i<fi;i++){const c=cinta[i]===undefined?'_':cinta[i];a+='<span'+(i===h?' class="cab"':'')+'>'+vis(c)+'</span>';b+='<i>'+(i===h?'▲':'')+'</i>';}
+    $('#c8l1-cinta').innerHTML=a;$('#c8l1-cab').innerHTML=b;
+  }
+  function pintar(){
+    figura();if(reglas)tira();else{$('#c8l1-cinta').innerHTML='';$('#c8l1-cab').innerHTML='';}
+    $('#c8l1-out').innerHTML='<span class="'+cls+'">'+msg+(reglas?'<br>Estado: '+q+' · pasos: '+pasos+' · reglas en la tabla: '+orden.length:'')+'</span>';
+  }
+  $('#c8l1-m').addEventListener('change',()=>{const k=$('#c8l1-m').value;if(P[k]){$('#c8l1-r').value=P[k].r;$('#c8l1-w').value=P[k].w;}reiniciar();});
+  $('#c8l1-r').addEventListener('input',()=>{$('#c8l1-m').value='libre';reiniciar();});
+  $('#c8l1-w').addEventListener('input',reiniciar);
+  $('#c8l1-dos').addEventListener('change',reiniciar);
+  $('#c8l1-rei').addEventListener('click',reiniciar);
+  $('#c8l1-paso').addEventListener('click',()=>{paso1();pintar();});
+  $('#c8l1-todo').addEventListener('click',()=>{let k=0;while(reglas&&!fin&&k++<200000)paso1();pintar();});
+  $('#c8l1-r').value=P.abc.r;reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const PRE={c2:'A0 1DB, A1 1IB, B0 1IA, B1 1DH',c3:'A0 1DB, A1 1DH, B0 0DC, B1 1DB, C0 1IC, C1 1IA',s3:'A0 1DB, A1 0DH, B0 1IB, B1 0DC, C0 1IC, C1 1IA',c4:'A0 1DB, A1 1IB, B0 1IA, B1 0IC, C0 1DH, C1 1ID, D0 1DD, D1 0DA'};
+  let T,cinta,pos,q,pasos,fin,msg,cls,ult,mejorU=null,mejorP=null,tabla;
+  function leer(txt){
+    const t={},ks=[];
+    for(const c of txt.split(',')){
+      const m=/^\s*([A-E])([01])\s+([01])([DI])([A-EH])\s*$/.exec(c);
+      if(!m)return {error:'No entiendo «'+c.trim()+'». Cada celda es como A0 1DB.'};
+      const k=m[1]+m[2];if(t[k])return {error:'La celda '+k+' está repetida.'};
+      t[k]={e:+m[3],m:m[4],r:m[5]};ks.push(k);
+    }
+    return {t,ks};
+  }
+  function correr(t,lim){
+    const c=new Map();let p=0,s='A',n=0;
+    while(s!=='H'){
+      if(n>=lim)return null;
+      const a=t[s+(c.get(p)||0)];if(!a)return null;
+      c.set(p,a.e);p+=a.m==='D'?1:-1;s=a.r;n++;
+    }
+    let u=0;c.forEach(v=>u+=v);return [u,n];
+  }
+  function reiniciar(){
+    const r=leer($('#c8l2-t').value);
+    if(r.error){T=null;cls='warn';msg=r.error;pintar();return;}
+    T=r.t;tabla=r.ks;cinta=new Map();pos=0;q='A';pasos=0;fin=false;ult=null;cls='';
+    msg='Pulsa «Paso». Todo empieza en ceros, en el estado A.';pintar();
+  }
+  const unos=()=>{let u=0;cinta.forEach(v=>u+=v);return u;};
+  function paso1(){
+    if(!T||fin)return;
+    if(pasos>=+$('#c8l2-lim').value){fin=true;cls='warn';msg='Pasó el límite de '+$('#c8l2-lim').value+' pasos sin detenerse: no cuenta.';return;}
+    const k=q+(cinta.get(pos)||0),a=T[k];
+    if(!a){fin=true;cls='warn';msg='Falta la celda '+k+'.';return;}
+    cinta.set(pos,a.e);pos+=a.m==='D'?1:-1;q=a.r;pasos++;ult=k;
+    if(q==='H'){fin=true;cls='ok';const u=unos();msg='Se detiene: '+u+' unos en '+pasos+' pasos.';
+      if(mejorU===null||u>mejorU.u)mejorU={u,p:pasos,t:$('#c8l2-t').value};
+      if(mejorP===null||pasos>mejorP.p)mejorP={u,p:pasos,t:$('#c8l2-t').value};}
+    else msg='Paso '+pasos+': celda '+k+'.';
+  }
+  function pintar(){
+    let a='',b='';
+    if(T){const ini=pos-10;for(let i=ini;i<ini+22;i++){const v=cinta.get(i)||0;a+='<span class="'+(v?'uno':'')+(i===pos?' cab':'')+'">'+v+'</span>';b+='<i>'+(i===pos?'▲':'')+'</i>';}}
+    $('#c8l2-cinta').innerHTML=a;$('#c8l2-cab').innerHTML=b;
+    let e='';
+    if(T)e='<br>Estado: '+q+' · pasos: '+pasos+' · unos: '+unos();
+    if(mejorU)e+='<br>Mejor por unos: '+mejorU.u+' unos ('+mejorU.p+' pasos). Mejor por pasos: '+mejorP.p+' pasos ('+mejorP.u+' unos).';
+    $('#c8l2-out').innerHTML='<span class="'+cls+'">'+msg+e+'</span>';
+  }
+  function aleatoria(n){
+    const E='ABC'.slice(0,n),acc=[];
+    for(const e of '01')for(const m of 'DI')for(const r of E+'H')acc.push(e+m+r);
+    const c=[];
+    for(const s of E)for(const b of '01')c.push(s+b+' '+acc[Math.floor(Math.random()*acc.length)]);
+    $('#c8l2-t').value=c.join(', ');$('#c8l2-m').value='libre';reiniciar();
+  }
+  function fuerzaBruta(){
+    const E='AB',acc=[];for(const e of '01')for(const m of 'DI')for(const r of E+'H')acc.push(e+m+r);
+    const ks=['A0','A1','B0','B1'];let tot=0,paran=0,mu=0,mp=0,top=[];
+    const idx=[0,0,0,0],N=acc.length;
+    for(let i=0;i<N**4;i++){
+      let x=i;for(let j=0;j<4;j++){idx[j]=x%N;x=(x-idx[j])/N;}
+      const t={};ks.forEach((k,j)=>{const a=acc[idx[j]];t[k]={e:+a[0],m:a[1],r:a[2]};});
+      tot++;const r=correr(t,100);
+      if(r){paran++;if(r[0]>mu)mu=r[0];if(r[1]>mp)mp=r[1];if(r[0]===4&&r[1]===6)top.push(ks.map((k,j)=>k+' '+acc[idx[j]]).join(', '));}
+    }
+    cls='ok';msg='Recorrí '+tot.toLocaleString('es')+' máquinas de 2 estados con un límite de 100 pasos: '+paran.toLocaleString('es')+' se detienen; el máximo de unos es '+mu+' y el de pasos, '+mp+'. Alcanzan los dos máximos a la vez '+top.length+' máquinas (el campeón y sus simétricas); la primera: '+top[0]+'.';
+    pintar();
+  }
+  $('#c8l2-m').addEventListener('change',()=>{const k=$('#c8l2-m').value;if(PRE[k])$('#c8l2-t').value=PRE[k];reiniciar();});
+  $('#c8l2-t').addEventListener('input',()=>{$('#c8l2-m').value='libre';reiniciar();});
+  $('#c8l2-rei').addEventListener('click',reiniciar);
+  $('#c8l2-paso').addEventListener('click',()=>{paso1();pintar();});
+  $('#c8l2-todo').addEventListener('click',()=>{let k=0;while(T&&!fin&&k++<2000000)paso1();pintar();});
+  $('#c8l2-a2').addEventListener('click',()=>aleatoria(2));
+  $('#c8l2-a3').addEventListener('click',()=>aleatoria(3));
+  $('#c8l2-bf').addEventListener('click',fuerzaBruta);
+  $('#c8l2-t').value=PRE.c2;reiniciar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const M={
+    abc:{w:'aabbcc',r:['q0,a,q1,X,D','q0,Y,q4,Y,D','q0,_,qa,_,D','q1,a,q1,a,D','q1,Y,q1,Y,D','q1,b,q2,Y,D','q2,b,q2,b,D','q2,Z,q2,Z,D','q2,c,q3,Z,I','q3,a,q3,a,I','q3,b,q3,b,I','q3,Y,q3,Y,I','q3,Z,q3,Z,I','q3,X,q0,X,D','q4,Y,q4,Y,D','q4,Z,q4,Z,D','q4,_,qa,_,D'],ini:'q0'},
+    div3:{w:'1001',r:['q0,0,q0,0,D','q0,1,q1,1,D','q1,0,q2,0,D','q1,1,q0,1,D','q2,0,q1,0,D','q2,1,q2,1,D','q0,_,qa,_,D','q1,_,qr,_,D','q2,_,qr,_,D'],ini:'q0'},
+    inc:{w:'1011',r:['q0,0,q0,0,D','q0,1,q0,1,D','q0,_,q1,_,I','q1,1,q1,0,I','q1,0,qa,1,D','q1,_,qa,1,D'],ini:'q0'},
+    cas:{w:'',r:['A,_,B,1,D','A,1,B,1,I','B,_,A,1,I','B,1,H,1,D'],ini:'A',fin:'H'}
+  };
+  let dos,r,reglas,ini,estados,simbolos,cinta,h,q,pasos,comps,fin,msg,cls,cmp,hit,finq;
+  const vis=s=>s==='_'?'⊔':s;
+  function codigo(){
+    estados=[ini];simbolos=['_'];
+    const add=(arr,x)=>{if(!arr.includes(x))arr.push(x);};
+    reglas.forEach(g=>{add(estados,g[0]);add(simbolos,g[1]);add(estados,g[2]);add(simbolos,g[3]);});
+    const z=(n)=>'0'.repeat(n+1);
+    return reglas.map(g=>z(estados.indexOf(g[0]))+'1'+z(simbolos.indexOf(g[1]))+'1'+z(estados.indexOf(g[2]))+'1'+z(simbolos.indexOf(g[3]))+'1'+(g[4]==='I'?'0':'00')).join('11');
+  }
+  function reiniciar(){
+    const k=$('#c8l3-m').value;r=M[k];dos=k==='cas';ini=r.ini;finq=r.fin||'qa';
+    reglas=r.r.map(x=>x.split(','));
+    const w=$('#c8l3-w').value.replace(/⊔/g,'_');
+    cinta={};[...w].forEach((c,i)=>cinta[i]=c);
+    h=0;q=ini;pasos=0;comps=0;fin=false;cmp=[];hit=-1;cls='';
+    msg='La universal U empieza con ⟨M⟩ en la cinta 1, la entrada w en la 2 y el estado inicial en la 3.';
+    pintar();
+  }
+  function paso1(){
+    if(fin)return;
+    if(q===finq||q==='qr'||q==='qa'){fin=true;return;}
+    if(pasos>=5000){fin=true;cls='warn';msg='Pasó de 5.000 pasos: se detiene el laboratorio.';return;}
+    const s=cinta[h]===undefined?'_':cinta[h];cmp=[];hit=-1;
+    for(let i=0;i<reglas.length;i++){
+      comps++;
+      if(reglas[i][0]===q&&reglas[i][1]===s){hit=i;break;}
+      cmp.push(i);
+    }
+    if(hit<0){msg='Ninguna regla coincide con ('+q+', '+vis(s)+'): U rechaza, igual que M. Comparó las '+reglas.length+' reglas.';q='qr';fin=true;cls='warn';return;}
+    const g=reglas[hit];
+    cinta[h]=g[3];q=g[2];h+=g[4]==='D'?1:-1;if(h<0&&!dos)h=0;pasos++;
+    if(q===finq||q==='qa'){fin=true;cls='ok';msg='M acepta en '+pasos+' pasos simulados; U gastó '+comps+' comparaciones de reglas.';}
+    else if(q==='qr'){fin=true;cls='warn';msg='M rechaza en '+pasos+' pasos simulados; U gastó '+comps+' comparaciones.';}
+    else msg='Paso '+pasos+' de M: U comparó '+(cmp.length+1)+' reglas hasta dar con la '+(hit+1)+'.';
+  }
+  function pintar(){
+    $('#c8l3-reg').innerHTML=reglas.map((g,i)=>'<span class="'+(i===hit?'hit':cmp.includes(i)?'cmp':'')+'">'+(i+1)+'. '+g[0]+','+vis(g[1])+' → '+g[2]+','+vis(g[3])+','+g[4]+'</span>').join('');
+    const c=codigo();
+    $('#c8l3-bin').textContent=c+'  ('+c.length+' bits, '+reglas.length+' reglas)';
+    let a='';const i0=dos?h-8:Math.max(0,h-8);for(let i=i0;i<i0+20;i++){a+='<span'+(i===h?' class="cab"':'')+'>'+vis(cinta[i]===undefined?'_':cinta[i])+'</span>';}
+    $('#c8l3-cinta').innerHTML=a;
+    $('#c8l3-est').textContent=q;
+    $('#c8l3-out').innerHTML='<span class="'+cls+'">'+msg+'<br>Pasos simulados de M: '+pasos+' · comparaciones de U: '+comps+'</span>';
+  }
+  $('#c8l3-m').addEventListener('change',()=>{$('#c8l3-w').value=M[$('#c8l3-m').value].w;reiniciar();});
+  $('#c8l3-w').addEventListener('input',reiniciar);
+  $('#c8l3-rei').addEventListener('click',reiniciar);
+  $('#c8l3-paso').addEventListener('click',()=>{paso1();pintar();});
+  $('#c8l3-todo').addEventListener('click',()=>{let k=0;while(!fin&&k++<6000)paso1();pintar();});
+  reiniciar();
+})();
+</script>
+</body>
+</html>

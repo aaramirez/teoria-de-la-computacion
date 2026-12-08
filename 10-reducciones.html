@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KX76XF8R');</script>
+<!-- End Google Tag Manager -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reducciones · Teoría de la computación · Teoría de la computación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX76XF8R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div class="wrap" data-page="reducciones">
+<header class="topbar"><a class="brand" href="index.html">Teoría de la <b>computación</b></a><span class="eyebrow">Curso visual e interactivo · Computación</span><a class="al-sitio" href="https://aaramirez.github.io/">← Todos los cursos</a></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Ruta de aprendizaje"></nav>
+<main>
+<header class="page-head"><span class="num">CAPÍTULO 10 DE 13</span><h1>Reducciones y el teorema de Rice</h1><p class="lede">El capítulo 9 demostró con una diagonal que un problema es indecidible. Este capítulo trae la herramienta de uso diario: reducir. Si resolver B te permitiría resolver la parada, B es indecidible. Con ella caen el teorema de Rice, que dice que casi toda pregunta sobre lo que hace un programa es indecidible, y problemas de otro planeta: dominós, ecuaciones con enteros, fórmulas lógicas y la compresión perfecta.</p></header>
+<p class="aviso-curado" role="note">El material de Computación está en proceso de curado: puede tener errores.</p>
+<section><h2>Reducir: si pudiera resolver B, resolvería A</h2><div class="prose"><p>Un taller mecánico no sabe arreglar relojes, pero sí sabe arreglar motores. Si alguien le dice «traiga el reloj convertido en motor», el taller lo arregla y devuelve la respuesta. Para el cliente, <b>arreglar relojes se reduce a arreglar motores</b>: basta una traducción de ida, y la respuesta de vuelta sirve tal cual. Esa traducción dice algo sobre la dificultad: si arreglar motores fuera imposible, arreglar relojes lo sería también.</p></div><div class="analogia"><b>Imagínalo así</b><p>Para pagar en otro país no hace falta saber hacer dinero: hace falta un cambista. Si tienes uno que convierte tus pesos a la moneda local (la reducción) y un cajero que cobra en ella (el solucionador de <span class="math">B</span>), ya puedes pagar. El cambista tiene que terminar siempre: no puede hacer el trabajo del cajero en secreto.</p></div><div class="prose"><p>Eso es una <b>reducción</b> (<i>reduction</i>) de <span class="math">A</span> a <span class="math">B</span>: un método para resolver <span class="math">A</span> que usa, como <b>caja negra</b> (<i>black box</i>), un método para resolver <span class="math">B</span>. Escribimos <span class="math">A \le B</span> y lo leemos «<span class="math">A</span> no es más difícil que <span class="math">B</span>». El capítulo 9 ya hizo una sin nombrarla: si una máquina <span class="math">R</span> decidiera <span class="math">\text{PARADA}_{\text{MT}}</span>, se podría decidir <span class="math">A_{\text{MT}}</span> (ejecutar <span class="math">R</span>, y si dice «se detiene», simular). Como <span class="math">A_{\text{MT}}</span> no es decidible, tampoco lo es la parada.</p><p>La lógica de las reducciones siempre es la misma, y la dirección importa:</p><ul><li>Si <span class="math">A \le B</span> y <span class="math">B</span> es decidible, entonces <span class="math">A</span> es decidible (la caja negra existe).</li><li><b>Contrapositivo:</b> si <span class="math">A \le B</span> y <span class="math">A</span> es indecidible, entonces <span class="math">B</span> es indecidible.</li></ul><p>El error más común es el inverso: para demostrar que <span class="math">B</span> es indecidible hay que reducir <b>un problema indecidible conocido a <span class="math">B</span></b> (<span class="math">A_{\text{MT}} \le B</span>), y no al revés. Reducir <span class="math">B</span> a <span class="math">A_{\text{MT}}</span> solo diría que <span class="math">B</span> no es más difícil que <span class="math">A_{\text{MT}}</span>, lo que no dice nada de <span class="math">B</span>.</p></div><figure class="fig fig-flujo" id="10-diagrama-1"><div class="lienzo"><svg viewBox="0 0 860 276" style="min-width:720px" role="img" aria-label="Reducir A a B. Una entrada w del problema A entra a una caja de reducción f, que siempre termina y produce f de w, una entrada del problema B. Esa entrada va a un decididor hipotético de B, dibujado punteado. Su respuesta, sí o no, sale como respuesta de A sin cambiarla. Las tres cajas forman el decididor de A. Debajo, las dos lecturas: si B es decidible, A es decidible; y, en contrapositivo, si A es indecidible, B es indecidible.">
+<defs><marker id="c10d1-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">REDUCIR A A B: UN TRADUCTOR (f) Y UNA CAJA PARA B</text>
+<rect x="110" y="44" width="650" height="128" rx="12" class="caja s-tra" style="stroke-dasharray:6 4"/>
+<text x="124" y="64" class="t t-xs k-tra">decididor de A (el que se quiere construir)</text>
+<rect x="14" y="88" width="80" height="56" rx="10" class="c-red"/>
+<text x="54" y="112" class="t t-b t-mono" text-anchor="middle">w</text>
+<text x="54" y="130" class="t t-xs" text-anchor="middle">entrada de A</text>
+<path d="M94 116L140 116" class="ln" marker-end="url(#c10d1-m)"/>
+<rect x="142" y="84" width="200" height="64" rx="10" class="c-tra"/>
+<text x="242" y="110" class="t t-b" text-anchor="middle">reducción f</text>
+<text x="242" y="128" class="t t-xs" text-anchor="middle">calculable: siempre termina</text>
+<path d="M342 116L398 116" class="ln" marker-end="url(#c10d1-m)"/>
+<text x="370" y="106" class="t t-s t-mono" text-anchor="middle">f(w)</text>
+<rect x="400" y="84" width="200" height="64" rx="10" class="caja s-warm" style="stroke-dasharray:5 4"/>
+<text x="500" y="110" class="t t-b k-warm" text-anchor="middle">decididor de B</text>
+<text x="500" y="128" class="t t-xs" text-anchor="middle">hipotético: ¿existe?</text>
+<path d="M600 116L658 116" class="ln" marker-end="url(#c10d1-m)"/>
+<rect x="660" y="92" width="80" height="48" rx="10" class="c-enl"/>
+<text x="700" y="120" class="t t-s t-b" text-anchor="middle">sí / no</text>
+<path d="M760 116L806 116" class="ln" marker-end="url(#c10d1-m)"/>
+<text x="808" y="112" class="t t-s t-b">sí / no</text>
+<text x="808" y="128" class="t t-s t-b">de A</text>
+<rect x="40" y="200" width="360" height="58" rx="10" class="c-enl"/>
+<text x="220" y="224" class="t t-s t-b k-enl" text-anchor="middle">Si B es decidible, A es decidible.</text>
+<text x="220" y="242" class="t t-xs" text-anchor="middle">Se construye el decididor de A con la caja.</text>
+<rect x="440" y="200" width="380" height="58" rx="10" class="caja s-warm"/>
+<text x="630" y="224" class="t t-s t-b k-warm" text-anchor="middle">Si A es indecidible, B es indecidible.</text>
+<text x="630" y="242" class="t t-xs" text-anchor="middle">Contrapositivo: la caja de B no puede existir.</text>
+</svg></div><figcaption><b>Reducir A a B.</b> Una entrada <span class="math">w</span> de <span class="math">A</span> pasa por la reducción <span class="math">f</span>, que siempre termina y produce <span class="math">f(w)</span>; esa entrada va a un decididor hipotético de <span class="math">B</span>, cuya respuesta sale tal cual como respuesta de <span class="math">A</span>. Las tres cajas juntas son el decididor de <span class="math">A</span>.</figcaption></figure></section>
+<section><h2>Reducciones por mapeo</h2><div class="prose"><p>La forma más sencilla de reducir es la de la analogía: una traducción de entradas, con la respuesta intacta.</p></div><div class="enunciado enunciado-definicion" id="c10-def-mapeo"><p class="enunciado-t"><b>Definición 10.1</b> <span class="nombre">(reducción por mapeo)</span></p><p>Una función <span class="math">f : \Sigma^* \to \Sigma^*</span> es <b>computable</b> (<i>computable</i>) si alguna máquina de Turing (<i>Turing machine</i>, MT), con <span class="math">w</span> en la cinta, se detiene con <span class="math">f(w)</span> en la cinta. El lenguaje <span class="math">A</span> es <b>reducible por mapeo</b> (<i>mapping reducible</i>, o <i>many-one reducible</i>) a <span class="math">B</span>, y se escribe <span class="math">A \le_m B</span>, si existe una función computable <span class="math">f</span> con</p><div class="math-display" id="eq:c10-mapeo">w \in A \iff f(w) \in B \quad \text{para toda } w \in \Sigma^*.\tag{10.1}</div><p>La función <span class="math">f</span> es la <b>reducción</b>.</p></div><div class="enunciado enunciado-teorema" id="c10-mapeo"><p class="enunciado-t"><b>Teorema 10.2</b> <span class="nombre">(lo que hereda una reducción)</span></p><p>Si <span class="math">A \le_m B</span>, entonces: (a) si <span class="math">B</span> es decidible, <span class="math">A</span> es decidible; (b) si <span class="math">B</span> es reconocible, <span class="math">A</span> es reconocible; (c) si <span class="math">A</span> es indecidible, <span class="math">B</span> es indecidible; (d) si <span class="math">A</span> no es reconocible, <span class="math">B</span> tampoco.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-mapeo">Teorema 10.2</a></summary><p>Sea <span class="math">f</span> la reducción y <span class="math">M</span> una máquina para <span class="math">B</span>. (a) La máquina <span class="math">N</span>: con <span class="math">w</span> de entrada, calcula <span class="math">f(w)</span>, ejecuta <span class="math">M</span> sobre <span class="math">f(w)</span> y responde lo mismo. Por <a class="ref" href="#eq:c10-mapeo">(10.1)</a>, <span class="math">N</span> acepta <span class="math">w</span> exactamente cuando <span class="math">f(w) \in B</span>, es decir, cuando <span class="math">w \in A</span>. Si <span class="math">M</span> siempre termina, <span class="math">N</span> también (el cálculo de <span class="math">f(w)</span> termina por ser <span class="math">f</span> computable). (b) Es la misma <span class="math">N</span>, solo que si <span class="math">M</span> solo reconoce, <span class="math">N</span> solo reconoce. (c) y (d) son los contrapositivos de (a) y (b). <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Si <span class="math">f</span> reduce <span class="math">A</span> a <span class="math">B</span>, la misma <span class="math">f</span> reduce <span class="math">\overline{A}</span> a <span class="math">\overline{B}</span>. Las reducciones por mapeo son más estrictas que la «caja negra» de la analogía, que puede consultar a <span class="math">B</span> muchas veces (una <i>reducción de Turing</i>, que consulta un <b>oráculo</b>, <i>oracle</i>: una caja negra que contesta sobre <span class="math">B</span>); sirven justo por eso: conservan la reconocibilidad.</p><p>Veamos tres reducciones, que además dicen mucho de cómo es el truco: <b>la entrada de la reducción es una máquina y una cadena, y su salida es otra máquina diseñada para que su comportamiento refleje la pregunta.</b></p></div><div class="enunciado enunciado-ejemplo" id="c10-ej-parada"><p class="enunciado-t"><b>Ejemplo 10.3</b> <span class="nombre">(de A_MT a la parada)</span></p><p><span class="math">A_{\text{MT}} \le_m \text{PARADA}_{\text{MT}}</span>. La función <span class="math">f</span> envía <span class="math">\langle M, w \rangle</span> a <span class="math">\langle M', w \rangle</span>, donde <span class="math">M'</span> es: «con la entrada <span class="math">x</span>, ejecuta <span class="math">M</span> sobre <span class="math">x</span>; si <span class="math">M</span> acepta, acepta; si <span class="math">M</span> rechaza, entra en un bucle infinito». Entonces <span class="math">M'</span> se detiene con <span class="math">w</span> si y solo si <span class="math">M</span> acepta <span class="math">w</span>. (Las cadenas que no son codificaciones se envían a una cadena fija que no está en <span class="math">\text{PARADA}_{\text{MT}}</span>.)</p></div><div class="enunciado enunciado-ejemplo" id="c10-ej-vacio"><p class="enunciado-t"><b>Ejemplo 10.4</b> <span class="nombre">(de A_MT al lenguaje vacío)</span></p><p>Sea <span class="math">E_{\text{MT}} = \{\langle M \rangle : L(M) = \emptyset\}</span>. Entonces <span class="math">A_{\text{MT}} \le_m \overline{E_{\text{MT}}}</span>. La función <span class="math">f</span> envía <span class="math">\langle M, w \rangle</span> a <span class="math">\langle M_w \rangle</span>, donde <span class="math">M_w</span> es: «ignora tu entrada <span class="math">x</span>; ejecuta <span class="math">M</span> sobre <span class="math">w</span>; si acepta, acepta». Si <span class="math">M</span> acepta <span class="math">w</span>, <span class="math">M_w</span> acepta <b>todo</b> y <span class="math">L(M_w) = \Sigma^* \ne \emptyset</span>; si no, <span class="math">L(M_w) = \emptyset</span>. Así, <span class="math">M</span> acepta <span class="math">w \iff L(M_w) \ne \emptyset \iff \langle M_w \rangle \notin E_{\text{MT}}</span>. Por el teorema <a class="ref" href="#c10-mapeo">Teorema 10.2</a> y por el capítulo 9, <span class="math">\overline{E_{\text{MT}}}</span> es indecidible, y también <span class="math">E_{\text{MT}}</span>. Más: con la observación del complemento, <span class="math">\overline{A_{\text{MT}}} \le_m E_{\text{MT}}</span>, así que <span class="math">E_{\text{MT}}</span> ni siquiera es reconocible.</p></div><div class="prose"><p>El segundo ejemplo da un lenguaje co-reconocible y no reconocible, el tercer lugar del mapa del capítulo 9. El cuarto, el de lo que ni se confirma ni se refuta, lo ocupa el teorema siguiente.</p></div><div class="enunciado enunciado-teorema" id="c10-eq"><p class="enunciado-t"><b>Teorema 10.5</b> <span class="nombre">(la equivalencia de máquinas no es ni reconocible ni co-reconocible)</span></p><p>Sea <span class="math">EQ_{\text{MT}} = \{\langle M_1, M_2 \rangle : L(M_1) = L(M_2)\}</span>. Ni <span class="math">EQ_{\text{MT}}</span> ni su complemento son reconocibles.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-eq">Teorema 10.5</a></summary><p>Para cada <span class="math">\langle M, w \rangle</span> sea <span class="math">M_w</span> la máquina del ejemplo anterior, que acepta todo si <span class="math">M</span> acepta <span class="math">w</span> y nada si no. Sea <span class="math">M_\emptyset</span> una máquina que rechaza todo, y <span class="math">M_{\Sigma^*}</span> una que acepta todo.</p><p><i><span class="math">EQ_{\text{MT}}</span> no es reconocible.</i> La función <span class="math">\langle M, w \rangle \mapsto \langle M_\emptyset, M_w \rangle</span> cumple: <span class="math">M</span> acepta <span class="math">w \iff L(M_w) = \Sigma^* \ne \emptyset = L(M_\emptyset) \iff \langle M_\emptyset, M_w \rangle \notin EQ_{\text{MT}}</span>. Es una reducción <span class="math">A_{\text{MT}} \le_m \overline{EQ_{\text{MT}}}</span>, así que <span class="math">\overline{A_{\text{MT}}} \le_m EQ_{\text{MT}}</span>. Como <span class="math">\overline{A_{\text{MT}}}</span> no es reconocible, <span class="math">EQ_{\text{MT}}</span> tampoco, por <a class="ref" href="#c10-mapeo">Teorema 10.2</a>, parte (d).</p><p><i><span class="math">\overline{EQ_{\text{MT}}}</span> no es reconocible.</i> La función <span class="math">\langle M, w \rangle \mapsto \langle M_{\Sigma^*}, M_w \rangle</span> cumple: <span class="math">M</span> acepta <span class="math">w \iff L(M_w) = \Sigma^* = L(M_{\Sigma^*}) \iff \langle M_{\Sigma^*}, M_w \rangle \in EQ_{\text{MT}}</span>. Es una reducción <span class="math">A_{\text{MT}} \le_m EQ_{\text{MT}}</span>, así que <span class="math">\overline{A_{\text{MT}}} \le_m \overline{EQ_{\text{MT}}}</span>, y este último no puede ser reconocible. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Esto responde la pregunta práctica: <b>no hay un método que confirme que dos programas son equivalentes, ni uno que confirme que son distintos</b>. El mismo truco, con <span class="math">M_w</span> cambiado, sirve para casi cualquier propiedad: es el <b>teorema de Rice</b> (<i>Rice's theorem</i>).</p></div></section>
+<section><h2>El teorema de Rice, demostrado</h2><div class="prose"><p>Mira lo que tienen en común las preguntas «¿<span class="math">L(M)</span> es vacío?», «¿<span class="math">L(M)</span> es regular?», «¿<span class="math">L(M)</span> es infinito?», «¿<span class="math">M</span> acepta la cadena vacía?»: todas hablan del <b>lenguaje</b> de la máquina, de lo que hace, no de cómo está escrita. Henry Gordon Rice demostró en 1953 que todas son indecidibles, salvo las que son triviales.</p><p>Una <b>propiedad de lenguajes</b> (<i>language property</i>) es un conjunto <span class="math">\mathcal{P}</span> de lenguajes reconocibles. Es <b>no trivial</b> si algún lenguaje reconocible está en <span class="math">\mathcal{P}</span> y alguno no. El lenguaje asociado es</p><div class="math-display" id="eq:c10-lp">L_{\mathcal{P}} = \{\langle M \rangle : M \text{ es una MT y } L(M) \in \mathcal{P}\}.\tag{10.2}</div></div><div class="enunciado enunciado-teorema" id="c10-rice"><p class="enunciado-t"><b>Teorema 10.6</b> <span class="nombre">(Rice, 1953)</span></p><p>Si <span class="math">\mathcal{P}</span> es una propiedad de lenguajes no trivial, entonces <span class="math">L_{\mathcal{P}}</span> es indecidible.</p></div><div class="prose"><p><b>La idea.</b> Se repite el truco de <span class="math">M_w</span>: de <span class="math">\langle M, w \rangle</span> se construye una máquina <span class="math">M'</span> cuyo lenguaje es «bueno» (está en <span class="math">\mathcal{P}</span>) cuando <span class="math">M</span> acepta <span class="math">w</span>, y «malo» (<span class="math">\emptyset</span>) cuando no. Si pudiéramos decidir <span class="math">L_{\mathcal{P}}</span>, decidiríamos <span class="math">A_{\text{MT}}</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-rice">Teorema 10.6</a></summary><p><i>Caso <span class="math">\emptyset \notin \mathcal{P}</span>.</i> Como <span class="math">\mathcal{P}</span> es no trivial, hay una máquina <span class="math">M_{\mathcal{P}}</span> con <span class="math">L(M_{\mathcal{P}}) \in \mathcal{P}</span>. Definimos <span class="math">f(\langle M, w \rangle) = \langle M' \rangle</span>, donde <span class="math">M'</span> es: «con entrada <span class="math">x</span>: 1. Ejecuta <span class="math">M</span> sobre <span class="math">w</span>. Si <span class="math">M</span> no acepta (rechaza o cicla), <span class="math">M'</span> tampoco acepta (rechaza o cicla igual). 2. Si <span class="math">M</span> acepta <span class="math">w</span>, ejecuta <span class="math">M_{\mathcal{P}}</span> sobre <span class="math">x</span> y da su respuesta».</p><p>La función <span class="math">f</span> es computable: solo escribe el texto de <span class="math">M'</span>, con <span class="math">\langle M \rangle</span>, <span class="math">w</span> y <span class="math">\langle M_{\mathcal{P}} \rangle</span> incrustados. Hay dos casos. Si <span class="math">M</span> acepta <span class="math">w</span>, el paso 2 siempre se alcanza y <span class="math">L(M') = L(M_{\mathcal{P}}) \in \mathcal{P}</span>. Si <span class="math">M</span> no acepta <span class="math">w</span>, <span class="math">M'</span> no acepta nada y <span class="math">L(M') = \emptyset \notin \mathcal{P}</span>. Entonces <span class="math">\langle M, w \rangle \in A_{\text{MT}} \iff \langle M' \rangle \in L_{\mathcal{P}}</span>: <span class="math">f</span> reduce <span class="math">A_{\text{MT}}</span> a <span class="math">L_{\mathcal{P}}</span>, y por <a class="ref" href="#c10-mapeo">Teorema 10.2</a>, parte (c), <span class="math">L_{\mathcal{P}}</span> es indecidible.</p><p><i>Caso <span class="math">\emptyset \in \mathcal{P}</span>.</i> Sea <span class="math">\overline{\mathcal{P}}</span> la propiedad de los lenguajes reconocibles que <b>no</b> están en <span class="math">\mathcal{P}</span>. Es no trivial y no contiene a <span class="math">\emptyset</span>, así que el caso anterior da que <span class="math">L_{\overline{\mathcal{P}}}</span> es indecidible. Pero <span class="math">L_{\overline{\mathcal{P}}}</span> es el complemento de <span class="math">L_{\mathcal{P}}</span> (dentro de las codificaciones válidas de máquinas), y un decididor de uno daría un decididor del otro invirtiendo su respuesta. Luego <span class="math">L_{\mathcal{P}}</span> es indecidible. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-flujo" id="10-diagrama-2"><div class="lienzo"><svg viewBox="0 0 860 270" style="min-width:720px" role="img" aria-label="La máquina M prima de la demostración del teorema de Rice. Con entrada x, primero ejecuta M sobre w, ambos escritos dentro de M prima. Si M acepta w, ejecuta una máquina fija M sub P, con lenguaje en la propiedad P, sobre x y da su respuesta; entonces el lenguaje de M prima es el de M sub P, que está en P. Si M no acepta w, porque rechaza o cicla, M prima no acepta ninguna cadena y su lenguaje es el vacío, que no está en P. Por tanto M acepta w si y solo si el lenguaje de M prima está en P, y la función que envía M, w a M prima reduce A_MT al lenguaje L_P.">
+<defs><marker id="c10d2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">LA MÁQUINA M′ DE LA DEMOSTRACIÓN DE RICE (⟨M, w⟩ ESTÁ ESCRITA DENTRO DE M′)</text>
+<rect x="14" y="70" width="80" height="50" rx="10" class="c-red"/>
+<text x="54" y="100" class="t t-s t-b" text-anchor="middle">entrada x</text>
+<path d="M94 95L136 95" class="ln" marker-end="url(#c10d2-m)"/>
+<rect x="138" y="56" width="250" height="78" rx="10" class="c-tra"/>
+<text x="263" y="84" class="t t-b" text-anchor="middle">1. ejecuta M sobre w</text>
+<text x="263" y="104" class="t t-xs" text-anchor="middle">(se ignora x en este paso)</text>
+<text x="263" y="120" class="t t-xs" text-anchor="middle">M puede aceptar, rechazar o ciclar</text>
+<path d="M388 95L470 95" class="ln" marker-end="url(#c10d2-m)"/>
+<text x="430" y="86" class="t t-s t-b k-enl" text-anchor="middle">M acepta w</text>
+<rect x="472" y="56" width="250" height="78" rx="10" class="c-enl"/>
+<text x="597" y="84" class="t t-b" text-anchor="middle">2. ejecuta M_P sobre x</text>
+<text x="597" y="104" class="t t-xs" text-anchor="middle">y da la misma respuesta</text>
+<text x="597" y="120" class="t t-xs" text-anchor="middle">(M_P es una máquina fija con L(M_P) ∈ P)</text>
+<path d="M722 95L770 95" class="ln" marker-end="url(#c10d2-m)"/>
+<rect x="772" y="66" width="76" height="58" rx="10" class="c-enl"/>
+<text x="810" y="90" class="t t-s t-b" text-anchor="middle">L(M′) =</text>
+<text x="810" y="108" class="t t-xs" text-anchor="middle">L(M_P) ∈ P</text>
+<path d="M263 134L263 186" class="ln" marker-end="url(#c10d2-m)"/>
+<text x="274" y="164" class="t t-s t-b k-warm">M no acepta w (rechaza o cicla)</text>
+<rect x="138" y="188" width="250" height="64" rx="10" class="caja s-warm"/>
+<text x="263" y="214" class="t t-b k-warm" text-anchor="middle">M′ no acepta ninguna x</text>
+<text x="263" y="234" class="t t-s t-mono" text-anchor="middle">L(M′) = ∅ ∉ P</text>
+<rect x="472" y="188" width="376" height="64" rx="10" class="caja"/>
+<text x="660" y="214" class="t t-b t-mono" text-anchor="middle">M acepta w  ⇔  L(M′) ∈ P</text>
+<text x="660" y="234" class="t t-xs" text-anchor="middle">f(⟨M, w⟩) = ⟨M′⟩ reduce A_MT a L_P</text>
+</svg></div><figcaption><b>La máquina <span class="math">M'</span> de Rice.</b> Con entrada <span class="math">x</span>, primero ejecuta <span class="math">M</span> sobre <span class="math">w</span>. Si <span class="math">M</span> acepta, se comporta como <span class="math">M_{\mathcal{P}}</span> sobre <span class="math">x</span> y <span class="math">L(M') \in \mathcal{P}</span>; si no acepta, <span class="math">M'</span> no acepta nada y <span class="math">L(M') = \emptyset \notin \mathcal{P}</span>.</figcaption></figure><div class="prose"><p><b>Qué dice Rice y qué no.</b> Cubre cualquier propiedad que dependa solo del lenguaje:</p><div class="tbl"><table><thead><tr><th>Pregunta sobre <span class="math">M</span></th><th>¿Rice la cubre?</th><th>Resultado</th></tr></thead><tbody><tr><td>¿<span class="math">L(M)</span> es vacío? ¿finito? ¿infinito?</td><td>sí</td><td>indecidible</td></tr><tr><td>¿<span class="math">L(M)</span> es regular? ¿libre de contexto?</td><td>sí</td><td>indecidible</td></tr><tr><td>¿<span class="math">M</span> acepta <span class="math">\varepsilon</span>? ¿<span class="math">L(M) = \Sigma^*</span>?</td><td>sí</td><td>indecidible</td></tr><tr><td>¿<span class="math">M</span> tiene al menos 5 estados?</td><td>no: habla de la tabla, no del lenguaje</td><td>decidible: se cuentan</td></tr><tr><td>¿<span class="math">M</span> se detiene con <span class="math">\varepsilon</span> en a lo sumo 100 pasos?</td><td>no: depende de los pasos</td><td>decidible: se simula</td></tr></tbody></table></div><p>La regla práctica: una propiedad que se puede leer en el <b>texto</b> del programa o que acota los <b>pasos</b> es decidible; una propiedad de lo que el programa <b>hace</b>, de su lenguaje, casi nunca lo es. Para programas reales: «¿esta función siempre devuelve cero?», «¿alguna vez imprime algo?», «¿dos funciones hacen lo mismo?» son indecidibles en general. Por eso los analizadores estáticos aproximan y a veces contestan «no sé».</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Rice en Python: de «¿M(w) se detiene?» a «¿esta función siempre devuelve 0?»</h3></div><p>Vas a construir la reducción de la demostración con funciones de Python y ver por qué un «detector de siempre devuelve 0» que se base en pruebas no puede ser perfecto. Usa la carpeta <code>teoria</code> y su entorno virtual.</p><div class="cmds"><div class="cmd-tabs" role="tablist" aria-label="Sistema operativo"><button type="button" role="tab" data-so="win">Windows</button><button type="button" role="tab" data-so="mac linux">macOS y Linux</button></div><div class="cmd-panel" role="tabpanel" data-so="win"><p class="cmd-nota">Windows (PowerShell)</p><div class="cmd-l"><code>cd $HOME\teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>.venv\Scripts\Activate.ps1</code><button type="button" class="copiar">Copiar</button></div></div><div class="cmd-panel" role="tabpanel" data-so="mac linux"><div class="cmd-l"><code>cd ~/teoria</code><button type="button" class="copiar">Copiar</button></div><div class="cmd-l"><code>source .venv/bin/activate</code><button type="button" class="copiar">Copiar</button></div></div></div><p>Guarda este programa como <code>c10_rice.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""La reducción de Rice en Python: de «¿M(w) se detiene?» a «¿esta función siempre devuelve 0?».</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c10_rice.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">import threading</span>
+<span class="ln">import time</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def reduccion(M, w):</span>
+<span class="ln">    """Construye Mp(x). Mp siempre devuelve 0 si M(w) se detiene, y no devuelve nada si M(w) cicla."""</span>
+<span class="ln">    def Mp(x):</span>
+<span class="ln">        M(w)           # si M(w) no se detiene, Mp tampoco</span>
+<span class="ln">        return 0</span>
+<span class="ln">    return Mp</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def con_tiempo(f, x, segundos=0.3):</span>
+<span class="ln">    """Ejecuta f(x) hasta `segundos`. Devuelve ('valor', v) o ('no sé', None)."""</span>
+<span class="ln">    r = []</span>
+<span class="ln">    hilo = threading.Thread(target=lambda: r.append(f(x)), daemon=True)</span>
+<span class="ln">    hilo.start()</span>
+<span class="ln">    hilo.join(segundos)</span>
+<span class="ln">    return ("valor", r[0]) if r else ("no sé", None)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def detector_con_pruebas(f):</span>
+<span class="ln">    """Un «detector de "siempre devuelve 0"» que solo prueba con unas entradas y un límite de tiempo."""</span>
+<span class="ln">    for x in range(20):</span>
+<span class="ln">        estado, v = con_tiempo(f, x)</span>
+<span class="ln">        if estado == "no sé":</span>
+<span class="ln">            return "no sé (se agotó el tiempo)"</span>
+<span class="ln">        if v != 0:</span>
+<span class="ln">            return "no: devuelve algo distinto de 0"</span>
+<span class="ln">    return "sí, en las 20 pruebas"</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def se_detiene_rapido(w):</span>
+<span class="ln">    return w + 1</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def cicla(w):</span>
+<span class="ln">    while True:</span>
+<span class="ln">        pass</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def tarda_un_segundo(w):</span>
+<span class="ln">    time.sleep(1)</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for nombre, M in [("se_detiene_rapido", se_detiene_rapido), ("tarda_un_segundo", tarda_un_segundo), ("cicla", cicla)]:</span>
+<span class="ln">    Mp = reduccion(M, 7)</span>
+<span class="ln">    print(f"M = {nombre}: el detector contesta «{detector_con_pruebas(Mp)}»")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 55 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo con <code>python c10_rice.py</code>.</p><p><b>Qué observar:</b> con la <code>M</code> que se detiene rápido, <code>Mp</code> siempre devuelve 0 y el detector acierta (con pruebas, no con una demostración). Con <code>tarda_un_segundo</code>, <code>Mp</code> también devuelve siempre 0, pero el detector se rinde: contesta «no sé», igual que con <code>cicla</code>, cuya <code>Mp</code> jamás devuelve nada. Desde afuera se ven iguales. Un detector perfecto decidiría la parada.</p></div></section>
+<section><h2>El problema de correspondencia de Post: dominós indecidibles</h2><div class="prose"><p>Emil Post planteó en 1946 un problema que parece un solitario de papel. Se tiene una colección finita de <b>fichas de dominó</b>, cada una con una cadena arriba y otra abajo, que se pueden repetir. ¿Hay una sucesión de fichas (al menos una) tal que, puestas en fila, la cadena de arriba coincida con la de abajo? Es el <b>problema de correspondencia de Post</b> (<i>Post correspondence problem</i>, PCP).</p><div class="math-display" id="eq:c10-pcp">\text{PCP} = \{\langle P \rangle : P \text{ es una colección de fichas } \tbinom{u_1}{v_1}, \ldots, \tbinom{u_n}{v_n} \text{ con una sucesión } i_1 \ldots i_k \text{ tal que } u_{i_1} \cdots u_{i_k} = v_{i_1} \cdots v_{i_k}\}.\tag{10.3}</div></div><div class="enunciado enunciado-ejemplo" id="c10-ej-pcp"><p class="enunciado-t"><b>Ejemplo 10.7</b> <span class="nombre">(tres colecciones de dominós)</span></p><p><b>Con solución (la de Sipser).</b> Las fichas 1, <code>b/ca</code>; 2, <code>a/ab</code>; 3, <code>ca/a</code>; 4, <code>abc/c</code>. La sucesión más corta es 2, 1, 3, 2, 4: arriba, <code>a·b·ca·a·abc</code>; abajo, <code>ab·ca·a·ab·c</code>; las dos dan <code>abcaaabc</code>. <b>Otra con solución:</b> 1, <code>a/baa</code>; 2, <code>ab/aa</code>; 3, <code>bba/bb</code>, con 3, 2, 3, 1, que da <code>bbaabbbaa</code> en las dos filas. <b>Sin solución:</b> <code>abc/ab</code>, <code>ca/c</code> y <code>acc/ba</code>: en cada ficha arriba hay más letras que abajo, así que en cualquier fila arriba es más larga, y nunca coinciden.</p></div><figure class="fig fig-esquema" id="10-diagrama-3"><div class="lienzo"><svg viewBox="0 0 860 336" style="min-width:720px" role="img" aria-label="La solución más corta de las fichas de Sipser. Cuatro fichas, con cadena de arriba y de abajo: 1 b sobre ca; 2 a sobre ab; 3 ca sobre a; 4 abc sobre c. La sucesión 2, 1, 3, 2, 4 se dibuja con dos filas de letras. Arriba: a, b, ca, a, abc. Abajo: ab, ca, a, ab, c. Las dos filas forman abcaaabc, de ocho letras, aunque los límites de las fichas no coinciden entre una fila y la otra.">
+<defs><marker id="c10d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">LAS CUATRO FICHAS Y LA SOLUCIÓN MÁS CORTA: 2, 1, 3, 2, 4</text>
+<rect x="40" y="40" width="150" height="70" rx="8" class="c-red"/>
+<text x="50" y="36" class="t t-xs t-b k-red">ficha 1</text>
+<text x="115" y="68" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">b</text>
+<path d="M50 76L180 76" class="ln"/>
+<text x="115" y="100" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">ca</text>
+<rect x="240" y="40" width="150" height="70" rx="8" class="c-apl"/>
+<text x="250" y="36" class="t t-xs t-b k-apl">ficha 2</text>
+<text x="315" y="68" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<path d="M250 76L380 76" class="ln"/>
+<text x="315" y="100" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">ab</text>
+<rect x="440" y="40" width="150" height="70" rx="8" class="c-enl"/>
+<text x="450" y="36" class="t t-xs t-b k-enl">ficha 3</text>
+<text x="515" y="68" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">ca</text>
+<path d="M450 76L580 76" class="ln"/>
+<text x="515" y="100" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<rect x="640" y="40" width="150" height="70" rx="8" class="c-tra"/>
+<text x="650" y="36" class="t t-xs t-b k-tra">ficha 4</text>
+<text x="715" y="68" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">abc</text>
+<path d="M650 76L780 76" class="ln"/>
+<text x="715" y="100" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">c</text>
+<text x="20" y="176" class="t t-s t-b">arriba</text>
+<text x="20" y="232" class="t t-s t-b">abajo</text>
+<text x="300.0" y="154" class="t t-s t-b k-apl" text-anchor="middle">2</text>
+<rect x="281" y="162" width="38" height="34" rx="4" class="c-apl"/>
+<text x="300.0" y="185" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<rect x="281" y="206" width="38" height="34" rx="4" class="c-apl"/>
+<text x="300.0" y="229" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<rect x="321" y="206" width="38" height="34" rx="4" class="c-apl"/>
+<text x="340.0" y="229" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">b</text>
+<text x="340.0" y="154" class="t t-s t-b k-red" text-anchor="middle">1</text>
+<rect x="321" y="162" width="38" height="34" rx="4" class="c-red"/>
+<text x="340.0" y="185" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">b</text>
+<rect x="361" y="206" width="38" height="34" rx="4" class="c-red"/>
+<text x="380.0" y="229" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">c</text>
+<rect x="401" y="206" width="38" height="34" rx="4" class="c-red"/>
+<text x="420.0" y="229" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<text x="400.0" y="154" class="t t-s t-b k-enl" text-anchor="middle">3</text>
+<rect x="361" y="162" width="38" height="34" rx="4" class="c-enl"/>
+<text x="380.0" y="185" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">c</text>
+<rect x="401" y="162" width="38" height="34" rx="4" class="c-enl"/>
+<text x="420.0" y="185" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<rect x="441" y="206" width="38" height="34" rx="4" class="c-enl"/>
+<text x="460.0" y="229" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<text x="460.0" y="154" class="t t-s t-b k-apl" text-anchor="middle">2</text>
+<rect x="441" y="162" width="38" height="34" rx="4" class="c-apl"/>
+<text x="460.0" y="185" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<rect x="481" y="206" width="38" height="34" rx="4" class="c-apl"/>
+<text x="500.0" y="229" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<rect x="521" y="206" width="38" height="34" rx="4" class="c-apl"/>
+<text x="540.0" y="229" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">b</text>
+<text x="540.0" y="154" class="t t-s t-b k-tra" text-anchor="middle">4</text>
+<rect x="481" y="162" width="38" height="34" rx="4" class="c-tra"/>
+<text x="500.0" y="185" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">a</text>
+<rect x="521" y="162" width="38" height="34" rx="4" class="c-tra"/>
+<text x="540.0" y="185" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">b</text>
+<rect x="561" y="162" width="38" height="34" rx="4" class="c-tra"/>
+<text x="580.0" y="185" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">c</text>
+<rect x="561" y="206" width="38" height="34" rx="4" class="c-tra"/>
+<text x="580.0" y="229" class="t t-b t-mono" text-anchor="middle" style="font-size:15px">c</text>
+<text x="430" y="280" class="t t-s t-mono" text-anchor="middle">arriba:  a·b·ca·a·abc     abajo:  ab·ca·a·ab·c</text>
+<text x="430" y="304" class="t t-s t-b" text-anchor="middle">las dos filas dicen  abcaaabc</text>
+<text x="430" y="324" class="t t-xs t-m" text-anchor="middle">los cortes de las fichas no coinciden entre las dos filas: por eso es difícil</text>
+</svg></div><figcaption><b>La solución más corta de las fichas de Sipser.</b> Arriba, las cuatro fichas; debajo, la sucesión 2, 1, 3, 2, 4 con las dos filas, que dicen <code>abcaaabc</code> aunque los cortes de las fichas no coinciden.</figcaption></figure><div class="lab" id="10-lab-1"><div class="lab-title"><span class="tag">Laboratorio</span><h3>Los dominós de Post: busca una sucesión que haga coincidir arriba y abajo en tres colecciones, dos con solución y una sin ella</h3></div><p class="hint">Elige una colección y pulsa fichas para armar la fila. El laboratorio muestra las dos cadenas alineadas, resalta en rojo el momento en que dejan de ser compatibles (una vía muerta) y dice cuánto le sobra a la fila más larga. «Buscar la más corta» ejecuta una búsqueda en anchura. En la colección sin solución, mira por qué la búsqueda nunca termina con éxito: arriba siempre es más larga.</p><style>
+[id="10-lab-1"] .c10l1-fichas{display:flex;flex-wrap:wrap;gap:8px}
+[id="10-lab-1"] .c10l1-fi{display:grid;gap:0;padding:0;min-width:74px;font:600 .95rem var(--f-mono);border-radius:8px;overflow:hidden;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+[id="10-lab-1"] .c10l1-fi span{padding:4px 10px;text-align:center}
+[id="10-lab-1"] .c10l1-fi .u{border-bottom:1.5px solid var(--line)}
+[id="10-lab-1"] .c10l1-fi small{display:block;font:600 .66rem var(--f-display);color:var(--muted);padding:2px 0;background:var(--paper);text-align:center}
+[id="10-lab-1"] .c10l1-f0{border-color:var(--c-red)}
+[id="10-lab-1"] .c10l1-f1{border-color:var(--c-apl)}
+[id="10-lab-1"] .c10l1-f2{border-color:var(--c-enl)}
+[id="10-lab-1"] .c10l1-f3{border-color:var(--c-tra)}
+[id="10-lab-1"] .c10l1-fil{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;background:var(--paper);border-radius:8px;padding:10px 12px;overflow-x:auto}
+[id="10-lab-1"] .c10l1-fil b{font:700 .72rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+[id="10-lab-1"] .c10l1-row{font:600 1.05rem var(--f-mono);white-space:pre;min-height:1.7em;display:flex}
+[id="10-lab-1"] .c10l1-row span{display:inline-block;padding:2px 0;min-width:.62em;text-align:center}
+[id="10-lab-1"] .c10l1-row .t0{background:var(--c-red-s)}
+[id="10-lab-1"] .c10l1-row .t1{background:var(--c-apl-s)}
+[id="10-lab-1"] .c10l1-row .t2{background:var(--c-enl-s)}
+[id="10-lab-1"] .c10l1-row .t3{background:var(--c-tra-s)}
+[id="10-lab-1"] .c10l1-row .mal{background:var(--warm);color:var(--card)}
+[id="10-lab-1"] .c10l1-row .alt{outline:1px solid var(--line);outline-offset:-1px}
+[id="10-lab-1"] .c10l1-sec{font:600 .9rem var(--f-mono);color:var(--muted)}
+</style>
+<div class="opciones">
+  <label>Colección de fichas
+    <select id="c10l1-i">
+      <option value="s">Sipser: 4 fichas (con solución)</option>
+      <option value="t">Otra con 3 fichas (con solución)</option>
+      <option value="n">Sin solución: arriba siempre más largo</option>
+    </select>
+  </label>
+</div>
+<div class="c10l1-fichas" id="c10l1-fichas" aria-label="Fichas disponibles: pulsa una para agregarla a la fila"></div>
+<div class="c10l1-sec" id="c10l1-sec" aria-live="polite"></div>
+<div class="c10l1-fil">
+  <b>Arriba</b><div class="c10l1-row" id="c10l1-u"></div>
+  <b>Abajo</b><div class="c10l1-row" id="c10l1-v"></div>
+</div>
+<div class="btns">
+  <button type="button" id="c10l1-quitar">Quitar la última</button>
+  <button type="button" id="c10l1-vaciar">Vaciar</button>
+  <button type="button" class="primary" id="c10l1-buscar">Buscar la más corta</button>
+</div>
+<div class="readout texto" id="c10l1-out" aria-live="polite"></div>
+<p class="hint">Cada ficha tiene su color. Las dos filas se leen de izquierda a derecha y las letras de arriba y abajo quedan alineadas. Una letra roja es el primer desacuerdo: la fila ya no puede completarse. Si una fila es prefijo de la otra, lo que sobra es lo que las fichas siguientes tienen que alcanzar.</p></div><div class="prose"><p>¿Por qué importa? Porque PCP es <b>indecidible</b>, y la demostración es el modelo de lo que se llama <b>historias de cómputo</b> (<i>computation histories</i>): se escribe una ejecución entera de una máquina como una cadena y se obliga, con fichas, a que cualquier coincidencia sea una ejecución legal.</p></div><div class="enunciado enunciado-teorema" id="c10-pcp-indec"><p class="enunciado-t"><b>Teorema 10.8</b> <span class="nombre">(Post, 1946)</span></p><p>PCP es indecidible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-pcp-indec">Teorema 10.8</a></summary><p>Reducimos <span class="math">A_{\text{MT}}</span> a PCP en dos pasos. Primero a una variante, el <b>PCP modificado</b> (<i>modified PCP</i>, MPCP), en la que la sucesión <b>tiene que empezar con la primera ficha</b>.</p><p><i>Paso 1: <span class="math">A_{\text{MT}} \le_m \text{MPCP}</span>.</i> Dada <span class="math">\langle M, w \rangle</span> con <span class="math">w = w_1 \cdots w_n</span>, con estados <span class="math">Q</span> y alfabeto de cinta <span class="math">\Gamma</span>, una configuración se escribe <span class="math">u\,q\,v</span> (la cinta <span class="math">uv</span> y el cabezal sobre el primer símbolo de <span class="math">v</span>). Suponemos, como Sipser, que <span class="math">M</span> nunca intenta mover el cabezal a la izquierda de la celda 0. No se pierde generalidad: donde la máquina del capítulo 8 se quedaría quieta en esa celda, otra máquina equivalente marca la celda 0 y, al verla, da un paso a la derecha y vuelve. Las fichas son (arriba/abajo):</p><ol class="steps"><li><span>La primera: <span class="math">\binom{\#}{\#\, q_0\, w_1 \cdots w_n\, \#}</span>.</span></li><li><span>Para cada transición <span class="math">\delta(q, a) = (r, b, \text{D})</span>: <span class="math">\binom{q\,a}{b\,r}</span>. Para cada <span class="math">\delta(q, a) = (r, b, \text{I})</span> y cada <span class="math">c \in \Gamma</span>: <span class="math">\binom{c\,q\,a}{r\,c\,b}</span>.</span></li><li><span>Copias: <span class="math">\binom{a}{a}</span> para cada <span class="math">a \in \Gamma</span>, y <span class="math">\binom{\#}{\#}</span>. Y <span class="math">\binom{\#}{\sqcup\, \#}</span>, para extender la cinta con un blanco.</span></li><li><span>Limpieza: <span class="math">\binom{a\, q_{\text{acepta}}}{q_{\text{acepta}}}</span> y <span class="math">\binom{q_{\text{acepta}}\, a}{q_{\text{acepta}}}</span> para cada <span class="math">a \in \Gamma</span>, y la última, <span class="math">\binom{q_{\text{acepta}}\, \#\#}{\#}</span>.</span></li></ol><p><i>Corrección.</i> (<span class="math">\Rightarrow</span>) Si <span class="math">M</span> acepta <span class="math">w</span> con configuraciones <span class="math">C_0, \ldots, C_m</span>, se parte de la primera ficha (abajo queda <span class="math">\#C_0\#</span>). Para cada <span class="math">i &lt; m</span>, las fichas de copia cubren por arriba los símbolos de <span class="math">C_i</span> y la de transición el trozo junto al cabezal (la de movimiento a la izquierda usa el símbolo que hay allí, que existe por la suposición); abajo queda escrito <span class="math">C_{i+1}\#</span>. En <span class="math">C_m</span>, las fichas de limpieza consumen la cinta junto a <span class="math">q_{\text{acepta}}</span> y la última cierra la diferencia. (<span class="math">\Leftarrow</span>) En una coincidencia que empieza con la primera ficha, arriba solo avanza con fichas cuya parte de arriba continúa lo que abajo ya escribió: copias y transiciones, y como <span class="math">M</span> es determinista hay una sola transición aplicable, así que abajo agrega siempre la configuración siguiente. Las de limpieza y la última exigen <span class="math">q_{\text{acepta}}</span> ya escrito. Entonces la coincidencia existe solo si abajo escribió <span class="math">C_0, \ldots, C_m</span> con <span class="math">C_m</span> aceptadora: una ejecución aceptadora de <span class="math">M</span> con <span class="math">w</span>.</p><p><i>Paso 2: MPCP <span class="math">\le_m</span> PCP.</i> Sean <span class="math">\star</span> y <span class="math">\lozenge</span> símbolos nuevos (<span class="math">\lozenge</span> solo cierra la fila). Para <span class="math">x = x_1 \cdots x_m</span> sean <span class="math">\star x = \star x_1 \star x_2 \cdots \star x_m</span>, <span class="math">x\star = x_1 \star x_2 \cdots x_m \star</span> y <span class="math">\star x \star = \star x_1 \cdots \star x_m \star</span>. Cada ficha <span class="math">\binom{u}{v}</span> pasa a <span class="math">\binom{\star u}{v \star}</span>; la primera, <span class="math">\binom{u_1}{v_1}</span>, se agrega además como <span class="math">\binom{\star u_1}{\star v_1 \star}</span>; y se agrega la de cierre <span class="math">\binom{\star \lozenge}{\lozenge}</span>. (<span class="math">\Rightarrow</span>) Dada una solución de MPCP (empieza con la ficha 1), se usa la primera ficha con <span class="math">\star</span> en las dos cadenas, luego las demás de la solución y al final la de cierre: las dos filas tienen las mismas letras y abajo va un <span class="math">\star</span> por delante, que el cierre iguala. (<span class="math">\Leftarrow</span>) En una coincidencia del PCP, la primera ficha es la que viene de la primera de MPCP, la única cuyas dos cadenas empiezan con <span class="math">\star</span> (ninguna cadena es vacía); y como <span class="math">\lozenge</span> solo está en la ficha de cierre, esta es la última. Al borrar los <span class="math">\star</span> y el cierre queda una solución de MPCP. Como ambos pasos son funciones computables, <span class="math">A_{\text{MT}} \le_m \text{PCP}</span>, y PCP es indecidible por <a class="ref" href="#c10-mapeo">Teorema 10.2</a>, parte (c). <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><figure class="fig fig-esquema" id="10-diagrama-4"><div class="lienzo"><svg viewBox="0 0 860 308" style="min-width:760px" role="img" aria-label="Una computación escrita con dominós. La máquina diminuta tiene dos reglas, delta de q0 con 0 es q1, x, derecha; y delta de q1 con 0 es qa, x, derecha; y recibe la entrada 00. Trece fichas en fila, con su parte de arriba y de abajo: la inicial, almohadilla sobre almohadilla q0 0 0 almohadilla; la transición q0 0 sobre x q1; copias de 0, almohadilla y x; la transición q1 0 sobre x qa; la limpieza x qa sobre qa, dos veces, con una copia de almohadilla entre ellas; y la final qa almohadilla almohadilla sobre almohadilla. Arriba y abajo forman la misma cadena: almohadilla q0 0 0 almohadilla x q1 0 almohadilla x x qa almohadilla x qa almohadilla qa almohadilla almohadilla. La fila de abajo va una configuración adelante.">
+<defs><marker id="c10d4-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">UNA COMPUTACIÓN ESCRITA CON DOMINÓS: δ(q0,0) = (q1,x,D), δ(q1,0) = (qa,x,D), ENTRADA 00</text>
+<rect x="14" y="70" width="135" height="64" rx="6" class="c-red"/>
+<text x="81.5" y="62" class="t t-xs t-m" text-anchor="middle">1</text>
+<text x="31.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<path d="M18 104L145 104" class="ln"/>
+<text x="31.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<text x="56.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">q0</text>
+<text x="81.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<text x="106.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<text x="131.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<rect x="153" y="70" width="60" height="64" rx="6" class="c-apl"/>
+<text x="183.0" y="62" class="t t-xs t-m" text-anchor="middle">2</text>
+<text x="170.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">q0</text>
+<text x="195.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<path d="M157 104L209 104" class="ln"/>
+<text x="170.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">x</text>
+<text x="195.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">q1</text>
+<rect x="217" y="70" width="35" height="64" rx="6" class="caja"/>
+<text x="234.5" y="62" class="t t-xs t-m" text-anchor="middle">3</text>
+<text x="234.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<path d="M221 104L248 104" class="ln"/>
+<text x="234.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<rect x="256" y="70" width="35" height="64" rx="6" class="caja"/>
+<text x="273.5" y="62" class="t t-xs t-m" text-anchor="middle">4</text>
+<text x="273.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<path d="M260 104L287 104" class="ln"/>
+<text x="273.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<rect x="295" y="70" width="35" height="64" rx="6" class="caja"/>
+<text x="312.5" y="62" class="t t-xs t-m" text-anchor="middle">5</text>
+<text x="312.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">x</text>
+<path d="M299 104L326 104" class="ln"/>
+<text x="312.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">x</text>
+<rect x="334" y="70" width="60" height="64" rx="6" class="c-apl"/>
+<text x="364.0" y="62" class="t t-xs t-m" text-anchor="middle">6</text>
+<text x="351.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">q1</text>
+<text x="376.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">0</text>
+<path d="M338 104L390 104" class="ln"/>
+<text x="351.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">x</text>
+<text x="376.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">qa</text>
+<rect x="398" y="70" width="35" height="64" rx="6" class="caja"/>
+<text x="415.5" y="62" class="t t-xs t-m" text-anchor="middle">7</text>
+<text x="415.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<path d="M402 104L429 104" class="ln"/>
+<text x="415.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<rect x="437" y="70" width="35" height="64" rx="6" class="caja"/>
+<text x="454.5" y="62" class="t t-xs t-m" text-anchor="middle">8</text>
+<text x="454.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">x</text>
+<path d="M441 104L468 104" class="ln"/>
+<text x="454.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">x</text>
+<rect x="476" y="70" width="60" height="64" rx="6" class="c-fis"/>
+<text x="506.0" y="62" class="t t-xs t-m" text-anchor="middle">9</text>
+<text x="493.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">x</text>
+<text x="518.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">qa</text>
+<path d="M480 104L532 104" class="ln"/>
+<text x="493.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">qa</text>
+<rect x="540" y="70" width="35" height="64" rx="6" class="caja"/>
+<text x="557.5" y="62" class="t t-xs t-m" text-anchor="middle">10</text>
+<text x="557.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<path d="M544 104L571 104" class="ln"/>
+<text x="557.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<rect x="579" y="70" width="60" height="64" rx="6" class="c-fis"/>
+<text x="609.0" y="62" class="t t-xs t-m" text-anchor="middle">11</text>
+<text x="596.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">x</text>
+<text x="621.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">qa</text>
+<path d="M583 104L635 104" class="ln"/>
+<text x="596.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">qa</text>
+<rect x="643" y="70" width="35" height="64" rx="6" class="caja"/>
+<text x="660.5" y="62" class="t t-xs t-m" text-anchor="middle">12</text>
+<text x="660.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<path d="M647 104L674 104" class="ln"/>
+<text x="660.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<rect x="682" y="70" width="85" height="64" rx="6" class="c-tra"/>
+<text x="724.5" y="62" class="t t-xs t-m" text-anchor="middle">13</text>
+<text x="699.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">qa</text>
+<text x="724.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<text x="749.5" y="96" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<path d="M686 104L763 104" class="ln"/>
+<text x="699.5" y="124" class="t t-s t-mono t-b" text-anchor="middle">#</text>
+<text x="20" y="168" class="t t-s">arriba y abajo, leídas de izquierda a derecha, dan la misma cadena:</text>
+<text x="20" y="192" class="t t-s t-b t-mono" style="font-size:14px"># q0 0 0 # x q1 0 # x x qa # x qa # qa # #</text>
+<text x="20" y="226" class="t t-s t-mono">configuraciones: C₀ = q0 0 0   →   C₁ = x q1 0   →   C₂ = x x qa   (acepta)</text>
+<text x="20" y="250" class="t t-s">la fila de abajo va una configuración adelante; en el tramo final, las fichas de limpieza</text>
+<text x="20" y="266" class="t t-s">(xqa/qa y # …) borran la cinta símbolo a símbolo hasta que la ficha final iguala las dos filas.</text>
+<rect x="20" y="282" width="14" height="14" rx="3" class="c-red"/>
+<text x="40" y="293" class="t t-xs">ficha inicial</text>
+<rect x="140" y="282" width="14" height="14" rx="3" class="c-apl"/>
+<text x="160" y="293" class="t t-xs">transición de la máquina</text>
+<rect x="330" y="282" width="14" height="14" rx="3" class="c-fis"/>
+<text x="350" y="293" class="t t-xs">limpieza tras aceptar</text>
+<rect x="500" y="282" width="14" height="14" rx="3" class="c-tra"/>
+<text x="520" y="293" class="t t-xs">ficha final</text>
+<rect x="620" y="282" width="14" height="14" rx="3" class="caja"/>
+<text x="640" y="293" class="t t-xs">copia</text>
+</svg></div><figcaption><b>Una computación escrita con dominós.</b> Una máquina de dos reglas con entrada <code>00</code>: trece fichas en fila. La fila de abajo va una configuración adelante, y al final las dos filas coinciden.</figcaption></figure><div class="prose"><p>Este resultado sirve como <b>trampolín</b> para otros problemas, porque PCP es más fácil de reducir que una máquina. Un uso que se ve enseguida, con las gramáticas libres de contexto (<i>context-free grammars</i>, GLC):</p></div><div class="enunciado enunciado-teorema" id="c10-ambigua"><p class="enunciado-t"><b>Teorema 10.9</b> <span class="nombre">(la ambigüedad de las GLC es indecidible)</span></p><p>El lenguaje <span class="math">\{\langle G \rangle : G \text{ es una GLC ambigua}\}</span> es indecidible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-ambigua">Teorema 10.9</a></summary><p>Dada una colección <span class="math">\binom{u_1}{v_1}, \ldots, \binom{u_n}{v_n}</span> de PCP, sean <span class="math">a_1, \ldots, a_n</span> símbolos nuevos, uno por ficha. Se construye la gramática con símbolo inicial <span class="math">S</span> y reglas</p><div class="math-display">S \to A \mid B, \quad A \to u_i\, A\, a_i \mid u_i\, a_i, \quad B \to v_i\, B\, a_i \mid v_i\, a_i \quad (i = 1, \ldots, n).</div><p>Una cadena que deriva <span class="math">A</span> tiene la forma <span class="math">u_{i_1} \cdots u_{i_k}\, a_{i_k} \cdots a_{i_1}</span>, y la sucesión de índices se lee de los <span class="math">a_i</span> del final, así que cada cadena de <span class="math">A</span> tiene un solo árbol; lo mismo vale para <span class="math">B</span>. Entonces, la gramática es ambigua si y solo si alguna cadena se deriva tanto de <span class="math">A</span> como de <span class="math">B</span>, es decir, si y solo si existen <span class="math">i_1 \ldots i_k</span> con <span class="math">u_{i_1} \cdots u_{i_k} = v_{i_1} \cdots v_{i_k}</span>: una solución de PCP. La construcción es computable. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Esa es la razón de fondo por la que Yacc y Bison no pueden decidir si una gramática es ambigua y avisan de <b>conflictos</b> (<i>shift/reduce</i>, <i>reduce/reduce</i>): si no hay conflictos, la gramática no es ambigua; si los hay, puede serlo o no. (Los analizadores LR, que leen de izquierda a derecha, están en Compiladores.) Con la misma construcción, el ejercicio 5 muestra que decidir si dos gramáticas generan lenguajes sin cadenas en común es indecidible, y de ahí, con el complemento de lenguajes libres de contexto deterministas (los de <span class="math">A</span> y <span class="math">B</span> lo son), sale la equivalencia <span class="math">EQ_{\text{GLC}}</span> que el capítulo 9 dejó pendiente.</p><p>PCP es indecidible con 5 fichas (Turlough Neary, 2015) y decidible con 2 (Ehrenfeucht, Karhumäki y Rozenberg, 1982).</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>El solitario de Post: la solución más corta por búsqueda en anchura</h3></div><p>Vas a buscar las soluciones de tres colecciones de dominós con un programa que explora las filas por longitud. Usa la carpeta <code>teoria</code> y su entorno virtual.</p><p>Guarda este programa como <code>c10_pcp.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""El problema de correspondencia de Post: búsqueda en anchura de la solución más corta.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c10_pcp.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">from collections import deque</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln">INSTANCIAS = {</span>
+<span class="ln">    "Sipser (4 fichas)": [("b", "ca"), ("a", "ab"), ("ca", "a"), ("abc", "c")],</span>
+<span class="ln">    "3 fichas": [("a", "baa"), ("ab", "aa"), ("bba", "bb")],</span>
+<span class="ln">    "sin solución": [("abc", "ab"), ("ca", "c"), ("acc", "ba")],</span>
+<span class="ln">}</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">def resolver(fichas, profundidad=14):</span>
+<span class="ln">    """Devuelve la sucesión más corta (índices desde 1) y la cadena, o (None, None) si no la hay hasta `profundidad`."""</span>
+<span class="ln">    cola = deque((([i + 1], u, v)) for i, (u, v) in enumerate(fichas))</span>
+<span class="ln">    vistos = set()</span>
+<span class="ln">    while cola:</span>
+<span class="ln">        sec, arriba, abajo = cola.popleft()</span>
+<span class="ln">        if arriba == abajo:</span>
+<span class="ln">            return sec, arriba</span>
+<span class="ln">        if len(sec) &gt;= profundidad:</span>
+<span class="ln">            continue</span>
+<span class="ln">        if not (arriba.startswith(abajo) or abajo.startswith(arriba)):</span>
+<span class="ln">            continue                                  # vía muerta: ya no pueden coincidir</span>
+<span class="ln">        sobrante = (arriba[len(abajo):], abajo[len(arriba):])   # lo que sobra de la cadena más larga</span>
+<span class="ln">        if sobrante in vistos:</span>
+<span class="ln">            continue</span>
+<span class="ln">        vistos.add(sobrante)</span>
+<span class="ln">        for i, (u, v) in enumerate(fichas):</span>
+<span class="ln">            cola.append((sec + [i + 1], arriba + u, abajo + v))</span>
+<span class="ln">    return None, None</span>
+<span class="ln"></span>
+<span class="ln"></span>
+<span class="ln">for nombre, fichas in INSTANCIAS.items():</span>
+<span class="ln">    sec, cadena = resolver(fichas)</span>
+<span class="ln">    if sec:</span>
+<span class="ln">        print(f"{nombre}: solución más corta {' '.join(map(str, sec))} -&gt; {cadena}")</span>
+<span class="ln">    else:</span>
+<span class="ln">        print(f"{nombre}: ninguna solución hasta profundidad 14")</span>
+<span class="ln">    if all(len(u) &gt; len(v) for u, v in fichas):</span>
+<span class="ln">        print("   (en todas las fichas, arriba es más largo que abajo: no puede haber solución)")</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 45 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo con <code>python c10_pcp.py</code>. Después prueba tu propia colección: cambia la tercera por <code>("ab", "b")</code>, <code>("b", "ab")</code> y mira qué encuentra.</p><p><b>Qué observar:</b> la colección de Sipser da <code>2 1 3 2 4</code> y <code>abcaaabc</code>; la segunda, <code>3 2 3 1</code> y <code>bbaabbbaa</code>; la tercera, ninguna solución hasta la profundidad 14, y el programa avisa por qué: arriba siempre es más larga. Que la búsqueda no encuentre nada no demuestra que no exista (la solución puede ser larguísima): solo el argumento de las longitudes lo demuestra.</p></div></section>
+<section><h2>La validez en lógica de primer orden es indecidible (la lógica está en Lógica simbólica)</h2><div class="prose"><p>En la lógica proposicional, saber si una fórmula es verdadera con cualquier valuación es decidible: se prueban las <span class="math">2^n</span> filas de la tabla de verdad. La <b>lógica de primer orden</b> (<i>first-order logic</i>), con cuantificadores sobre un dominio posiblemente infinito, es otra cosa. Se dice que una fórmula es <b>válida</b> (<i>valid</i>) si es verdadera en toda interpretación, y el problema de la validez fue la pregunta de Hilbert, el <i>Entscheidungsproblem</i> del capítulo 1. Alonzo Church y Alan Turing la respondieron en 1936: no existe tal algoritmo.</p></div><div class="enunciado enunciado-teorema" id="c10-validez"><p class="enunciado-t"><b>Teorema 10.10</b> <span class="nombre">(Church y Turing, 1936)</span></p><p>El lenguaje de las fórmulas válidas de la lógica de primer orden,</p><div class="math-display">\text{VALIDEZ} = \{\langle \varphi \rangle : \varphi \text{ es válida}\},</div><p>es indecidible.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-validez">Teorema 10.10</a></summary><p>Reducimos PCP a VALIDEZ. Sea <span class="math">\binom{u_1}{v_1}, \ldots, \binom{u_n}{v_n}</span> una colección sobre el alfabeto <span class="math">\Sigma = \{s_1, \ldots, s_m\}</span>. El lenguaje de la fórmula tiene una constante <span class="math">c</span>, un símbolo de función unario <span class="math">f_s</span> por cada letra <span class="math">s \in \Sigma</span> y un predicado binario <span class="math">P</span>. Para una cadena <span class="math">x = x_1 \cdots x_j</span> escribimos <span class="math">f_x(t) = f_{x_j}(\cdots f_{x_1}(t) \cdots)</span>. Sean</p><div class="math-display">\psi_1 = \bigwedge_{i=1}^{n} P\bigl(f_{u_i}(c),\, f_{v_i}(c)\bigr), \qquad \psi_2 = \forall x\, \forall y \Bigl(P(x, y) \to \bigwedge_{i=1}^{n} P\bigl(f_{u_i}(x),\, f_{v_i}(y)\bigr)\Bigr),</div><div class="math-display">\varphi = (\psi_1 \wedge \psi_2) \to \exists z\, P(z, z).</div><p>La idea: <span class="math">P(x, y)</span> dice «las fichas pueden armar arriba <span class="math">x</span> y abajo <span class="math">y</span>». Hay que ver que <span class="math">\varphi</span> es válida si y solo si PCP tiene solución.</p><p>(<span class="math">\Leftarrow</span>) Sea <span class="math">i_1 \ldots i_k</span> una solución, y sea <span class="math">\mathcal{I}</span> cualquier interpretación que cumpla <span class="math">\psi_1 \wedge \psi_2</span>. Veamos por inducción en <span class="math">j</span> que <span class="math">P</span> vale en el par <span class="math">\bigl(f_{u_{i_1} \cdots u_{i_j}}(c),\, f_{v_{i_1} \cdots v_{i_j}}(c)\bigr)</span>. Para <span class="math">j = 1</span> es una parte de <span class="math">\psi_1</span>. El paso de <span class="math">j</span> a <span class="math">j + 1</span> es <span class="math">\psi_2</span> aplicada a ese par con la ficha <span class="math">i_{j+1}</span>, porque <span class="math">f_{xy}(t) = f_y(f_x(t))</span>. Para <span class="math">j = k</span> las dos cadenas son iguales, así que el par es de la forma <span class="math">(d, d)</span> y <span class="math">\mathcal{I} \models \exists z\, P(z, z)</span>. Como <span class="math">\mathcal{I}</span> era cualquiera, <span class="math">\varphi</span> es válida.</p><p>(<span class="math">\Rightarrow</span>) Supongamos <span class="math">\varphi</span> válida. Sea <span class="math">\mathcal{I}</span> la interpretación con dominio <span class="math">\Sigma^*</span>, <span class="math">c</span> la cadena vacía, <span class="math">f_s(x) = x s</span> (agregar la letra <span class="math">s</span> al final) y <span class="math">P(x, y)</span> verdadero si y solo si hay <span class="math">i_1 \ldots i_k</span>, con <span class="math">k \ge 1</span>, tales que <span class="math">x = u_{i_1} \cdots u_{i_k}</span> e <span class="math">y = v_{i_1} \cdots v_{i_k}</span>. <span class="math">\mathcal{I}</span> cumple <span class="math">\psi_1</span> (con <span class="math">k = 1</span>) y <span class="math">\psi_2</span> (agregando una ficha a la sucesión). Por validez, <span class="math">\mathcal{I} \models \exists z\, P(z, z)</span>: alguna cadena <span class="math">z</span> es a la vez <span class="math">u_{i_1} \cdots u_{i_k}</span> y <span class="math">v_{i_1} \cdots v_{i_k}</span>, que es una solución de PCP. La fórmula <span class="math">\varphi</span> se escribe a partir de la colección con un programa. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Primero, VALIDEZ es <b>reconocible</b>: por la <b>completitud de Gödel</b> (<i>Gödel's completeness theorem</i>) toda fórmula válida tiene una demostración, y se recorre la lista de todas hasta hallar la de <span class="math">\varphi</span> (la completitud está en el <a href="https://aaramirez.github.io/logica-simbolica/06-correccion-y-completitud.html" target="_blank" rel="noopener">capítulo 6 de Lógica simbólica</a>). Por el capítulo 9, el complemento («existe un contramodelo») no es reconocible. Segundo, la indecidibilidad se pierde al restringir el lenguaje: la lógica proposicional y la aritmética de Presburger (solo suma) son decidibles.</p></div></section>
+<section><h2>Ecuaciones diofánticas: el décimo problema de Hilbert y el teorema de Matiyasevich</h2><div class="prose"><p>En 1900, David Hilbert propuso 23 problemas para el siglo que comenzaba. El décimo pedía <b>un procedimiento que, dada una ecuación polinomial con coeficientes enteros, decida en un número finito de pasos si tiene soluciones enteras</b>. Esas ecuaciones se llaman <b>diofánticas</b> (<i>Diophantine</i>), por Diofanto de Alejandría. Un ejemplo: <span class="math">x^3 + y^3 + z^3 = k</span>.</p><p>Entre 1950 y 1961, Martin Davis, Hilary Putnam y Julia Robinson redujeron el problema a encontrar una sola ecuación diofántica cuyas soluciones crezcan de manera exponencial. En 1970, Yuri Matiyasevich, de 22 años, completó la prueba usando los números de Fibonacci. El resultado, llamado <b>teorema DPRM</b> (por las iniciales de los cuatro) o de Matiyasevich, dice algo más fuerte de lo que Hilbert preguntaba:</p></div><div class="enunciado enunciado-teorema" id="c10-dprm"><p class="enunciado-t"><b>Teorema 10.11</b> <span class="nombre">(Matiyasevich-Davis-Putnam-Robinson)</span></p><p>Un conjunto <span class="math">S \subseteq \mathbb{N}</span> es reconocible si y solo si existe un polinomio <span class="math">p(a, x_1, \ldots, x_m)</span> con coeficientes enteros tal que <span class="math">a \in S \iff \exists x_1, \ldots, x_m \in \mathbb{N}\; p(a, x_1, \ldots, x_m) = 0</span>.</p></div><div class="prose"><p>La demostración es larga y no se reproduce aquí. Lo que sí se puede ver es lo que implica para nuestro mapa.</p></div><div class="enunciado enunciado-teorema" id="c10-hilbert10"><p class="enunciado-t"><b>Teorema 10.12</b> <span class="nombre">(el décimo problema de Hilbert)</span></p><p>El lenguaje de los polinomios con coeficientes enteros que tienen una raíz entera,</p><div class="math-display">\text{DIOF} = \{\langle p \rangle : p \text{ tiene una raíz entera}\},</div><p>es indecidible, aunque sí es reconocible (<i>Diophantine</i>, DIOF).</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-hilbert10">Teorema 10.12</a></summary><p>Reconocible: se recorren todas las listas de enteros <span class="math">(x_1, \ldots, x_m)</span> por orden de tamaño y se acepta si alguna anula <span class="math">p</span>. Indecidible: sea <span class="math">S</span> un conjunto reconocible e indecidible (por ejemplo, el de las máquinas que se detienen con su propio código). Por el teorema <a class="ref" href="#c10-dprm">Teorema 10.11</a> hay un polinomio <span class="math">p</span> con <span class="math">a \in S \iff \exists x\, p(a, x) = 0</span> sobre <span class="math">\mathbb{N}</span>. La función que envía <span class="math">a</span> al polinomio <span class="math">p(a, x_1, \ldots, x_m)</span> (con <span class="math">a</span> sustituido) es computable, y reduce <span class="math">S</span> a DIOF: pasar de <span class="math">\mathbb{N}</span> a <span class="math">\mathbb{Z}</span> solo exige sustituir cada <span class="math">x_j</span> por una suma de cuatro cuadrados (el teorema de Lagrange dice que todo natural lo es). Como <span class="math">S</span> es indecidible, DIOF también. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p><b>Cada programa se puede reescribir como una ecuación</b>: «el programa se detiene» equivale a «la ecuación tiene solución».</p><p>El caso <span class="math">x^3 + y^3 + z^3 = k</span> muestra que esto no es abstracto: los cubos dan resto 0, 1 u 8 módulo 9, así que ninguna <span class="math">k</span> con resto 4 o 5 tiene solución. Para las demás no hay método general: las de <span class="math">k = 33</span> y <span class="math">k = 42</span> se hallaron con computadoras en 2019 (Booker y Sutherland), con números de 17 dígitos.</p></div><div class="practica"><div class="practica-title"><span class="tag">En la terminal</span><h3>Sumas de tres cubos: una búsqueda acotada y soluciones enormes verificadas</h3></div><p>Vas a buscar soluciones de <span class="math">x^3 + y^3 + z^3 = k</span> con números pequeños, y a verificar las soluciones gigantes que se encontraron con computadoras. Usa la carpeta <code>teoria</code> y su entorno virtual.</p><p>Guarda este programa como <code>c10_diofantica.py</code>:</p><div class="code-copia code-lineas"><pre tabindex="0"><code><span class="ln">"""Ecuaciones diofánticas: x³ + y³ + z³ = k, con una búsqueda acotada y una solución enorme verificada.</span>
+<span class="ln"></span>
+<span class="ln">Uso: python c10_diofantica.py</span>
+<span class="ln">"""</span>
+<span class="ln">import sys</span>
+<span class="ln">from itertools import product</span>
+<span class="ln"></span>
+<span class="ln">sys.stdout.reconfigure(encoding="utf-8")   # para los acentos en la consola de Windows</span>
+<span class="ln"></span>
+<span class="ln">COTA = 60</span>
+<span class="ln">cubos = {}</span>
+<span class="ln">for x, y, z in product(range(-COTA, COTA + 1), repeat=3):</span>
+<span class="ln">    k = x ** 3 + y ** 3 + z ** 3</span>
+<span class="ln">    if 1 &lt;= k &lt;= 50 and k not in cubos:</span>
+<span class="ln">        cubos[k] = (x, y, z)</span>
+<span class="ln"></span>
+<span class="ln">print(f"Con |x|, |y|, |z| &lt;= {COTA}, hay solución para k = {sorted(cubos)}")</span>
+<span class="ln">print("Sin solución en ese rango:", [k for k in range(1, 51) if k not in cubos])</span>
+<span class="ln">print("Imposibles por módulo 9 (k mod 9 es 4 o 5):", [k for k in range(1, 51) if k % 9 in (4, 5)])</span>
+<span class="ln"></span>
+<span class="ln"># Soluciones enormes que se encontraron con computadoras (las de 33 y 42, Booker y Sutherland, 2019)</span>
+<span class="ln">GRANDES = {</span>
+<span class="ln">    30: (-283059965, -2218888517, 2220422932),</span>
+<span class="ln">    33: (8866128975287528, -8778405442862239, -2736111468807040),</span>
+<span class="ln">    39: (134476, 117367, -159380),</span>
+<span class="ln">    42: (-80538738812075974, 80435758145817515, 12602123297335631),</span>
+<span class="ln">}</span>
+<span class="ln">for k, t in GRANDES.items():</span>
+<span class="ln">    print(f"{k} =", " + ".join(f"({n})³" for n in t), "-&gt;", sum(n ** 3 for n in t))</span></code></pre><button type="button" class="ver-todo" aria-expanded="false">Ver las 29 líneas</button><button type="button" class="copiar copiar-todo">Copiar</button></div><p>Córrelo con <code>python c10_diofantica.py</code>.</p><p><b>Qué observar:</b> en el rango <span class="math">|x|, |y|, |z| \le 60</span> hay solución para 34 de los 50 valores. De los 16 que faltan, 12 son imposibles por el módulo 9 (resto 4 o 5); los otros cuatro (30, 33, 39 y 42) sí tienen solución, con números mucho mayores que 60, que el programa verifica con enteros de precisión arbitraria. Se encontraron buscando con computadoras, y basta una suma para comprobarlas. Lo que no existe es un método que, para toda <span class="math">k</span>, decida si hay solución.</p></div></section>
+<section><h2>La complejidad de Kolmogorov y su incomputabilidad (la información está en Teoría de la información)</h2><div class="prose"><p>¿Cuánta información tiene una cadena? Un millón de ceros se describe en una línea; una cadena aleatoria de un millón de bits no se describe con menos que ella misma. Solomonoff (1960), Kolmogorov (1965) y Chaitin (1966), por separado, lo formalizaron: fijado un lenguaje universal <span class="math">U</span> (una MT universal, o Python), la <b>complejidad de Kolmogorov</b> (<i>Kolmogorov complexity</i>) de <span class="math">x</span> es la longitud del programa más corto que imprime <span class="math">x</span> y se detiene:</p><div class="math-display" id="eq:c10-k">K(x) = \min\{|p| : U(p) = x\}.\tag{10.4}</div><p>El lenguaje fijado cambia <span class="math">K(x)</span> solo en una constante que no depende de <span class="math">x</span>. Se cumple <span class="math">K(x) \le |x| + c</span> (el programa «imprime <span class="math">x</span>», con <span class="math">x</span> escrito dentro) y, por conteo, hay cadenas incompresibles: de cada longitud <span class="math">n</span> hay <span class="math">2^n</span> cadenas y menos de <span class="math">2^n</span> programas de longitud menor que <span class="math">n</span>, así que alguna cadena de longitud <span class="math">n</span> tiene <span class="math">K(x) \ge n</span>.</p><p>La compresión perfecta sería calcular <span class="math">K</span>. Pero:</p></div><div class="enunciado enunciado-teorema" id="c10-k-incomputable"><p class="enunciado-t"><b>Teorema 10.13</b> <span class="nombre">(K no es computable)</span></p><p>No existe ninguna MT que, con <span class="math">x</span> de entrada, calcule <span class="math">K(x)</span>.</p></div><details class="demostracion"><summary>Demostración · <a class="ref" href="#c10-k-incomputable">Teorema 10.13</a></summary><p>Supongamos que <span class="math">K</span> es computable, por un programa <span class="math">\kappa</span>. Para cada <span class="math">n</span> sea <span class="math">Q_n</span> el programa: «recorre las cadenas en orden de longitud y alfabético; para cada una calcula <span class="math">K</span> con <span class="math">\kappa</span>; imprime la primera con <span class="math">K(x) \ge n</span> y se detiene». Esa cadena existe (por el conteo de arriba), así que <span class="math">Q_n</span> termina e imprime una cadena <span class="math">x_n</span> con <span class="math">K(x_n) \ge n</span>. Pero <span class="math">Q_n</span> es un programa de longitud <span class="math">c + \log_2 n</span> aproximadamente: el texto fijo de <span class="math">Q_n</span> (que incluye <span class="math">\kappa</span>) cuesta una constante <span class="math">c</span> que no depende de <span class="math">n</span>, y escribir el número <span class="math">n</span> cuesta unos <span class="math">\log_2 n</span> bits. Entonces <span class="math">K(x_n) \le c + \log_2 n</span>. Para <span class="math">n</span> grande, <span class="math">n &gt; c + \log_2 n</span>, y llegamos a <span class="math">n \le K(x_n) \le c + \log_2 n &lt; n</span>, una contradicción. <span class="math">\blacksquare</span></p><p class="qed" aria-hidden="true">∎</p></details><div class="prose"><p>Es la paradoja de Berry («el menor entero que no se puede definir con menos de veinte palabras») convertida en teorema; las paradojas están en el <a href="https://aaramirez.github.io/mate-logica-y-conjuntos/11-paradojas-y-zfc.html" target="_blank" rel="noopener">capítulo 11 de Elementos de la matemática</a>. Lo que sí se puede es <b>acotar <span class="math">K</span> por arriba</b>: cualquier compresor (<code>zlib</code>, <code>gzip</code>) da un programa que reconstruye <span class="math">x</span>. La información, la entropía y la compresión real están en <a href="https://aaramirez.github.io/teoria-de-la-informacion/temario.html" target="_blank" rel="noopener">Teoría de la información</a>.</p></div><figure class="fig fig-mapa" id="10-diagrama-5"><div class="lienzo"><svg viewBox="0 0 860 436" style="min-width:760px" role="img" aria-label="Quién se reduce a quién. Al centro, A_MT. De A_MT salen flechas hacia PARADA_MT, hacia el lenguaje de las máquinas con L(M) distinto del vacío, hacia PCP y hacia DIOF, las ecuaciones diofánticas. De PCP salen flechas hacia VALIDEZ, la validez de la lógica de primer orden, y hacia AMBIGÜEDAD, la ambigüedad de las gramáticas. Líneas punteadas unen cada problema con su complemento: A_MT con el complemento de A_MT, y L(M) distinto del vacío con E_MT. Del complemento de A_MT sale una flecha hacia EQ_MT, que no es reconocible ni co-reconocible. Aparte, la complejidad de Kolmogorov, que no es computable por la paradoja de Berry y no por una reducción. Los problemas rosa son reconocibles y no decidibles; los verdes, co-reconocibles y no decidibles; EQ_MT, ni lo uno ni lo otro.">
+<defs><marker id="c10d5-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fl-muted"/></marker></defs>
+<text x="20" y="22" class="t t-xs t-b k-red">QUIÉN SE REDUCE A QUIÉN (FLECHA = «SE REDUCE A»)</text>
+<rect x="275.0" y="175.0" width="150" height="50" rx="10" class="c-apl"/>
+<text x="350" y="204" class="t t-s t-b t-mono" text-anchor="middle">A_MT</text>
+<rect x="30.0" y="48.0" width="160" height="44" rx="10" class="c-apl"/>
+<text x="110" y="74" class="t t-s t-b t-mono" text-anchor="middle">PARADA_MT</text>
+<rect x="30.0" y="175.0" width="160" height="50" rx="10" class="c-apl"/>
+<text x="110" y="204" class="t t-s t-b t-mono" text-anchor="middle">L(M) ≠ ∅</text>
+<rect x="30.0" y="305.0" width="160" height="50" rx="10" class="c-enl"/>
+<text x="110" y="334" class="t t-s t-b t-mono" text-anchor="middle">E_MT</text>
+<rect x="275.0" y="305.0" width="150" height="50" rx="10" class="c-enl"/>
+<text x="350" y="334" class="t t-xs t-b t-mono" text-anchor="middle">complemento de A_MT</text>
+<rect x="535.0" y="48.0" width="130" height="44" rx="10" class="c-apl"/>
+<text x="600" y="74" class="t t-s t-b t-mono" text-anchor="middle">PCP</text>
+<rect x="710.0" y="0.0" width="120" height="40" rx="10" class="c-apl"/>
+<text x="770" y="24" class="t t-s t-b t-mono" text-anchor="middle">VALIDEZ</text>
+<rect x="710.0" y="80.0" width="120" height="40" rx="10" class="c-apl"/>
+<text x="770" y="104" class="t t-s t-b t-mono" text-anchor="middle">AMBIGÜEDAD</text>
+<rect x="535.0" y="175.0" width="130" height="50" rx="10" class="c-apl"/>
+<text x="600" y="204" class="t t-s t-b t-mono" text-anchor="middle">DIOF</text>
+<rect x="535.0" y="305.0" width="130" height="50" rx="10" class="caja s-warm"/>
+<text x="600" y="334" class="t t-s t-b t-mono" text-anchor="middle">EQ_MT</text>
+<path d="M275.0 187.5L190.0 81.0" class="ln" marker-end="url(#c10d5-m)"/>
+<path d="M275.0 200.0L190.0 200.0" class="ln" marker-end="url(#c10d5-m)"/>
+<path d="M425.0 187.5L535.0 81.0" class="ln" marker-end="url(#c10d5-m)"/>
+<path d="M425.0 200.0L535.0 200.0" class="ln" marker-end="url(#c10d5-m)"/>
+<path d="M665.0 59.0L710.0 30.0" class="ln" marker-end="url(#c10d5-m)"/>
+<path d="M665.0 81.0L710.0 90.0" class="ln" marker-end="url(#c10d5-m)"/>
+<path d="M425.0 330.0L535.0 330.0" class="ln" marker-end="url(#c10d5-m)"/>
+<path d="M350.0 225.0L350.0 305.0" class="ln ln-d"/>
+<path d="M110.0 225.0L110.0 305.0" class="ln ln-d"/>
+<text x="358" y="280" class="t t-xs t-m">complemento</text>
+<text x="118" y="280" class="t t-xs t-m">complemento</text>
+<rect x="740" y="300" width="110" height="90" rx="8" class="caja" style="stroke-dasharray:4 4"/>
+<text x="795" y="322" class="t t-s t-b" text-anchor="middle">Kolmogorov</text>
+<text x="795" y="340" class="t t-xs" text-anchor="middle">K no es</text>
+<text x="795" y="354" class="t t-xs" text-anchor="middle">computable:</text>
+<text x="795" y="368" class="t t-xs" text-anchor="middle">paradoja de Berry,</text>
+<text x="795" y="382" class="t t-xs" text-anchor="middle">sin reducción</text>
+<rect x="20" y="410" width="14" height="14" rx="3" class="c-apl"/>
+<text x="40" y="421" class="t t-xs">reconocible, no decidible</text>
+<rect x="210" y="410" width="14" height="14" rx="3" class="c-enl"/>
+<text x="230" y="421" class="t t-xs">co-reconocible, no decidible</text>
+<rect x="420" y="410" width="14" height="14" rx="3" class="caja s-warm"/>
+<text x="440" y="421" class="t t-xs">ni reconocible ni co-reconocible</text>
+</svg></div><figcaption><b>Quién se reduce a quién.</b> Al centro, <span class="math">A_{\text{MT}}</span>; de él salen flechas hacia la parada, «<span class="math">L(M) \ne \emptyset</span>», PCP y DIOF (las ecuaciones diofánticas); de PCP, hacia VALIDEZ y AMBIGÜEDAD; del complemento de <span class="math">A_{\text{MT}}</span>, hacia <span class="math">EQ_{\text{MT}}</span>. Las líneas punteadas unen cada problema con su complemento. Rosa: reconocible no decidible; verde: co-reconocible no decidible; naranja: ni lo uno ni lo otro. Aparte, Kolmogorov, que no usa una reducción.</figcaption></figure><div class="lab" id="10-lab-2"><div class="lab-title"><span class="tag">Laboratorio</span><h3>El tablero de reducciones: une problemas con flechas y mira cómo se propaga la indecidibilidad</h3></div><p class="hint">Pulsa un problema de partida y luego otro de llegada para agregar la flecha «se reduce a». Empiezas con <span class="math">A_{\text{MT}}</span> marcado como indecidible y tres problemas de autómatas marcados como decidibles. Cada flecha que sale de un problema indecidible vuelve indecidible al que recibe; las flechas imposibles (por ejemplo, de la parada a un problema decidible) se rechazan con su explicación. Elige una meta y encuentra la cadena de reducciones que la alcanza.</p><style>
+[id="10-lab-2"] .c10l2-svg svg{display:block;width:100%;height:auto;background:var(--card);border-radius:8px}
+[id="10-lab-2"] .c10l2-svg .nd{cursor:pointer}
+[id="10-lab-2"] .c10l2-svg .nd rect{fill:var(--card);stroke:var(--line);stroke-width:1.6}
+[id="10-lab-2"] .c10l2-svg .nd text{fill:var(--ink);font:700 11.5px var(--f-mono);text-anchor:middle}
+[id="10-lab-2"] .c10l2-svg .nd .sb{fill:var(--muted);font:500 9.5px var(--f-display)}
+[id="10-lab-2"] .c10l2-svg .nd.dec rect{fill:var(--good-soft);stroke:var(--good)}
+[id="10-lab-2"] .c10l2-svg .nd.ind rect{fill:var(--warm-soft);stroke:var(--warm)}
+[id="10-lab-2"] .c10l2-svg .nd.ori rect{stroke:var(--accent);stroke-width:3.2}
+[id="10-lab-2"] .c10l2-svg .nd:focus{outline:none}
+[id="10-lab-2"] .c10l2-svg .nd:focus rect{stroke:var(--accent);stroke-width:3.2}
+[id="10-lab-2"] .c10l2-svg .meta rect{stroke-dasharray:5 3}
+[id="10-lab-2"] .c10l2-svg .fl{stroke:var(--muted);stroke-width:1.6;fill:none}
+[id="10-lab-2"] .c10l2-svg .fl.cad{stroke:var(--warm);stroke-width:2.6}
+[id="10-lab-2"] .c10l2-svg .co{stroke:var(--muted);stroke-width:1.3;stroke-dasharray:3 4;fill:none}
+[id="10-lab-2"] .c10l2-svg .cot{fill:var(--muted);font:500 9.5px var(--f-display);text-anchor:middle}
+[id="10-lab-2"] .c10l2-svg .ley{fill:var(--muted);font:500 10px var(--f-display)}
+[id="10-lab-2"] .c10l2-svg marker path{fill:var(--muted)}
+[id="10-lab-2"] .c10l2-svg .cad-m path{fill:var(--warm)}
+[id="10-lab-2"] .c10l2-lista{font:500 .84rem var(--f-mono);color:var(--muted);min-height:1.4em}
+</style>
+<div class="opciones">
+  <label>Meta: demostrar que es indecidible
+    <select id="c10l2-meta">
+      <option value="PAR">PARADA_MT</option>
+      <option value="E">E_MT (el lenguaje vacío)</option>
+      <option value="VAL" selected>VALIDEZ (lógica de primer orden)</option>
+      <option value="AMB">AMBIGÜEDAD de gramáticas</option>
+      <option value="DIO">DIOF (ecuaciones diofánticas)</option>
+      <option value="EQG">EQ_GLC (equivalencia de gramáticas)</option>
+      <option value="EQM">EQ_MT (equivalencia de máquinas)</option>
+    </select>
+  </label>
+</div>
+<div class="c10l2-svg" id="c10l2-svg" role="group" aria-label="Tablero de problemas: pulsa un problema de partida y luego uno de llegada para agregar la flecha «se reduce a»"></div>
+<div class="c10l2-lista" id="c10l2-lista" aria-live="polite"></div>
+<div class="btns">
+  <button type="button" id="c10l2-quitar">Quitar la última flecha</button>
+  <button type="button" id="c10l2-reiniciar">Reiniciar</button>
+</div>
+<div class="readout texto" id="c10l2-out" aria-live="polite"></div>
+<p class="hint">Pulsa el problema A y luego el problema B para agregar «A se reduce a B». Verde: decidible, ya sabido. Rojo: demostrado indecidible por tu cadena de flechas. Las líneas punteadas unen un problema con su complemento, y la indecidibilidad pasa por ellas. Las flechas imposibles se rechazan con su explicación.</p></div><div class="ml"><b>En la práctica</b><p><b>Rice en el trabajo diario.</b> Cuando un IDE (<i>integrated development environment</i>, el editor de programas) o una herramienta de análisis de seguridad marca «posible vulnerabilidad», habla de una propiedad del comportamiento, y por Rice no puede ser exacta: se diseñan para equivocarse hacia el lado que menos cuesta.</p></div></section>
+<section><h2>Ejercicios</h2><div class="ejercicio" id="c10-ejr-1"><p class="enunciado-t"><b>Ejercicio 10.1</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Para cada pregunta sobre una MT <span class="math">M</span>, di si el teorema de Rice la cubre, y si es decidible: (a) ¿<span class="math">L(M)</span> es infinito?; (b) ¿<span class="math">M</span> tiene al menos 5 estados?; (c) ¿<span class="math">M</span> acepta <span class="math">\varepsilon</span>?; (d) ¿<span class="math">M</span> se detiene con <span class="math">\varepsilon</span> en a lo sumo 100 pasos?; (e) ¿<span class="math">L(M)</span> contiene alguna cadena de longitud par?</p></div><details class="pista"><summary>Pista</summary><p>Rice habla de propiedades del lenguaje. Las que dependen del texto de la máquina o de la cantidad de pasos no son del lenguaje.</p></details><details class="solucion"><summary>Solución</summary><p>(a), (c) y (e) son propiedades no triviales del lenguaje: Rice las cubre y son indecidibles. (b) habla de la tabla de la máquina: no la cubre, y es decidible (se cuentan los estados). (d) depende de los pasos, no solo del lenguaje: no la cubre y es decidible (se simulan 100 pasos).</p></details><div class="ejercicio" id="c10-ejr-2"><p class="enunciado-t"><b>Ejercicio 10.2</b> <span class="nivel" aria-label="Dificultad 1 de 3">★☆☆</span></p><p>Demuestra que <span class="math">\text{PARADA}_{\text{MT}} \le_m A_{\text{MT}}</span> (la reducción contraria a la del ejemplo <a class="ref" href="#c10-ej-parada">Ejemplo 10.3</a>).</p></div><details class="pista"><summary>Pista</summary><p>Construye una máquina que acepte siempre que <span class="math">M</span> se detenga, sin importar cómo.</p></details><details class="solucion"><summary>Solución</summary><p>Sea <span class="math">f(\langle M, w \rangle) = \langle M'', w \rangle</span>, donde <span class="math">M''</span> es: «con entrada <span class="math">x</span>, ejecuta <span class="math">M</span> sobre <span class="math">x</span>; si <span class="math">M</span> acepta o rechaza, acepta». Entonces <span class="math">M''</span> acepta <span class="math">w \iff M</span> se detiene con <span class="math">w</span>. Con este ejercicio y el ejemplo, la parada y <span class="math">A_{\text{MT}}</span> son equivalentes: cada una se reduce a la otra.</p></details><div class="ejercicio" id="c10-ejr-3"><p class="enunciado-t"><b>Ejercicio 10.3</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>Demuestra con el teorema de Rice que <span class="math">\text{REGULAR}_{\text{MT}} = \{\langle M \rangle : L(M) \text{ es regular}\}</span> es indecidible.</p></div><details class="pista"><summary>Pista</summary><p>Define la propiedad <span class="math">\mathcal{P}</span> de los lenguajes reconocibles que son regulares y comprueba que no es trivial con dos lenguajes del curso.</p></details><details class="solucion"><summary>Solución</summary><p>Sea <span class="math">\mathcal{P}</span> el conjunto de los lenguajes reconocibles que son regulares. No es trivial: <span class="math">\emptyset</span> es regular (está en <span class="math">\mathcal{P}</span>), y <span class="math">\{a^n b^n c^n : n \ge 0\}</span> es reconocible y no es regular (no está). Entonces <span class="math">L_{\mathcal{P}} = \text{REGULAR}_{\text{MT}}</span> es indecidible por el teorema <a class="ref" href="#c10-rice">Teorema 10.6</a>.</p></details><div class="ejercicio" id="c10-ejr-4"><p class="enunciado-t"><b>Ejercicio 10.4</b> <span class="nivel" aria-label="Dificultad 2 de 3">★★☆</span></p><p>(a) Demuestra que la colección <code>{abc/ab, ca/c, acc/ba}</code> no tiene solución. (b) Encuentra la solución más corta de la colección <code>{ab/a, b/bb, a/ab}</code>.</p></div><details class="pista"><summary>Pista</summary><p>En (a), compara la longitud de arriba y de abajo en cada ficha. En (b), prueba primero con una sola ficha y luego con parejas.</p></details><details class="solucion"><summary>Solución</summary><p>(a) En cada ficha arriba hay más letras que abajo (3 contra 2, 2 contra 1 y 3 contra 2), así que en toda fila de <span class="math">k \ge 1</span> fichas la cadena de arriba es estrictamente más larga: nunca coinciden. (b) Ninguna ficha sola sirve (<code>ab</code> contra <code>a</code>, <code>b</code> contra <code>bb</code>, <code>a</code> contra <code>ab</code>). La pareja 1, 2 da arriba <code>ab·b = abb</code> y abajo <code>a·bb = abb</code>: coinciden. La solución más corta es 1, 2.</p></details><div class="ejercicio" id="c10-ejr-5"><p class="enunciado-t"><b>Ejercicio 10.5</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Usa la gramática de la demostración <a class="ref" href="#c10-ambigua">Teorema 10.9</a> para demostrar que decidir si <span class="math">L(G_1) \cap L(G_2) = \emptyset</span>, con <span class="math">G_1</span> y <span class="math">G_2</span> gramáticas libres de contexto, es indecidible.</p></div><details class="pista"><summary>Pista</summary><p>Mira por separado las gramáticas de <span class="math">A</span> y de <span class="math">B</span>.</p></details><details class="solucion"><summary>Solución</summary><p>Dada una colección de PCP, sea <span class="math">G_1</span> la gramática con inicial <span class="math">A</span> y <span class="math">G_2</span> la de inicial <span class="math">B</span> (de la demostración). Una cadena está en <span class="math">L(G_1) \cap L(G_2)</span> si y solo si es <span class="math">u_{i_1} \cdots u_{i_k}\, a_{i_k} \cdots a_{i_1} = v_{i_1} \cdots v_{i_k}\, a_{i_k} \cdots a_{i_1}</span>, es decir, si y solo si la colección tiene solución. La intersección es vacía si y solo si PCP no tiene solución. Como el vacío de la intersección sería decidible, PCP lo sería: contradicción con el teorema <a class="ref" href="#c10-pcp-indec">Teorema 10.8</a>.</p></details><div class="ejercicio" id="c10-ejr-6"><p class="enunciado-t"><b>Ejercicio 10.6</b> <span class="nivel" aria-label="Dificultad 3 de 3">★★★</span></p><p>Demuestra que <span class="math">K(x) \le |x| + c</span> para alguna constante <span class="math">c</span>, y que para todo <span class="math">n</span> existe una cadena <span class="math">x</span> con <span class="math">|x| = n</span> y <span class="math">K(x) \ge n</span>.</p></div><details class="pista"><summary>Pista</summary><p>Para la segunda parte, cuenta cuántos programas hay con menos de <span class="math">n</span> bits.</p></details><details class="solucion"><summary>Solución</summary><p>Primera parte: el programa «imprime <span class="math">x</span>» tiene el texto de <span class="math">x</span> más una constante fija <span class="math">c</span> (el código de la instrucción de imprimir). Segunda parte: hay <span class="math">2^n</span> cadenas de longitud <span class="math">n</span> y a lo sumo <span class="math">1 + 2 + \cdots + 2^{n-1} = 2^n - 1</span> programas de longitud menor que <span class="math">n</span>. Cada programa imprime a lo sumo una cadena, así que alguna cadena de longitud <span class="math">n</span> no tiene programa de longitud menor que <span class="math">n</span>, es decir, <span class="math">K(x) \ge n</span>.</p></details></section>
+<section><h2>La idea clave</h2><div class="prose"><p>Una reducción por mapeo <span class="math">A \le_m B</span> traduce cada entrada de <span class="math">A</span> en una de <span class="math">B</span> conservando la respuesta, y así transfiere la indecidibilidad de <span class="math">A</span> a <span class="math">B</span>. Con ella, <span class="math">E_{\text{MT}}</span> y <span class="math">EQ_{\text{MT}}</span> salen de <span class="math">A_{\text{MT}}</span>, y el teorema de Rice extiende el truco a toda propiedad no trivial del lenguaje de una máquina: casi toda pregunta sobre lo que hace un programa es indecidible, salvo las que miran su texto o acotan sus pasos. Las historias de cómputo escritas con fichas dan la indecidibilidad de PCP, y de él la de la ambigüedad de gramáticas y la de la validez en primer orden. Las ecuaciones diofánticas y la complejidad de Kolmogorov muestran que el fenómeno vive en la aritmética y en la compresión. Para mostrar que un problema es difícil, se reduce a él uno que ya se sabe difícil.</p></div></section>
+<section><h2>Pruébate</h2><div class="quiz"><h3>Pruébate</h3><details><summary>¿En qué dirección hay que reducir para demostrar que un problema <span class="math">B</span> es indecidible?</summary><p>De un problema indecidible conocido a <span class="math">B</span>: <span class="math">A_{\text{MT}} \le_m B</span>. Reducir <span class="math">B</span> a un problema indecidible no dice nada sobre <span class="math">B</span>.</p></details><details><summary>¿Qué hace el reductor de la demostración de Rice con la pareja <span class="math">\langle M, w \rangle</span>?</summary><p>Construye una máquina <span class="math">M'</span> que primero ejecuta <span class="math">M</span> sobre <span class="math">w</span> y, si <span class="math">M</span> acepta, se comporta como una máquina fija <span class="math">M_{\mathcal{P}}</span> cuyo lenguaje está en <span class="math">\mathcal{P}</span>. Si <span class="math">M</span> no acepta, <span class="math">M'</span> no acepta nada.</p></details><details><summary>¿Por qué «¿<span class="math">M</span> tiene al menos 5 estados?» es decidible aunque parezca una pregunta sobre <span class="math">M</span>?</summary><p>Porque habla del texto de la máquina y no de su lenguaje: basta contar. Rice solo cubre propiedades del lenguaje.</p></details><details><summary>¿Qué muestran las fichas <code>abc/ab</code>, <code>ca/c</code>, <code>acc/ba</code>?</summary><p>Una colección de PCP sin solución, porque en cada ficha arriba hay más letras que abajo y, en toda fila, la cadena de arriba es más larga.</p></details><details><summary>¿Por qué la validez de primer orden es reconocible pero no decidible?</summary><p>Reconocible, porque por la completitud de Gödel toda fórmula válida tiene una demostración que se encuentra recorriendo todas. No decidible, porque PCP se reduce a ella.</p></details><details><summary>¿Por qué <span class="math">K</span> no es computable?</summary><p>Si lo fuera, habría un programa corto <span class="math">Q_n</span> que imprime la primera cadena con <span class="math">K \ge n</span>, y su longitud sería del orden de <span class="math">\log n</span>, menor que <span class="math">n</span>: contradicción.</p></details></div></section>
+<section><h2>Para investigar</h2><div class="investiga"><h3>Para investigar</h3><p class="hint">Estas preguntas no se responden en el capítulo: búscalas por tu cuenta.</p><ol><li>¿Qué es la jerarquía aritmética y cómo cada salto de Turing crea problemas más difíciles que la parada?<small>Pista: busca «Turing jump arithmetical hierarchy».</small></li><li>¿Qué es la constante Ω de Chaitin y por qué solo se pueden conocer unos pocos de sus bits?<small>Pista: busca «Chaitin Omega halting probability».</small></li><li>¿Qué es la aritmética de Presburger y por qué es decidible mientras que la de Peano no lo es?<small>Pista: busca «Presburger arithmetic decidable».</small></li><li>¿Qué es el problema de la palabra para grupos y qué demostraron Novikov y Boone?<small>Pista: busca «word problem for groups Novikov Boone undecidable».</small></li></ol></div></section>
+<section><h2>Para saber más</h2><div class="vids"><span>Para saber más</span><a class="vid" href="https://es.wikipedia.org/wiki/Teorema_de_Rice" target="_blank" rel="noopener">Teorema de Rice <small>el enunciado y ejemplos de propiedades indecidibles</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Problema_de_correspondencia_de_Post" target="_blank" rel="noopener">Problema de correspondencia de Post <small>las fichas, ejemplos y las variantes decidibles</small></a><a class="vid" href="https://es.wikipedia.org/wiki/D%C3%A9cimo_problema_de_Hilbert" target="_blank" rel="noopener">Décimo problema de Hilbert <small>la historia desde 1900 hasta Matiyasevich</small></a><a class="vid" href="https://es.wikipedia.org/wiki/Complejidad_de_Kolmogorov" target="_blank" rel="noopener">Complejidad de Kolmogorov <small>la definición y la incomputabilidad</small></a></div></section>
+<label class="got"><input type="checkbox" id="got"> Lo tengo claro</label>
+<nav class="pager" id="pager" aria-label="Capítulo anterior y siguiente"></nav>
+</main>
+</div>
+<footer><span>Generado, editado y curado por <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">Alexander A. Ramírez M.</a></span><span>El contenido se comparte bajo la licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-SA 4.0, Atribución/Reconocimiento-CompartirIgual 4.0 Internacional</a>.</span><span>© 2002–<span data-anio>2026</span> Alexander A. Ramírez M. · <a href="https://www.linkedin.com/in/alexander-ramirez-morales/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/aaramirez" target="_blank" rel="noopener">GitHub</a></span><script>document.querySelectorAll('[data-anio]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script></footer>
+</div>
+<script src="assets/lab.js"></script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const INST={
+    s:{f:[['b','ca'],['a','ab'],['ca','a'],['abc','c']]},
+    t:{f:[['a','baa'],['ab','aa'],['bba','bb']]},
+    n:{f:[['abc','ab'],['ca','c'],['acc','ba']]}
+  };
+  let seq=[],msg='';
+  const F=()=>INST[$('#c10l1-i').value].f;
+  function cadenas(){return [seq.map(i=>F()[i][0]),seq.map(i=>F()[i][1])];}
+  function fila(partes,otro,idFila){
+    const txt=partes.join(''),oth=otro.join('');
+    let mal=-1;const n=Math.min(txt.length,oth.length);
+    for(let k=0;k<n;k++)if(txt[k]!==oth[k]){mal=k;break;}
+    let html='',pos=0;
+    partes.forEach((p,ti)=>{
+      for(let c=0;c<p.length;c++){html+='<span class="t'+(seq[ti]%4)+(pos===mal?' mal':'')+(c===0&&ti>0?' alt':'')+'">'+p[c]+'</span>';pos++;}
+    });
+    $(idFila).innerHTML=html||'<span style="color:var(--muted)">(vacía)</span>';
+    return mal;
+  }
+  function pintar(){
+    const [pu,pv]=cadenas(),u=pu.join(''),v=pv.join('');
+    const mal=Math.max(fila(pu,pv,'#c10l1-u'),fila(pv,pu,'#c10l1-v'));
+    $('#c10l1-sec').textContent=seq.length?'Sucesión: '+seq.map(i=>i+1).join(' · '):'Sucesión vacía: pulsa una ficha para empezar.';
+    let m;
+    if(!seq.length)m=msg||'Pulsa una ficha. Para ganar, arriba y abajo deben decir lo mismo.';
+    else if(u===v)m='<span class="ok">¡Solución! Arriba y abajo dicen «'+u+'» con la sucesión '+seq.map(i=>i+1).join(', ')+'.</span>';
+    else if(mal>=0)m='<span class="warn">Vía muerta: en la posición '+(mal+1)+' arriba dice «'+u[mal]+'» y abajo «'+v[mal]+'». Ninguna ficha que agregues puede arreglarlo: quita la última.</span>';
+    else{const arr=u.length>v.length;m='En curso: la fila de '+(arr?'arriba':'abajo')+' es más larga y le sobra «'+(arr?u.slice(v.length):v.slice(u.length))+'». Las fichas que sigan tienen que empezar por eso en la otra fila.';}
+    $('#c10l1-out').innerHTML='<span>'+(msg&&seq.length?msg+' ':'')+m+'</span>';
+  }
+  function dibujarFichas(){
+    $('#c10l1-fichas').innerHTML=F().map((p,i)=>'<button type="button" class="c10l1-fi c10l1-f'+(i%4)+'" data-i="'+i+'" aria-label="Ficha '+(i+1)+': arriba '+p[0]+', abajo '+p[1]+'"><small>ficha '+(i+1)+'</small><span class="u">'+p[0]+'</span><span>'+p[1]+'</span></button>').join('');
+    document.querySelectorAll('[id="10-lab-1"] .c10l1-fi').forEach(b=>b.addEventListener('click',()=>{seq.push(+b.dataset.i);msg='';pintar();}));
+  }
+  function buscar(){
+    const f=F(),PROF=14;let cola=f.map((p,i)=>({s:[i],u:p[0],v:p[1]})),vistos=new Set(),k=0,nodos=0;
+    while(k<cola.length&&nodos<300000){
+      const x=cola[k++];nodos++;
+      if(x.u===x.v)return {sol:x.s,nodos};
+      if(x.s.length>=PROF)continue;
+      if(!(x.u.startsWith(x.v)||x.v.startsWith(x.u)))continue;
+      const clave=x.u.length>=x.v.length?'A'+x.u.slice(x.v.length):'B'+x.v.slice(x.u.length);
+      if(vistos.has(clave))continue;vistos.add(clave);
+      f.forEach((p,i)=>cola.push({s:x.s.concat(i),u:x.u+p[0],v:x.v+p[1]}));
+    }
+    return {sol:null,nodos};
+  }
+  $('#c10l1-i').addEventListener('change',()=>{seq=[];msg='';dibujarFichas();pintar();});
+  $('#c10l1-quitar').addEventListener('click',()=>{seq.pop();msg='';pintar();});
+  $('#c10l1-vaciar').addEventListener('click',()=>{seq=[];msg='';pintar();});
+  $('#c10l1-buscar').addEventListener('click',()=>{
+    const r=buscar();
+    if(r.sol){seq=r.sol;msg='La búsqueda en anchura exploró '+r.nodos+' filas y encontró la más corta, de '+r.sol.length+' fichas.';}
+    else{seq=[];msg='';
+      const sinSol=F().every(p=>p[0].length>p[1].length);
+      $('#c10l1-out').innerHTML='<span><span class="warn">Ninguna solución hasta 14 fichas (exploró '+r.nodos+' filas).</span> '+(sinSol?'Y no la hay nunca: en cada ficha arriba tiene más letras que abajo, así que en cualquier fila arriba es más larga. Este argumento es una demostración; la búsqueda sola no lo sería.':'Eso no demuestra que no exista: podría haber una más larga.')+'</span>';
+      $('#c10l1-sec').textContent='Sucesión vacía.';fila([],[],'#c10l1-u');fila([],[],'#c10l1-v');return;}
+    pintar();
+  });
+  dibujarFichas();pintar();
+})();
+</script>
+<script>
+(function(){
+  const {$}=window.Lab;
+  const NS='http://www.w3.org/2000/svg';
+  // clase real: D decidible, R reconocible (completo), C co-reconocible (completo), N ni lo uno ni lo otro
+  const N={
+    AAFD:{t:'A_AFD',x:80,y:50,w:100,c:'D'},EAFD:{t:'E_AFD',x:80,y:120,w:100,c:'D'},AGLC:{t:'A_GLC',x:80,y:190,w:100,c:'D'},
+    PAR:{t:'PARADA_MT',x:300,y:40,w:130,c:'R'},AMT:{t:'A_MT',x:300,y:130,w:110,c:'R'},NV:{t:'L(M) ≠ ∅',x:300,y:220,w:110,c:'R'},
+    PCP:{t:'PCP',x:510,y:60,w:100,c:'R'},DIO:{t:'DIOF',x:510,y:150,w:100,c:'R'},
+    VAL:{t:'VALIDEZ',x:690,y:40,w:110,c:'R'},AMB:{t:'AMBIGÜEDAD',x:690,y:110,w:130,c:'R'},
+    NA:{t:'no A_MT',x:160,y:330,w:110,c:'C'},E:{t:'E_MT',x:300,y:330,w:100,c:'C'},EQG:{t:'EQ_GLC',x:510,y:330,w:110,c:'C'},
+    EQM:{t:'EQ_MT',x:690,y:330,w:110,c:'N'}
+  };
+  const H=36;
+  const COMP=[['AMT','NA'],['NV','E']];
+  const DEC=['AAFD','EAFD','AGLC'];
+  const NOM=k=>N[k].t;
+  let flechas=[],origen=null,msg='';
+  function posible(a,b){
+    const ca=N[a].c,cb=N[b].c;
+    if(ca==='D')return {ok:true,porque:'un problema decidible se reduce a cualquiera que tenga respuestas sí y no: la flecha existe, aunque no enseña nada sobre '+NOM(b)};
+    if(cb==='D')return {ok:false,porque:'si '+NOM(a)+' se redujera a '+NOM(b)+', que es decidible, '+NOM(a)+' sería decidible. Pero no lo es.'};
+    if(ca==='R'&&cb==='R')return {ok:true,porque:'ambos son de los más difíciles entre los reconocibles, y todo problema así se reduce a otro'};
+    if(ca==='C'&&cb==='C')return {ok:true,porque:'ambos son de los más difíciles entre los co-reconocibles, y todo problema así se reduce a otro'};
+    if(ca==='R'&&cb==='C')return {ok:false,porque:NOM(b)+' es co-reconocible; si '+NOM(a)+' se redujera a él, '+NOM(a)+' también lo sería (su complemento sería reconocible). Pero '+NOM(a)+' es reconocible e indecidible: el teorema del capítulo 9 lo impide.'};
+    if(ca==='C'&&cb==='R')return {ok:false,porque:NOM(b)+' es reconocible; si '+NOM(a)+' se redujera a él, '+NOM(a)+' también lo sería. Pero '+NOM(a)+' no es reconocible.'};
+    if(cb==='N')return {ok:true,porque:'EQ_MT es tan difícil que cualquier reconocible y cualquier co-reconocible se reduce a él (teorema del capítulo 10)'};
+    return {ok:false,porque:'EQ_MT no es reconocible ni co-reconocible: no puede reducirse a un problema de ninguna de esas dos clases.'};
+  }
+  function indec(){
+    const U=new Set(['AMT']);let cambio=true;
+    while(cambio){cambio=false;
+      flechas.forEach(([a,b])=>{if(U.has(a)&&!U.has(b)){U.add(b);cambio=true;}});
+      COMP.forEach(([a,b])=>{if(U.has(a)&&!U.has(b)){U.add(b);cambio=true;}if(U.has(b)&&!U.has(a)){U.add(a);cambio=true;}});
+    }
+    return U;
+  }
+  function cadena(meta){
+    // camino más corto desde A_MT hasta meta
+    const ady={};Object.keys(N).forEach(k=>ady[k]=[]);
+    flechas.forEach(([a,b])=>ady[a].push([b,'→']));
+    COMP.forEach(([a,b])=>{ady[a].push([b,'≈']);ady[b].push([a,'≈']);});
+    const prev={AMT:null},q=['AMT'];
+    while(q.length){const x=q.shift();if(x===meta)break;ady[x].forEach(([y,t])=>{if(!(y in prev)){prev[y]=[x,t];q.push(y);}});}
+    if(!(meta in prev))return null;
+    const ruta=[];for(let k=meta;k;){ruta.unshift(k);k=prev[k]?prev[k][0]:null;}
+    const ar=[];for(let i=1;i<ruta.length;i++)ar.push([ruta[i-1],ruta[i]]);
+    return {ruta,ar,tipos:ruta.slice(1).map(k=>prev[k][1])};
+  }
+  function borde(a,b){
+    const A=N[a],B=N[b],dx=B.x-A.x,dy=B.y-A.y;
+    const t=Math.min(Math.abs(dx)>1e-6?(A.w/2+2)/Math.abs(dx):1e9,Math.abs(dy)>1e-6?(H/2+2)/Math.abs(dy):1e9);
+    return [A.x+dx*t,A.y+dy*t];
+  }
+  function pintar(){
+    const U=indec(),meta=$('#c10l2-meta').value,ch=cadena(meta);
+    const enCad=new Set();if(ch)ch.ar.forEach(([a,b],i)=>{if(ch.tipos[i]==='→')enCad.add(a+'>'+b);});
+    let s='<svg viewBox="0 0 780 390" aria-hidden="false"><defs><marker id="c10l2-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker><marker id="c10l2-mc" class="cad-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>';
+    COMP.forEach(([a,b])=>{
+      const p1=borde(a,b),p2=borde(b,a);
+      s+='<path class="co" d="M'+p1[0]+' '+p1[1]+'L'+p2[0]+' '+p2[1]+'"/><text class="cot" x="'+((p1[0]+p2[0])/2+(a==='AMT'?-34:34))+'" y="'+((p1[1]+p2[1])/2)+'">complemento</text>';
+    });
+    flechas.forEach(([a,b])=>{
+      const p1=borde(a,b),p2=borde(b,a),cd=enCad.has(a+'>'+b)&&U.has(b);
+      s+='<path class="fl'+(cd?' cad':'')+'" d="M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+'L'+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+'" marker-end="url(#'+(cd?'c10l2-mc':'c10l2-m')+')"/>';
+    });
+    Object.keys(N).forEach(k=>{
+      const n=N[k],dec=DEC.includes(k),ind=U.has(k);
+      const sub=dec?'decidible':ind?'indecidible ✓':'¿?';
+      s+='<g class="nd'+(dec?' dec':'')+(ind?' ind':'')+(origen===k?' ori':'')+(k===meta?' meta':'')+'" data-n="'+k+'" tabindex="0" role="button" aria-label="'+n.t+', '+sub+(k===meta?', meta':'')+'"><rect x="'+(n.x-n.w/2)+'" y="'+(n.y-H/2)+'" width="'+n.w+'" height="'+H+'" rx="8"/><text x="'+n.x+'" y="'+(n.y-1)+'">'+n.t+'</text><text class="sb" x="'+n.x+'" y="'+(n.y+12)+'">'+sub+(k===meta?' · meta':'')+'</text></g>';
+    });
+    s+='<text class="ley" x="12" y="375">Rojo: demostrado indecidible. Verde: decidible. Borde punteado: la meta.</text></svg>';
+    $('#c10l2-svg').innerHTML=s;
+    $('#c10l2-lista').textContent=flechas.length?flechas.map(([a,b])=>NOM(a)+' ≤m '+NOM(b)).join('  ·  '):'Sin flechas todavía.';
+    let m=msg;
+    if(origen)m=(m?m+' ':'')+'Origen: '+NOM(origen)+'. Pulsa el problema al que quieres reducirlo (o el mismo para cancelar).';
+    if(U.has(meta)&&ch){m+=' <span class="ok">Meta alcanzada: '+ch.ruta.map((k,i)=>(i?(ch.tipos[i-1]==='→'?' → ':' ≈ '):'')+NOM(k)).join('')+'. Cada flecha «→» es una reducción por mapeo; «≈» es el paso al complemento.</span>';}
+    else if(!origen&&!m)m='Empieza por A_MT, que ya sabemos indecidible: elige un problema de partida y luego uno de llegada.';
+    $('#c10l2-out').innerHTML='<span>'+m.trim()+'</span>';
+  }
+  function pulsar(k){
+    msg='';
+    if(origen===null){origen=k;pintar();return;}
+    if(origen===k){origen=null;pintar();return;}
+    const a=origen,b=k;origen=null;
+    if(flechas.some(f=>f[0]===a&&f[1]===b)){msg='Esa flecha ya está.';pintar();return;}
+    const r=posible(a,b);
+    if(!r.ok){msg='<span class="warn">Imposible: '+r.porque+'</span>';pintar();return;}
+    const antes=indec();
+    flechas.push([a,b]);
+    const des=indec();
+    if(!antes.has(b)&&des.has(b))msg='Se agregó '+NOM(a)+' ≤m '+NOM(b)+'. Como '+NOM(a)+' es indecidible, '+NOM(b)+' también lo es.';
+    else if(antes.has(a))msg='Se agregó '+NOM(a)+' ≤m '+NOM(b)+': '+r.porque+'.';
+    else msg='Se agregó '+NOM(a)+' ≤m '+NOM(b)+' ('+r.porque+'), pero '+NOM(a)+' todavía no está probado indecidible, así que la flecha no dice nada de '+NOM(b)+' por ahora.';
+    pintar();
+  }
+  $('#c10l2-svg').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)pulsar(g.dataset.n);});
+  $('#c10l2-svg').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-n]');if(g){e.preventDefault();pulsar(g.dataset.n);}}});
+  $('#c10l2-meta').addEventListener('change',()=>{msg='';pintar();});
+  $('#c10l2-quitar').addEventListener('click',()=>{flechas.pop();origen=null;msg='';pintar();});
+  $('#c10l2-reiniciar').addEventListener('click',()=>{flechas=[];origen=null;msg='';pintar();});
+  pintar();
+})();
+</script>
+</body>
+</html>
