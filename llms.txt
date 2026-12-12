@@ -1,0 +1,36 @@
+# Teoría de la computación
+
+> Qué puede calcular una máquina y a qué costo: autómatas finitos y expresiones regulares, gramáticas y autómatas de pila, máquinas de Turing, indecidibilidad, P, NP, el teorema de Cook-Levin y la complejidad en espacio.
+
+Curso visual e interactivo de Alexander A. Ramírez M., con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.es). Sitio: https://aaramirez.github.io/teoria-de-la-computacion/
+
+Cada página tiene su versión en Markdown (el mismo nombre con .md). El curso entero en un solo archivo: https://aaramirez.github.io/teoria-de-la-computacion/curso-completo.md
+
+## Tabla de contenido
+
+- [Tabla de contenido](https://aaramirez.github.io/teoria-de-la-computacion/temario.md)
+
+## Parte 1 · Lenguajes regulares
+
+- [01. Qué es computar](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.md)
+- [02. Autómatas finitos](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.md)
+- [03. No determinismo](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.md)
+- [04. Expresiones regulares](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.md)
+- [05. Los límites de lo regular](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.md)
+
+## Parte 2 · Lenguajes libres de contexto
+
+- [06. Gramáticas](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.md)
+- [07. Autómatas de pila](https://aaramirez.github.io/teoria-de-la-computacion/07-automatas-de-pila.md)
+
+## Parte 3 · Computabilidad
+
+- [08. Máquinas de Turing](https://aaramirez.github.io/teoria-de-la-computacion/08-maquinas-de-turing.md)
+- [09. Indecidibilidad](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.md)
+- [10. Reducciones](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.md)
+
+## Parte 4 · Complejidad
+
+- [11. P y NP](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.md)
+- [12. NP-completitud](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.md)
+- [13. Espacio y más allá](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.md)
