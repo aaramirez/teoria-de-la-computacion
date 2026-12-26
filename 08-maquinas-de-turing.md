@@ -89,7 +89,7 @@ Con $aabbcc$, tras la primera vuelta (9 pasos) la cinta es `XaYbZc`; tras la seg
 
 *Rechazo.* Cada vuelta convierte una $a$ en $X$ y nunca crea una, así que hay a lo más tantas vueltas como letras $a$: la máquina siempre se detiene, y si no acepta, es porque no hay regla y rechaza.
 
-*Cuenta de pasos.* La vuelta $k$ gasta $1$ (leer $a$) $+ (n-1)$ ($q_1$ cruza $a$ e $Y$) $+ 1$ (la $b$) $+ (n - 1)$ ($q_2$ cruza $b$ y $Z$) $+ 1$ (la $c$) $+ (2n - 1)$ ($q_3$ cruza lo que hay hasta la $X$) $+ 1$ (la $X$): $4n + 1$ pasos, igual para todas las vueltas. Las $n$ vueltas cuestan $4n^2 + n$. El cierre gasta $1$ ($q_0$ ve la $Y$) $+ (2n - 1)$ (las $n - 1$ letras $Y$ restantes y las $n$ letras $Z$) $+ 1$ (el blanco) $= 2n + 1$. En total, $4n^2 + n + 2n + 1 = 4n^2 + 3n + 1$. $\blacksquare$
+*Cuenta de pasos.* La vuelta $k$ gasta $1$ (leer $a$) $+ (n-1)$ ($q_1$ cruza $a$ e $Y$) $+ 1$ (la $b$) $+ (n - 1)$ ($q_2$ cruza $b$ y $Z$) $+ 1$ (la $c$) $+ (2n - 1)$ ($q_3$ cruza lo que hay hasta la $X$) $+ 1$ (la $X$): $4n + 1$ pasos, igual para todas las vueltas. Las $n$ vueltas cuestan $4n^2 + n$. El cierre gasta $1$ ($q_0$ ve la $Y$) $+ (2n - 1)$ (las $n - 1$ letras $Y$ restantes y las $n$ letras $Z$) $+ 1$ (el blanco) $= 2n + 1$. En total, $4n^2 + n + 2n + 1 = 4n^2 + 3n + 1$.
 
 ∎
 
@@ -347,7 +347,7 @@ Una MT de $k$ cintas (*multitape*) tiene $k$ cabezales independientes y $\delta 
 
 **Demostración · [Teorema 8.4](https://aaramirez.github.io/teoria-de-la-computacion/08-maquinas-de-turing.html#c8-multicinta).** Sea $M$ de $k$ cintas. $S$ guarda las $k$ cintas una tras otra en la suya, separadas por $\#$, y marca el cabezal de cada una con una versión **punteada** del símbolo ($\dot{a}$ en lugar de $a$); el alfabeto sigue siendo finito.
 
-Para simular un paso de $M$, $S$ barre su cinta de izquierda a derecha y anota en su estado los $k$ símbolos punteados (caben, porque $k$ y $|\Gamma|$ son constantes); consulta $\delta$, y hace un segundo barrido que escribe los símbolos nuevos y mueve los puntos. Si un cabezal se sale de su zona, $S$ **corre** el resto una celda para hacer sitio. Tras $t$ pasos de $M$ cada cinta tiene a lo más $t$ celdas escritas, así que la cinta de $S$ mide $O(t)$, cada barrido cuesta $O(t)$ y cada paso simulado exige un número constante de barridos: en total $O(t^2)$. $\blacksquare$
+Para simular un paso de $M$, $S$ barre su cinta de izquierda a derecha y anota en su estado los $k$ símbolos punteados (caben, porque $k$ y $|\Gamma|$ son constantes); consulta $\delta$, y hace un segundo barrido que escribe los símbolos nuevos y mueve los puntos. Si un cabezal se sale de su zona, $S$ **corre** el resto una celda para hacer sitio. Tras $t$ pasos de $M$ cada cinta tiene a lo más $t$ celdas escritas, así que la cinta de $S$ mide $O(t)$, cada barrido cuesta $O(t)$ y cada paso simulado exige un número constante de barridos: en total $O(t^2)$.
 
 ∎
 
@@ -367,7 +367,7 @@ Una **máquina de Turing no determinista** (*nondeterministic Turing machine*, *
 
 La MT determinista $D$ de tres cintas guarda $w$ en la primera, simula en la segunda y lleva una dirección en la tercera. Con la dirección $\varepsilon$ en la cinta 3, $D$ repite: (1) copia $w$ en la cinta 2 y simula a $N$ eligiendo, en cada paso, la opción que dice la dirección (si la dirección se acaba o la opción no existe, va a 3); (2) si la simulación llega a $q_{\text{acepta}}$, **acepta**; (3) cambia la dirección por la siguiente, en orden de largo y luego alfabético, y vuelve a (1).
 
-Si $N$ acepta $w$, hay una dirección de largo $\ell$ que llega a $q_{\text{acepta}}$, y $D$ la alcanza tras revisar a lo más $b^{\ell+1}$ direcciones: acepta. Si $N$ no acepta, ninguna dirección acepta y $D$ no acepta. Por el teorema [Teorema 8.4](https://aaramirez.github.io/teoria-de-la-computacion/08-maquinas-de-turing.html#c8-multicinta), $D$ tiene una equivalente de una cinta. $\blacksquare$
+Si $N$ acepta $w$, hay una dirección de largo $\ell$ que llega a $q_{\text{acepta}}$, y $D$ la alcanza tras revisar a lo más $b^{\ell+1}$ direcciones: acepta. Si $N$ no acepta, ninguna dirección acepta y $D$ no acepta. Por el teorema [Teorema 8.4](https://aaramirez.github.io/teoria-de-la-computacion/08-maquinas-de-turing.html#c8-multicinta), $D$ tiene una equivalente de una cinta.
 
 ∎
 
@@ -400,7 +400,7 @@ $U$ empieza validando que la entrada tenga la forma $\langle M, w \rangle$, copi
 3. **Busca** en la cinta 1, de regla en regla, una cuyo estado y símbolo de entrada coincidan con los de las cintas 3 y 2. Si no hay ninguna, rechaza.
 4. Con la regla encontrada: escribe en la cinta 2 el símbolo nuevo, mueve el cabezal de la cinta 2 en el sentido indicado y copia en la cinta 3 el código del estado nuevo. Vuelve al paso 1.
 
-Cada vuelta del ciclo hace exactamente lo que $M$ hace en un paso, así que, por inducción en el número de pasos, después de $t$ vueltas las cintas 2 y 3 contienen la cinta y el estado de $M$ después de $t$ pasos. Por eso $U$ acepta, rechaza o se cuelga exactamente cuando $M$ lo hace. $\blacksquare$
+Cada vuelta del ciclo hace exactamente lo que $M$ hace en un paso, así que, por inducción en el número de pasos, después de $t$ vueltas las cintas 2 y 3 contienen la cinta y el estado de $M$ después de $t$ pasos. Por eso $U$ acepta, rechaza o se cuelga exactamente cuando $M$ lo hace.
 
 ∎
 

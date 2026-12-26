@@ -31,7 +31,7 @@ El tiempo y el espacio se acotan mutuamente en una dirección fácil, $\text{TIM
 
 **Teorema 13.2** (el espacio acota el tiempo). Si $f(n) \ge \log n$, entonces $\text{NSPACE}(f(n)) \subseteq \text{TIME}(2^{O(f(n))})$. En particular, $\text{SPACE}(f(n)) \subseteq \text{TIME}(2^{O(f(n))})$.
 
-**Demostración · [Teorema 13.2](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-config).** Sea $N$ una MT no determinista de espacio $f(n)$, con $q$ estados y $g$ símbolos de cinta. Una **configuración** (*configuration*, capítulo 8) sobre una entrada de largo $n$ queda fijada por el estado, la posición en la entrada ($n$ opciones), la posición en la cinta de trabajo ($f(n)$) y el contenido de sus $f(n)$ casillas ($g^{f(n)}$). Hay a lo sumo $q \cdot n \cdot f(n) \cdot g^{f(n)} = 2^{O(f(n))}$ configuraciones, porque $n \le 2^{f(n)}$. El **grafo de configuraciones** (*configuration graph*) tiene un nodo por configuración y una flecha de $c$ a $c'$ si $N$ pasa de $c$ a $c'$ en un paso. $N$ acepta $w$ si y solo si en ese grafo hay un camino de la configuración inicial a una aceptadora, y una búsqueda en anchura lo decide en tiempo polinomial en el número de nodos, es decir, $2^{O(f(n))}$. Si $N$ es determinista, el grafo es un solo camino, y una máquina que se detiene no repite ninguna configuración (si lo hiciera, estaría en un ciclo): da a lo sumo ese número de pasos. $\blacksquare$
+**Demostración · [Teorema 13.2](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-config).** Sea $N$ una MT no determinista de espacio $f(n)$, con $q$ estados y $g$ símbolos de cinta. Una **configuración** (*configuration*, capítulo 8) sobre una entrada de largo $n$ queda fijada por el estado, la posición en la entrada ($n$ opciones), la posición en la cinta de trabajo ($f(n)$) y el contenido de sus $f(n)$ casillas ($g^{f(n)}$). Hay a lo sumo $q \cdot n \cdot f(n) \cdot g^{f(n)} = 2^{O(f(n))}$ configuraciones, porque $n \le 2^{f(n)}$. El **grafo de configuraciones** (*configuration graph*) tiene un nodo por configuración y una flecha de $c$ a $c'$ si $N$ pasa de $c$ a $c'$ en un paso. $N$ acepta $w$ si y solo si en ese grafo hay un camino de la configuración inicial a una aceptadora, y una búsqueda en anchura lo decide en tiempo polinomial en el número de nodos, es decir, $2^{O(f(n))}$. Si $N$ es determinista, el grafo es un solo camino, y una máquina que se detiene no repite ninguna configuración (si lo hiciera, estaría en un ciclo): da a lo sumo ese número de pasos.
 
 ∎
 
@@ -45,7 +45,7 @@ PSPACE es *polynomial space* (espacio polinomial), NPSPACE su versión no determ
 
 **Teorema 13.4** (la cadena básica). $\text{P} \subseteq \text{NP} \subseteq \text{PSPACE} \subseteq \text{EXPTIME}$.
 
-**Demostración · [Teorema 13.4](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-cadena).** $\text{P} \subseteq \text{NP}$ es del capítulo 11. Para $\text{NP} \subseteq \text{PSPACE}$, sea $N$ una MT no determinista de tiempo $n^k$. Una máquina determinista recorre las ramas una por una: escribe la lista de elecciones de una rama ($n^k$ símbolos), simula $N$ con esa lista y, si no acepta, borra todo y pasa a la siguiente. Usa $O(n^k)$ casillas, porque cada rama reutiliza el espacio de la anterior. Por último, $\text{PSPACE} \subseteq \text{EXPTIME}$ es el teorema [Teorema 13.2](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-config) con $f(n) = n^k$. $\blacksquare$
+**Demostración · [Teorema 13.4](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-cadena).** $\text{P} \subseteq \text{NP}$ es del capítulo 11. Para $\text{NP} \subseteq \text{PSPACE}$, sea $N$ una MT no determinista de tiempo $n^k$. Una máquina determinista recorre las ramas una por una: escribe la lista de elecciones de una rama ($n^k$ símbolos), simula $N$ con esa lista y, si no acepta, borra todo y pasa a la siguiente. Usa $O(n^k)$ casillas, porque cada rama reutiliza el espacio de la anterior. Por último, $\text{PSPACE} \subseteq \text{EXPTIME}$ es el teorema [Teorema 13.2](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-config) con $f(n) = n^k$.
 
 ∎
 
@@ -59,7 +59,7 @@ Falta una pregunta: ¿ayuda el no determinismo en espacio? En tiempo, simularlo 
 2. Si no, para cada configuración $c_m$ (todas las que caben en $d f(n)$ casillas): si CANYIELD$(c_1, c_m, \lceil t/2 \rceil)$ **y** CANYIELD$(c_m, c_2, \lceil t/2 \rceil)$, responde sí.
 3. Responde no.
 
-Es correcto porque un camino de a lo sumo $t$ pasos pasa por una configuración del medio, a lo sumo $t/2$ pasos de cada extremo (inducción en $t$). La máquina determinista $M$ calcula CANYIELD$(c_i, c_a, 2^{d f(n)})$. **Espacio.** Cada nivel de la recursión guarda $c_1$, $c_2$, $t$ y $c_m$: $O(f(n))$ casillas. El valor $t$ se divide a la mitad en cada nivel, así que hay $\log_2 2^{d f(n)} = d f(n)$ niveles. Y la segunda llamada reutiliza el espacio de la primera, porque nunca hay más de una rama activa. En total, $O(f(n)) \cdot d f(n) = O(f(n)^2)$. $\blacksquare$
+Es correcto porque un camino de a lo sumo $t$ pasos pasa por una configuración del medio, a lo sumo $t/2$ pasos de cada extremo (inducción en $t$). La máquina determinista $M$ calcula CANYIELD$(c_i, c_a, 2^{d f(n)})$. **Espacio.** Cada nivel de la recursión guarda $c_1$, $c_2$, $t$ y $c_m$: $O(f(n))$ casillas. El valor $t$ se divide a la mitad en cada nivel, así que hay $\log_2 2^{d f(n)} = d f(n)$ niveles. Y la segunda llamada reutiliza el espacio de la primera, porque nunca hay más de una rama activa. En total, $O(f(n)) \cdot d f(n) = O(f(n)^2)$.
 
 ∎
 
@@ -149,7 +149,7 @@ $$
 \varphi_{c_1, c_2, t} = \exists m\ \forall c_3\, \forall c_4\ \Big[ \big( (c_3 = c_1 \land c_4 = m) \lor (c_3 = m \land c_4 = c_2) \big) \to \varphi_{c_3, c_4, t/2} \Big].\tag{13.1}
 $$
 
-La fórmula [(13.1)](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#eq:c13-tqbf) pide que $\varphi_{c_3, c_4, t/2}$ valga para las parejas $(c_1, m)$ y $(m, c_2)$. Su tamaño es el de $\varphi_{t/2}$ más $O(n^k)$, así que con $d n^k$ niveles el total es $O(n^{2k})$, y la construcción es polinomial. Como $A \to \forall x\, B$ equivale a $\forall x\, (A \to B)$ si $x$ no aparece en $A$, los cuantificadores se sacan al frente. La fórmula $\varphi_{c_{\text{ini}}, c_{\text{acepta}}, 2^{d n^k}}$ es verdadera si y solo si $M$ acepta $w$. $\blacksquare$
+La fórmula [(13.1)](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#eq:c13-tqbf) pide que $\varphi_{c_3, c_4, t/2}$ valga para las parejas $(c_1, m)$ y $(m, c_2)$. Su tamaño es el de $\varphi_{t/2}$ más $O(n^k)$, así que con $d n^k$ niveles el total es $O(n^{2k})$, y la construcción es polinomial. Como $A \to \forall x\, B$ equivale a $\forall x\, (A \to B)$ si $x$ no aparece en $A$, los cuantificadores se sacan al frente. La fórmula $\varphi_{c_{\text{ini}}, c_{\text{acepta}}, 2^{d n^k}}$ es verdadera si y solo si $M$ acepta $w$.
 
 ∎
 
@@ -241,7 +241,7 @@ Una **reducción en espacio logarítmico** (*logspace reduction*) $A \le_L B$ es
 
 **Teorema 13.9** (CAMINO es NL-completo). $\text{CAMINO} \in \text{NL}$, y todo $A \in \text{NL}$ cumple $A \le_L \text{CAMINO}$.
 
-**Demostración · [Teorema 13.9](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-path).** Falta la segunda parte. Sea $N$ una MT no determinista que decide $A$ en espacio $c \log n$, y sea $w$ una entrada. La reducción escribe el grafo de configuraciones de $N$ sobre $w$: un nodo por configuración (cada una cabe en $O(\log n)$ casillas), una flecha de $c$ a $c'$ si $N$ pasa de una a otra en un paso, y como $s$ y $t$ las configuraciones inicial y aceptadora. Para escribir las flechas recorre todas las parejas $(c, c')$ con dos contadores de $O(\log n)$ casillas y comprueba cada una mirando la tabla de $N$ y la entrada. Entonces $w \in A$ si y solo si hay un camino de $s$ a $t$. $\blacksquare$
+**Demostración · [Teorema 13.9](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-path).** Falta la segunda parte. Sea $N$ una MT no determinista que decide $A$ en espacio $c \log n$, y sea $w$ una entrada. La reducción escribe el grafo de configuraciones de $N$ sobre $w$: un nodo por configuración (cada una cabe en $O(\log n)$ casillas), una flecha de $c$ a $c'$ si $N$ pasa de una a otra en un paso, y como $s$ y $t$ las configuraciones inicial y aceptadora. Para escribir las flechas recorre todas las parejas $(c, c')$ con dos contadores de $O(\log n)$ casillas y comprueba cada una mirando la tabla de $N$ y la entrada. Entonces $w \in A$ si y solo si hay un camino de $s$ a $t$.
 
 ∎
 
@@ -253,7 +253,7 @@ En tiempo, nadie sabe si NP es igual a coNP (capítulo 11). En espacio logarítm
 
 Sea $R_i$ el conjunto de nodos alcanzables desde $s$ en a lo sumo $i$ pasos, y $c_i = |R_i|$. Se certifica $v \in R_i$ adivinando un camino de a lo sumo $i$ pasos, con $O(\log n)$ bits. **De $c_i$ a $c_{i+1}$.** Para cada nodo $v$, la máquina recorre todos los nodos $u$ y adivina si $u \in R_i$; si dice que sí, lo certifica (si falla, la rama muere) y suma 1 a una cuenta; si además $u = v$ o hay flecha $u \to v$, anota que $v \in R_{i+1}$. Al terminar, si la cuenta no es $c_i$, **la rama rechaza**: se saltó a algún nodo de $R_i$. Si es $c_i$, vio todos y sabe con certeza si $v \in R_{i+1}$. Contando los $v$ que cumplen, obtiene $c_{i+1}$ con solo $O(\log n)$ casillas.
 
-Desde $c_0 = 1$ se llega a $c = c_{n-1}$, el número de alcanzables. Para decidir que $t$ **no** es alcanzable, recorre todos los nodos certificando los alcanzables, comprueba que contó exactamente $c$ y que ninguno es $t$, y acepta. Si $t$ no es alcanzable, la rama que adivina bien acepta. Si lo es, toda rama que cuente $c$ certificados incluye a $t$ (hay exactamente $c$ alcanzables): ninguna acepta. $\blacksquare$
+Desde $c_0 = 1$ se llega a $c = c_{n-1}$, el número de alcanzables. Para decidir que $t$ **no** es alcanzable, recorre todos los nodos certificando los alcanzables, comprueba que contó exactamente $c$ y que ninguno es $t$, y acepta. Si $t$ no es alcanzable, la rama que adivina bien acepta. Si lo es, toda rama que cuente $c$ certificados incluye a $t$ (hay exactamente $c$ alcanzables): ninguna acepta.
 
 ∎
 
@@ -267,7 +267,7 @@ Hasta aquí todas las clases se pueden confundir. Los **teoremas de jerarquía**
 
 **Demostración · [Teorema 13.11](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-jer-espacio).** Diagonalizamos, como en el capítulo 9. Sea $D$ la máquina que, con entrada $w$ de largo $n$: (1) marca $f(n)$ casillas y rechaza si intenta usar más; (2) si $w$ no es de la forma $\langle M \rangle 1 0^*$ (una máquina, un 1 y ceros), rechaza; (3) simula $M$ sobre $w$ con un contador de $f(n)$ casillas y rechaza si pasan más de $2^{f(n)}$ pasos; (4) si $M$ acepta, rechaza; si $M$ rechaza, acepta: hace lo **contrario**. $D$ usa $O(f(n))$ casillas, así que $L(D) \in \text{SPACE}(f(n))$.
 
-Supongamos que alguna $M$ decide $L(D)$ en espacio $g(n) = o(f(n))$. Simular $M$ cuesta a $D$ un factor constante $c$ (depende solo de $M$), y $M$ se detiene en a lo sumo $2^{O(g(n))}$ pasos. Como $g = o(f)$, para $n$ grande $c \cdot g(n) < f(n)$ y $2^{O(g(n))} < 2^{f(n)}$. Con $w = \langle M \rangle 1 0^k$ de ese largo (hay infinitos, por los ceros de relleno), la simulación termina dentro de los límites y $D(w)$ hace lo contrario de $M(w)$: $M$ no decide $L(D)$. Contradicción. $\blacksquare$
+Supongamos que alguna $M$ decide $L(D)$ en espacio $g(n) = o(f(n))$. Simular $M$ cuesta a $D$ un factor constante $c$ (depende solo de $M$), y $M$ se detiene en a lo sumo $2^{O(g(n))}$ pasos. Como $g = o(f)$, para $n$ grande $c \cdot g(n) < f(n)$ y $2^{O(g(n))} < 2^{f(n)}$. Con $w = \langle M \rangle 1 0^k$ de ese largo (hay infinitos, por los ceros de relleno), la simulación termina dentro de los límites y $D(w)$ hace lo contrario de $M(w)$: $M$ no decide $L(D)$. Contradicción.
 
 ∎
 
@@ -298,7 +298,7 @@ Una **MT probabilística** (*probabilistic TM*) es una no determinista en la que
 
 **Teorema 13.13** (amplificación). La **amplificación** (*amplification*): repetir $M$ $k$ veces de forma independiente y responder con la mayoría reduce el error a $e^{-k/18}$ o menos. Con $k = 18\, p(n) \ln 2$ el error es a lo sumo $2^{-p(n)}$.
 
-**Demostración · [Teorema 13.13](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-ampl).** La mayoría se equivoca solo si al menos $k/2$ corridas se equivocan, y cada una lo hace con probabilidad a lo sumo $1/3$. La frecuencia de error tendría que pasar de $1/3$ a $1/2$, un exceso de $1/6$. La desigualdad de Hoeffding acota esa probabilidad por $e^{-2k(1/6)^2} = e^{-k/18}$. Para que valga a lo sumo $2^{-p(n)}$ basta $k/18 \ge p(n) \ln 2$. $\blacksquare$
+**Demostración · [Teorema 13.13](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-ampl).** La mayoría se equivoca solo si al menos $k/2$ corridas se equivocan, y cada una lo hace con probabilidad a lo sumo $1/3$. La frecuencia de error tendría que pasar de $1/3$ a $1/2$, un exceso de $1/6$. La desigualdad de Hoeffding acota esa probabilidad por $e^{-2k(1/6)^2} = e^{-k/18}$. Para que valga a lo sumo $2^{-p(n)}$ basta $k/18 \ge p(n) \ln 2$.
 
 ∎
 
@@ -412,7 +412,7 @@ Multiplicar $1009 \times 1013$ da $1.022.117$ al instante. Deshacerlo a mano exi
 
 **Teorema 13.15** (un solo sentido exige P ≠ NP). Si $\text{P} = \text{NP}$, no existen funciones de un solo sentido.
 
-**Demostración · [Teorema 13.15](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-owf).** Sea $f$ calculable en tiempo polinomial y que conserva el largo, y sea $B = \{\langle y, u \rangle : \exists x \text{ con prefijo } u \text{ tal que } f(x) = y\}$. $B \in \text{NP}$: el certificado es $x$, y se verifica calculando $f(x)$. Si $\text{P} = \text{NP}$, hay un algoritmo determinista polinomial $D$ para $B$. Para invertir $y = f(x_0)$: se empieza con $u = \varepsilon$ y, para $i = 1, \ldots, n$, se pone $u := u0$ si $D$ acepta $\langle y, u0 \rangle$, y $u := u1$ si no. El invariante es «existe $x$ con prefijo $u$ y $f(x) = y$»: vale al inicio porque $y$ está en la imagen, y se conserva en cada paso, porque si ningún $x$ empieza con $u0$, alguno empieza con $u1$. Al final, $f(u) = y$. Son $n$ llamadas a $D$, y el algoritmo invierte $f$ con probabilidad 1. $\blacksquare$
+**Demostración · [Teorema 13.15](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-owf).** Sea $f$ calculable en tiempo polinomial y que conserva el largo, y sea $B = \{\langle y, u \rangle : \exists x \text{ con prefijo } u \text{ tal que } f(x) = y\}$. $B \in \text{NP}$: el certificado es $x$, y se verifica calculando $f(x)$. Si $\text{P} = \text{NP}$, hay un algoritmo determinista polinomial $D$ para $B$. Para invertir $y = f(x_0)$: se empieza con $u = \varepsilon$ y, para $i = 1, \ldots, n$, se pone $u := u0$ si $D$ acepta $\langle y, u0 \rangle$, y $u := u1$ si no. El invariante es «existe $x$ con prefijo $u$ y $f(x) = y$»: vale al inicio porque $y$ está en la imagen, y se conserva en cada paso, porque si ningún $x$ empieza con $u0$, alguno empieza con $u1$. Al final, $f(u) = y$. Son $n$ llamadas a $D$, y el algoritmo invierte $f$ con probabilidad 1.
 
 ∎
 

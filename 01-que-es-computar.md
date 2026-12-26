@@ -59,7 +59,7 @@ El reverso se define por recursión, que es la forma natural de hablar de cadena
 
 **Proposición 1.2** (el reverso de una concatenación). Para todas las cadenas $x$ e $y$: $|xy| = |x| + |y|$ y $(xy)^R = y^R x^R$.
 
-**Demostración · [Proposición 1.2](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-reverso).** Por inducción en $|y|$. Si $y = \varepsilon$, entonces $|xy| = |x| + 0$ y $(x\varepsilon)^R = x^R = \varepsilon\, x^R = y^R x^R$. Supongamos que vale para toda $y$ de largo $k$, y sea $y' = ya$ con $|y| = k$ y $a$ un símbolo. El largo crece en uno: $|xya| = |xy| + 1 = |x| + |y| + 1$. Para el reverso, por la definición, $(xya)^R = a\,(xy)^R$, que por la hipótesis inductiva es $a\,y^R x^R$; y como $(ya)^R = a\,y^R$, queda $(xya)^R = (ya)^R\, x^R$. $\blacksquare$
+**Demostración · [Proposición 1.2](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-reverso).** Por inducción en $|y|$. Si $y = \varepsilon$, entonces $|xy| = |x| + 0$ y $(x\varepsilon)^R = x^R = \varepsilon\, x^R = y^R x^R$. Supongamos que vale para toda $y$ de largo $k$, y sea $y' = ya$ con $|y| = k$ y $a$ un símbolo. El largo crece en uno: $|xya| = |xy| + 1 = |x| + |y| + 1$. Para el reverso, por la definición, $(xya)^R = a\,(xy)^R$, que por la hipótesis inductiva es $a\,y^R x^R$; y como $(ya)^R = a\,y^R$, queda $(xya)^R = (ya)^R\, x^R$.
 
 ∎
 
@@ -69,7 +69,7 @@ Hay un hecho sobre $\Sigma^*$ que usaremos al final del capítulo. Aunque es inf
 
 **Teorema 1.3** ($\Sigma^*$ es numerable). Para todo alfabeto $\Sigma$, el conjunto $\Sigma^*$ es infinito **numerable** (*countably infinite*): sus cadenas se pueden poner en una lista $w_1, w_2, w_3, \dots$ en la que cada una aparece en un lugar finito.
 
-**Demostración · [Teorema 1.3](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-sigma-numerable).** Sea $k = |\Sigma|$. Hay $k^n$ cadenas de largo $n$, un número finito. Antes de una cadena $w$ de largo $n$, en el orden canónico, solo pueden estar cadenas de largo a lo sumo $n$, que son $1 + k + \cdots + k^n$ en total: un número finito. Entonces $w$ ocupa un lugar finito, y la lista que recorre los largos $0, 1, 2, \dots$ la alcanza. Como $\Sigma$ no es vacío, hay cadenas de todo largo, y la lista es infinita. $\blacksquare$
+**Demostración · [Teorema 1.3](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-sigma-numerable).** Sea $k = |\Sigma|$. Hay $k^n$ cadenas de largo $n$, un número finito. Antes de una cadena $w$ de largo $n$, en el orden canónico, solo pueden estar cadenas de largo a lo sumo $n$, que son $1 + k + \cdots + k^n$ en total: un número finito. Entonces $w$ ocupa un lugar finito, y la lista que recorre los largos $0, 1, 2, \dots$ la alcanza. Como $\Sigma$ no es vacío, hay cadenas de todo largo, y la lista es infinita.
 
 ∎
 
@@ -119,7 +119,7 @@ $$
 D = \{\, w_i : w_i \notin L_i \,\}.\tag{1.1}
 $$
 
-$D$ es un lenguaje sobre $\Sigma$, porque es un subconjunto de $\Sigma^*$. Pero no está en la lista: si $D = L_k$ para algún $k$, preguntemos si $w_k \in D$. Por la definición [(1.1)](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#eq:c1-diagonal), $w_k \in D$ si y solo si $w_k \notin L_k$; y como $D = L_k$, también $w_k \in D$ si y solo si $w_k \in L_k$. Las dos cosas juntas dicen que $w_k \in L_k$ si y solo si $w_k \notin L_k$, una contradicción. Así que ninguna lista contiene a todos los lenguajes. $\blacksquare$
+$D$ es un lenguaje sobre $\Sigma$, porque es un subconjunto de $\Sigma^*$. Pero no está en la lista: si $D = L_k$ para algún $k$, preguntemos si $w_k \in D$. Por la definición [(1.1)](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#eq:c1-diagonal), $w_k \in D$ si y solo si $w_k \notin L_k$; y como $D = L_k$, también $w_k \in D$ si y solo si $w_k \in L_k$. Las dos cosas juntas dicen que $w_k \in L_k$ si y solo si $w_k \notin L_k$, una contradicción. Así que ninguna lista contiene a todos los lenguajes.
 
 ∎
 
@@ -139,7 +139,7 @@ Ahora juntamos las dos mitades. Los programas son numerables y los lenguajes no.
 
 **Teorema 1.7** (hay lenguajes que ninguna máquina reconoce). Para todo alfabeto $\Sigma$ y todo modelo de máquina cuyas máquinas se describen con cadenas finitas, hay lenguajes sobre $\Sigma$ que ninguna máquina del modelo reconoce.
 
-**Demostración · [Teorema 1.7](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-hay-mas).** Las descripciones de las máquinas son cadenas sobre un alfabeto finito $\Gamma$, y por el teorema [Teorema 1.3](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-sigma-numerable) se pueden poner en una lista $M_1, M_2, \dots$ (las cadenas que no describen ninguna máquina simplemente se saltan). Sea $L_i$ el lenguaje que reconoce $M_i$. Entonces $L_1, L_2, \dots$ es una lista de lenguajes, y por el teorema [Teorema 1.6](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-cantor) no contiene a todos. Cualquier lenguaje fuera de la lista es uno que ninguna máquina reconoce. $\blacksquare$
+**Demostración · [Teorema 1.7](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-hay-mas).** Las descripciones de las máquinas son cadenas sobre un alfabeto finito $\Gamma$, y por el teorema [Teorema 1.3](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-sigma-numerable) se pueden poner en una lista $M_1, M_2, \dots$ (las cadenas que no describen ninguna máquina simplemente se saltan). Sea $L_i$ el lenguaje que reconoce $M_i$. Entonces $L_1, L_2, \dots$ es una lista de lenguajes, y por el teorema [Teorema 1.6](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-cantor) no contiene a todos. Cualquier lenguaje fuera de la lista es uno que ninguna máquina reconoce.
 
 ∎
 

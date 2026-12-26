@@ -61,7 +61,7 @@ Una propiedad que usaremos todo el capítulo es que se puede cortar la lectura e
 
 **Lema 2.3** (lectura por partes). Para todo estado $q$ y todas las cadenas $x$ e $y$: $\hat\delta(q, xy) = \hat\delta(\hat\delta(q, x), y)$.
 
-**Demostración · [Lema 2.3](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-delta-concat).** Por inducción en $|y|$. Si $y = \varepsilon$, ambos lados valen $\hat\delta(q, x)$, por la primera igualdad de [(2.1)](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#eq:c2-delta-hat). Si vale para $y$ y tomamos $ya$ con $a$ un símbolo, por la segunda igualdad $\hat\delta(q, xya) = \delta(\hat\delta(q, xy), a)$, que por la hipótesis inductiva es $\delta(\hat\delta(\hat\delta(q,x), y), a)$, y eso es $\hat\delta(\hat\delta(q,x), ya)$ por la misma igualdad. $\blacksquare$
+**Demostración · [Lema 2.3](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-delta-concat).** Por inducción en $|y|$. Si $y = \varepsilon$, ambos lados valen $\hat\delta(q, x)$, por la primera igualdad de [(2.1)](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#eq:c2-delta-hat). Si vale para $y$ y tomamos $ya$ con $a$ un símbolo, por la segunda igualdad $\hat\delta(q, xya) = \delta(\hat\delta(q, xy), a)$, que por la hipótesis inductiva es $\delta(\hat\delta(\hat\delta(q,x), y), a)$, y eso es $\hat\delta(\hat\delta(q,x), ya)$ por la misma igualdad.
 
 ∎
 
@@ -95,7 +95,7 @@ Falta lo más importante: demostrar que la máquina hace lo que decimos. Un dibu
 
 **Teorema 2.4** (el AFD de DIV3 es correcto). Sea $M$ el AFD de la tabla anterior. Para toda cadena binaria $w$ se cumple $\hat\delta(q_0, w) = q_{v(w) \bmod 3}$, donde $v(w)$ es el valor de $w$ en binario ($v(\varepsilon) = 0$). En consecuencia, $L(M) = \text{DIV3}$.
 
-**Demostración · [Teorema 2.4](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-div3).** Por inducción en $|w|$. Si $w = \varepsilon$: $\hat\delta(q_0, \varepsilon) = q_0 = q_{0 \bmod 3}$. Supongamos que vale para $w$ y sea $b$ un bit. Como $v(wb) = 2\,v(w) + b$, por [(2.2)](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#eq:c2-resto) su resto es $(2\,r + b) \bmod 3$ con $r = v(w) \bmod 3$. Por la definición de $\hat\delta$ y la hipótesis inductiva, $\hat\delta(q_0, wb) = \delta(\hat\delta(q_0, w), b) = \delta(q_r, b) = q_{(2r + b) \bmod 3}$, que es $q_{v(wb) \bmod 3}$. Para el lenguaje: $M$ acepta $w$ si y solo si $\hat\delta(q_0, w) = q_0$, es decir, si y solo si $v(w) \bmod 3 = 0$. $\blacksquare$
+**Demostración · [Teorema 2.4](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-div3).** Por inducción en $|w|$. Si $w = \varepsilon$: $\hat\delta(q_0, \varepsilon) = q_0 = q_{0 \bmod 3}$. Supongamos que vale para $w$ y sea $b$ un bit. Como $v(wb) = 2\,v(w) + b$, por [(2.2)](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#eq:c2-resto) su resto es $(2\,r + b) \bmod 3$ con $r = v(w) \bmod 3$. Por la definición de $\hat\delta$ y la hipótesis inductiva, $\hat\delta(q_0, wb) = \delta(\hat\delta(q_0, w), b) = \delta(q_r, b) = q_{(2r + b) \bmod 3}$, que es $q_{v(wb) \bmod 3}$. Para el lenguaje: $M$ acepta $w$ si y solo si $\hat\delta(q_0, w) = q_0$, es decir, si y solo si $v(w) \bmod 3 = 0$.
 
 ∎
 
@@ -247,7 +247,7 @@ Hasta aquí, tres lenguajes regulares: DIV3, las cadenas que terminan en 01 y lo
 
 **Proposición 2.6** (los lenguajes finitos son regulares). Todo lenguaje finito $L$ es regular.
 
-**Demostración · [Proposición 2.6](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-finito).** Sea $P$ el conjunto de los prefijos de las cadenas de $L$ (incluida $\varepsilon$), que es finito. Definimos el AFD con estados $P \cup \{\bot\}$, inicial $\varepsilon$, finales $L$, y transiciones $\delta(u, a) = ua$ si $ua \in P$ y $\delta(u, a) = \bot$ en otro caso, con $\delta(\bot, a) = \bot$. Por inducción en $|w|$ se tiene $\hat\delta(\varepsilon, w) = w$ si $w \in P$ y $\bot$ si no. Así que la máquina termina en un final exactamente cuando $w \in L$. $\blacksquare$
+**Demostración · [Proposición 2.6](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-finito).** Sea $P$ el conjunto de los prefijos de las cadenas de $L$ (incluida $\varepsilon$), que es finito. Definimos el AFD con estados $P \cup \{\bot\}$, inicial $\varepsilon$, finales $L$, y transiciones $\delta(u, a) = ua$ si $ua \in P$ y $\delta(u, a) = \bot$ en otro caso, con $\delta(\bot, a) = \bot$. Por inducción en $|w|$ se tiene $\hat\delta(\varepsilon, w) = w$ si $w \in P$ y $\bot$ si no. Así que la máquina termina en un final exactamente cuando $w \in L$.
 
 ∎
 
@@ -277,7 +277,7 @@ y los finales $F_\cap = F_1 \times F_2$ para la intersección, o $F_\cup = (F_1 
 
 **Teorema 2.8** (corrección de la construcción producto). Con $F = F_\cap$, $L(M) = L(M_1) \cap L(M_2)$; con $F = F_\cup$, $L(M) = L(M_1) \cup L(M_2)$.
 
-**Demostración · [Teorema 2.8](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-producto).** Primero, por inducción en $|w|$, se tiene $\hat\delta\bigl((p, r), w\bigr) = \bigl(\hat\delta_1(p, w),\ \hat\delta_2(r, w)\bigr)$: para $w = \varepsilon$ ambos lados son $(p, r)$; y si vale para $w$, entonces para $wa$ el lado izquierdo es $\delta\bigl(\hat\delta((p,r), w), a\bigr) = \bigl(\delta_1(\hat\delta_1(p, w), a),\ \delta_2(\hat\delta_2(r, w), a)\bigr)$, que es el lado derecho. Ahora, $w \in L(M)$ si y solo si $\bigl(\hat\delta_1(p_0, w), \hat\delta_2(r_0, w)\bigr) \in F$. Con $F_\cap$ eso dice que $\hat\delta_1(p_0, w) \in F_1$ **y** $\hat\delta_2(r_0, w) \in F_2$, o sea $w \in L(M_1) \cap L(M_2)$. Con $F_\cup$ dice que alguna de las dos cosas ocurre, o sea $w \in L(M_1) \cup L(M_2)$. $\blacksquare$
+**Demostración · [Teorema 2.8](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-producto).** Primero, por inducción en $|w|$, se tiene $\hat\delta\bigl((p, r), w\bigr) = \bigl(\hat\delta_1(p, w),\ \hat\delta_2(r, w)\bigr)$: para $w = \varepsilon$ ambos lados son $(p, r)$; y si vale para $w$, entonces para $wa$ el lado izquierdo es $\delta\bigl(\hat\delta((p,r), w), a\bigr) = \bigl(\delta_1(\hat\delta_1(p, w), a),\ \delta_2(\hat\delta_2(r, w), a)\bigr)$, que es el lado derecho. Ahora, $w \in L(M)$ si y solo si $\bigl(\hat\delta_1(p_0, w), \hat\delta_2(r_0, w)\bigr) \in F$. Con $F_\cap$ eso dice que $\hat\delta_1(p_0, w) \in F_1$ **y** $\hat\delta_2(r_0, w) \in F_2$, o sea $w \in L(M_1) \cap L(M_2)$. Con $F_\cup$ dice que alguna de las dos cosas ocurre, o sea $w \in L(M_1) \cup L(M_2)$.
 
 ∎
 
@@ -293,7 +293,7 @@ El complemento es todavía más simple: para aceptar lo que la máquina rechazab
 
 **Teorema 2.9** (el complemento de un lenguaje regular es regular). Si $M = (Q, \Sigma, \delta, q_0, F)$ es un AFD, entonces $M' = (Q, \Sigma, \delta, q_0, Q \setminus F)$ cumple $L(M') = \Sigma^* \setminus L(M)$.
 
-**Demostración · [Teorema 2.9](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-complemento).** $M$ y $M'$ tienen la misma $\delta$, así que $\hat\delta(q_0, w)$ es el mismo estado en las dos. Como $\delta$ es una función total, ese estado existe y es único para toda $w$. Entonces $w \in L(M')$ si y solo si $\hat\delta(q_0, w) \in Q \setminus F$, es decir, si y solo si $\hat\delta(q_0, w) \notin F$, es decir, si y solo si $w \notin L(M)$. $\blacksquare$
+**Demostración · [Teorema 2.9](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-complemento).** $M$ y $M'$ tienen la misma $\delta$, así que $\hat\delta(q_0, w)$ es el mismo estado en las dos. Como $\delta$ es una función total, ese estado existe y es único para toda $w$. Entonces $w \in L(M')$ si y solo si $\hat\delta(q_0, w) \in Q \setminus F$, es decir, si y solo si $\hat\delta(q_0, w) \notin F$, es decir, si y solo si $w \notin L(M)$.
 
 ∎
 

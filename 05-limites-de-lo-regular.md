@@ -31,7 +31,7 @@ Así, `(())()` y `()()()` están en $\text{PAREN}$; `(()` y `())(` no. Un compil
 
 **Demostración · [Teorema 5.2](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-paren).** Supongamos que un AFD $M$ con $p$ estados reconoce $\text{PAREN}$. Consideremos las $p + 1$ cadenas $\varepsilon, (, ((, \dots, (^p$ (cero, una, dos, … $p$ aperturas). Cada una lleva a $M$, desde su estado inicial $q_0$, a algún estado, y hay solo $p$ estados. Por el **principio del palomar** (*pigeonhole principle*, que se estudia en [Matemáticas discretas](https://aaramirez.github.io/matematicas-discretas/03-palomar-e-inclusion-exclusion.html)), dos de esas cadenas, $(^i$ y $(^j$ con $i < j$, llevan a $M$ al mismo estado $q$.
 
-La cadena $(^i )^i$ está en $\text{PAREN}$, así que $M$ la acepta: partiendo de $q$, leer $)^i$ lleva a un estado final. Pero $(^j$ también deja a $M$ en $q$, así que leer $(^j )^i$ lleva a $M$ exactamente al mismo estado final, y $M$ la acepta. Esa cadena tiene $j$ aperturas y solo $i < j$ cierres: no está en $\text{PAREN}$. Contradicción. $\blacksquare$
+La cadena $(^i )^i$ está en $\text{PAREN}$, así que $M$ la acepta: partiendo de $q$, leer $)^i$ lleva a un estado final. Pero $(^j$ también deja a $M$ en $q$, así que leer $(^j )^i$ lleva a $M$ exactamente al mismo estado final, y $M$ la acepta. Esa cadena tiene $j$ aperturas y solo $i < j$ cierres: no está en $\text{PAREN}$. Contradicción.
 
 ∎
 
@@ -70,7 +70,7 @@ Lo demostraron en 1961 Bar-Hillel, Perles y Shamir.
 
 Miremos los primeros $p + 1$: $r_0, r_1, \dots, r_p$. Como $M$ tiene solo $p$ estados, el palomar dice que hay dos iguales: $r_a = r_b$ con $0 \le a < b \le p$. Definimos $x = s_1 \cdots s_a$, $y = s_{a+1} \cdots s_b$ y $z = s_{b+1} \cdots s_n$. Entonces $|y| = b - a \ge 1$ y $|xy| = b \le p$.
 
-Leer $x$ lleva a $M$ a $r_a$. Leer $y$ desde $r_a$ lleva a $r_b = r_a$: es un bucle. Por eso, leer $y^i$ desde $r_a$, para cualquier $i \ge 0$, deja a $M$ otra vez en $r_a$. Y desde $r_a = r_b$, leer $z$ lleva a $r_n \in F$, como en la corrida original. Entonces $x y^i z$ termina en $r_n$, que es final, y está en $L$. $\blacksquare$
+Leer $x$ lleva a $M$ a $r_a$. Leer $y$ desde $r_a$ lleva a $r_b = r_a$: es un bucle. Por eso, leer $y^i$ desde $r_a$, para cualquier $i \ge 0$, deja a $M$ otra vez en $r_a$. Y desde $r_a = r_b$, leer $z$ lleva a $r_n \in F$, como en la corrida original. Entonces $x y^i z$ termina en $r_n$, que es final, y está en $L$.
 
 ∎
 
@@ -87,7 +87,7 @@ Si tienes una estrategia que gana contra toda elección del adversario, $L$ no e
 
 **Teorema 5.5** ($a^n b^n$ no es regular). El lenguaje $L = \{a^n b^n : n \ge 0\}$ no es regular.
 
-**Demostración · [Teorema 5.5](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-anbn).** El adversario elige $p$. Elegimos $s = a^p b^p \in L$, que mide $2p \ge p$. Sea $s = xyz$ una partición con $|xy| \le p$ y $|y| \ge 1$. Como $xy$ cabe dentro de las primeras $p$ letras, y todas son $a$, resulta $y = a^k$ con $k \ge 1$. Elegimos $i = 2$: $x y^2 z = a^{p+k} b^p$ tiene $p + k$ letras $a$ y $p$ letras $b$, con $k \ge 1$, así que no está en $L$. Ganamos contra toda partición. $\blacksquare$
+**Demostración · [Teorema 5.5](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-anbn).** El adversario elige $p$. Elegimos $s = a^p b^p \in L$, que mide $2p \ge p$. Sea $s = xyz$ una partición con $|xy| \le p$ y $|y| \ge 1$. Como $xy$ cabe dentro de las primeras $p$ letras, y todas son $a$, resulta $y = a^k$ con $k \ge 1$. Elegimos $i = 2$: $x y^2 z = a^{p+k} b^p$ tiene $p + k$ letras $a$ y $p$ letras $b$, con $k \ge 1$, así que no está en $L$. Ganamos contra toda partición.
 
 ∎
 
@@ -202,7 +202,7 @@ La relación $\equiv_L$ es reflexiva, simétrica y transitiva (cada propiedad se
 
 ($\Leftarrow$) Supongamos que $\equiv_L$ tiene un número finito de clases. Construimos el AFD $M_L = (Q_L, \Sigma, \delta_L, q_L, F_L)$ con estados las clases, $Q_L = \{[x] : x \in \Sigma^*\}$; inicio $q_L = [\varepsilon]$; $\delta_L([x], a) = [xa]$; finales $F_L = \{[x] : x \in L\}$. La función $\delta_L$ está bien definida porque $\equiv_L$ es una congruencia por la derecha, y $F_L$ lo está porque las cadenas de una misma clase están todas en $L$ o todas fuera. Por inducción en $|w|$, $\delta_L^*([\varepsilon], w) = [w]$. Entonces $M_L$ acepta $w$ si y solo si $[w] \in F_L$, es decir, si y solo si $w \in L$. Así $L$ es regular.
 
-(Mínimo.) Sea $M$ un AFD para $L$ sin estados inaccesibles. Por el primer párrafo, las cadenas que alcanzan un estado $q$ están en una clase $f(q)$, y $f$ es sobreyectiva, así que $|Q| \ge |Q_L|$. Si son iguales, $f$ es biyectiva y respeta transiciones, inicio y finales ($f(\delta(q, a)) = [xa] = \delta_L(f(q), a)$): $M$ es $M_L$ con otros nombres. $\blacksquare$
+(Mínimo.) Sea $M$ un AFD para $L$ sin estados inaccesibles. Por el primer párrafo, las cadenas que alcanzan un estado $q$ están en una clase $f(q)$, y $f$ es sobreyectiva, así que $|Q| \ge |Q_L|$. Si son iguales, $f$ es biyectiva y respeta transiciones, inicio y finales ($f(\delta(q, a)) = [xa] = \delta_L(f(q), a)$): $M$ es $M_L$ con otros nombres.
 
 ∎
 
@@ -236,7 +236,7 @@ Los pares que quedan sin marcar son los equivalentes.
 
 **Teorema 5.9** (corrección del marcado). Un par $\{p, q\}$ se marca en la ronda $k$ si y solo si la cadena más corta que lo distingue tiene largo $k$. En particular, al terminar, los pares sin marcar son exactamente los equivalentes.
 
-**Demostración · [Teorema 5.9](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-marcado).** Por inducción en $k$. Con $k = 0$: $\varepsilon$ distingue a $p$ de $q$ exactamente cuando uno es final y el otro no. Para $k > 0$: si la cadena más corta que distingue a $p$ de $q$ es $aw$ con $|aw| = k$, entonces $w$ es la más corta que distingue a $\delta(p, a)$ de $\delta(q, a)$ (una más corta daría una $aw'$ más corta para $p$ y $q$), así que ese par se marcó en la ronda $k - 1$ y $\{p, q\}$ en la $k$. Recíprocamente, si $\{p, q\}$ se marca en la ronda $k$ por un símbolo $a$, el par de llegada tiene una cadena $w$ de largo $k - 1$ que lo distingue, y $aw$ distingue a $p$ de $q$. $\blacksquare$
+**Demostración · [Teorema 5.9](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-marcado).** Por inducción en $k$. Con $k = 0$: $\varepsilon$ distingue a $p$ de $q$ exactamente cuando uno es final y el otro no. Para $k > 0$: si la cadena más corta que distingue a $p$ de $q$ es $aw$ con $|aw| = k$, entonces $w$ es la más corta que distingue a $\delta(p, a)$ de $\delta(q, a)$ (una más corta daría una $aw'$ más corta para $p$ y $q$), así que ese par se marcó en la ronda $k - 1$ y $\{p, q\}$ en la $k$. Recíprocamente, si $\{p, q\}$ se marca en la ronda $k$ por un símbolo $a$, el par de llegada tiene una cadena $w$ de largo $k - 1$ que lo distingue, y $aw$ distingue a $p$ de $q$.
 
 ∎
 
@@ -385,7 +385,7 @@ $\langle M \rangle$ es el autómata codificado como cadena. Un lenguaje es **dec
 
 **Finitud.** Afirmamos que $L(M)$ es infinito si y solo si existe un estado $q$ que es alcanzable desde $q_0$, desde el cual se alcanza un final, y que está en un ciclo. ($\Leftarrow$) El camino $q_0 \to q$, el ciclo repetido $m$ veces y el camino $q \to F$ dan cadenas aceptadas de largo creciente con $m$: infinitas. ($\Rightarrow$) Hay solo finitas cadenas de largo menor que $|Q|$, así que si $L(M)$ es infinito hay una cadena aceptada de largo $\ge |Q|$. Su corrida tiene $|Q| + 1$ o más estados, así que repite uno, $q$, que entonces está en un ciclo, es alcanzable (la corrida llegó a él) y desde él se alcanza el final de la corrida. El algoritmo borra los estados que no son alcanzables o desde los que no se llega a un final, y busca un ciclo en lo que queda.
 
-**Equivalencia.** Los regulares se cierran por complemento (se cambian finales por no finales) y por intersección y unión (el producto del capítulo 2). Entonces $L(M_1) \triangle L(M_2) = (L_1 \cap \overline{L_2}) \cup (\overline{L_1} \cap L_2)$, la **diferencia simétrica** (*symmetric difference*), es regular y se construye un AFD para ella con $|Q_1||Q_2|$ estados. $L(M_1) = L(M_2)$ si y solo si esa diferencia es vacía, y la vacuidad ya se sabe decidir. $\blacksquare$
+**Equivalencia.** Los regulares se cierran por complemento (se cambian finales por no finales) y por intersección y unión (el producto del capítulo 2). Entonces $L(M_1) \triangle L(M_2) = (L_1 \cap \overline{L_2}) \cup (\overline{L_1} \cap L_2)$, la **diferencia simétrica** (*symmetric difference*), es regular y se construye un AFD para ella con $|Q_1||Q_2|$ estados. $L(M_1) = L(M_2)$ si y solo si esa diferencia es vacía, y la vacuidad ya se sabe decidir.
 
 ∎
 

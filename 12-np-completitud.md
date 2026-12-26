@@ -35,13 +35,13 @@ Como una máquina que da $p(n)$ pasos escribe a lo sumo $p(n)$ símbolos, $|f(w)
 
 **Teorema 12.2** (reducir transfiere facilidad). Si $A \le_p B$ y $B \in \text{P}$, entonces $A \in \text{P}$. Si $A \le_p B$ y $B \in \text{NP}$, entonces $A \in \text{NP}$.
 
-**Demostración · [Teorema 12.2](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-red-p).** Sea $f$ la reducción, calculada en tiempo $p(n)$. Si $B$ es decidido en tiempo $q(m)$, el decisor de $A$ con entrada $w$ calcula $f(w)$, de largo a lo sumo $p(n)$, y corre el decisor de $B$ sobre $f(w)$. Responde lo que este responda, que es correcto porque $w \in A \iff f(w) \in B$. Su tiempo es $p(n) + q(p(n))$, un polinomio. Para NP, si $V$ es un verificador polinomial de $B$, el verificador de $A$ con $\langle w, c \rangle$ calcula $f(w)$ y corre $V$ sobre $\langle f(w), c \rangle$; el certificado de $w$ es el de $f(w)$, de largo polinomial en $|w|$. $\blacksquare$
+**Demostración · [Teorema 12.2](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-red-p).** Sea $f$ la reducción, calculada en tiempo $p(n)$. Si $B$ es decidido en tiempo $q(m)$, el decisor de $A$ con entrada $w$ calcula $f(w)$, de largo a lo sumo $p(n)$, y corre el decisor de $B$ sobre $f(w)$. Responde lo que este responda, que es correcto porque $w \in A \iff f(w) \in B$. Su tiempo es $p(n) + q(p(n))$, un polinomio. Para NP, si $V$ es un verificador polinomial de $B$, el verificador de $A$ con $\langle w, c \rangle$ calcula $f(w)$ y corre $V$ sobre $\langle f(w), c \rangle$; el certificado de $w$ es el de $f(w)$, de largo polinomial en $|w|$.
 
 ∎
 
 **Lema 12.3** (la reducción compone). Si $A \le_p B$ y $B \le_p C$, entonces $A \le_p C$.
 
-**Demostración · [Lema 12.3](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-transitiva).** Sean $f$ y $g$ las reducciones, en tiempos $p$ y $q$. La composición $g \circ f$ se calcula con $p(n) + q(p(n))$ pasos, un polinomio, y $w \in A \iff f(w) \in B \iff g(f(w)) \in C$. $\blacksquare$
+**Demostración · [Lema 12.3](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-transitiva).** Sean $f$ y $g$ las reducciones, en tiempos $p$ y $q$. La composición $g \circ f$ se calcula con $p(n) + q(p(n))$ pasos, un polinomio, y $w \in A \iff f(w) \in B \iff g(f(w)) \in C$.
 
 ∎
 
@@ -57,13 +57,13 @@ NP-difícil no implica estar en NP: la parada, del capítulo 9, es NP-difícil (
 
 **Teorema 12.5** (un completo en P hace P = NP). Si algún problema NP-completo está en P, entonces $\text{P} = \text{NP}$.
 
-**Demostración · [Teorema 12.5](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-npc-p).** Sea $B$ NP-completo con $B \in \text{P}$. Para cualquier $A \in \text{NP}$ se tiene $A \le_p B$, y por el teorema [Teorema 12.2](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-red-p), $A \in \text{P}$. Entonces $\text{NP} \subseteq \text{P}$; y $\text{P} \subseteq \text{NP}$ ya se sabía. $\blacksquare$
+**Demostración · [Teorema 12.5](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-npc-p).** Sea $B$ NP-completo con $B \in \text{P}$. Para cualquier $A \in \text{NP}$ se tiene $A \le_p B$, y por el teorema [Teorema 12.2](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-red-p), $A \in \text{P}$. Entonces $\text{NP} \subseteq \text{P}$; y $\text{P} \subseteq \text{NP}$ ya se sabía.
 
 ∎
 
 **Teorema 12.6** (cómo se demuestra que algo es NP-completo). Si $B$ es NP-completo, $C \in \text{NP}$ y $B \le_p C$, entonces $C$ es NP-completo.
 
-**Demostración · [Teorema 12.6](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-npc-cadena).** Sea $A \in \text{NP}$. Como $B$ es NP-difícil, $A \le_p B$; y como $B \le_p C$, el lema [Lema 12.3](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-transitiva) da $A \le_p C$. Con $C \in \text{NP}$ por hipótesis, $C$ es NP-completo. $\blacksquare$
+**Demostración · [Teorema 12.6](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-npc-cadena).** Sea $A \in \text{NP}$. Como $B$ es NP-difícil, $A \le_p B$; y como $B \le_p C$, el lema [Lema 12.3](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-transitiva) da $A \le_p C$. Con $C \in \text{NP}$ por hipótesis, $C$ es NP-completo.
 
 ∎
 
@@ -108,7 +108,7 @@ Sea $\varphi_w$ la conjunción de todas. La familia 1 tiene $O(t^3)$ cláusulas 
 
 *Si $\varphi_w$ es satisfacible, $w \in A$.* Sea $v$ una valuación que la cumple. Por la familia 1, cada fila $i$ describe una única configuración $c_i$. Por la 2, $c_0$ es la configuración inicial con $w$. Para pasar de $c_i$ a $c_{i+1}$: si $c_i$ está en un estado de parada, la familia 5 dice que $c_{i+1} = c_i$; si no, sean $q$, $j$ y $a$ el estado, la cabeza y el símbolo de $c_i$. Para toda celda $j' \ne j$, $H_{i,j'}$ es falsa y la familia 3 copia su símbolo. Para $j$, la cláusula de la familia 4 con esos $(q, a)$ tiene los tres primeros literales falsos, así que su disyunción final es verdadera: para algún $l$, la fila $i+1$ tiene estado $r_l$, símbolo $b_l$ en la celda $j$ y cabeza en $j + d_l$. Es decir, $c_{i+1}$ es un sucesor de $c_i$ según $\delta$. Entonces $c_0, \ldots, c_t$ es una computación de $N$ sobre $w$ y, por la familia 6, $c_t$ está en $q_{\text{acepta}}$. Luego $N$ acepta $w$.
 
-Así, $w \mapsto \varphi_w$ es una reducción polinomial de $A$ a SAT. $\blacksquare$
+Así, $w \mapsto \varphi_w$ es una reducción polinomial de $A$ a SAT.
 
 ∎
 
@@ -137,7 +137,7 @@ $$
 (l_1 \vee l_2 \vee y_1),\ (\neg y_1 \vee l_3 \vee y_2),\ \ldots,\ (\neg y_{k-4} \vee l_{k-2} \vee y_{k-3}),\ (\neg y_{k-3} \vee l_{k-1} \vee l_k).
 $$
 
-Veamos que $C$ es satisfacible si y solo si las nuevas cláusulas, $C'$, lo son. ($\Rightarrow$) Sea $l_i$ verdadero en una valuación que cumple $C$. Se da $y_j = $ V si $j \le i - 2$ y F si no. Cada cláusula $j$ de $C'$ se cumple: si contiene a $l_i$, por $l_i$; si no y $j \le i - 2$, por $y_j$; si no y $j \ge i$, por $\neg y_{j-1}$, que es verdadera porque $j - 1 \ge i - 1$. ($\Leftarrow$) Si todas las $l_i$ fueran falsas, la primera cláusula obliga a $y_1$, la segunda a $y_2$, y así hasta $y_{k-3}$; la última cláusula queda con sus tres literales falsos: contradicción. Entonces alguna $l_i$ es verdadera, y $C$ se cumple. Como las variables nuevas de cada cláusula son distintas, $\varphi$ es satisfacible si y solo si la fórmula nueva lo es. El tamaño crece de $k$ literales a $3(k-2)$: lineal. $\blacksquare$
+Veamos que $C$ es satisfacible si y solo si las nuevas cláusulas, $C'$, lo son. ($\Rightarrow$) Sea $l_i$ verdadero en una valuación que cumple $C$. Se da $y_j = $ V si $j \le i - 2$ y F si no. Cada cláusula $j$ de $C'$ se cumple: si contiene a $l_i$, por $l_i$; si no y $j \le i - 2$, por $y_j$; si no y $j \ge i$, por $\neg y_{j-1}$, que es verdadera porque $j - 1 \ge i - 1$. ($\Leftarrow$) Si todas las $l_i$ fueran falsas, la primera cláusula obliga a $y_1$, la segunda a $y_2$, y así hasta $y_{k-3}$; la última cláusula queda con sus tres literales falsos: contradicción. Entonces alguna $l_i$ es verdadera, y $C$ se cumple. Como las variables nuevas de cada cláusula son distintas, $\varphi$ es satisfacible si y solo si la fórmula nueva lo es. El tamaño crece de $k$ literales a $3(k-2)$: lineal.
 
 ∎
 
@@ -159,7 +159,7 @@ Una **clique** (*clique*) de $G$ es un conjunto de nodos unidos todos de a dos. 
 
 **Demostración · [Teorema 12.9](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-3sat-clique).** CLIQUE está en NP (capítulo 11). Sea $\varphi$ con $k$ cláusulas de tres literales. El grafo $G$ tiene un nodo por cada literal de cada cláusula (incluidos los repetidos): $3k$ nodos, en $k$ grupos de tres. Se une cada par de nodos de **grupos distintos**, salvo si son literales contrarias ($x$ y $\neg x$). La instancia es $\langle G, k \rangle$, que se construye en tiempo $O(k^2)$.
 
-($\Rightarrow$) Si $v$ cumple $\varphi$, se toma en cada cláusula un nodo cuyo literal sea verdadero bajo $v$. Son $k$ nodos de grupos distintos; dos de ellos no pueden ser contrarios, porque ambos son verdaderos; luego están unidos, y forman una clique de tamaño $k$. ($\Leftarrow$) Una clique de tamaño $k$ no puede tener dos nodos del mismo grupo (no hay aristas dentro de un grupo), así que tiene exactamente uno por grupo; sus literales no incluyen contrarias, así que se les puede dar valor verdadero a todos a la vez; las demás variables, se dan cualquier valor. Cada cláusula tiene un literal verdadero. $\blacksquare$
+($\Rightarrow$) Si $v$ cumple $\varphi$, se toma en cada cláusula un nodo cuyo literal sea verdadero bajo $v$. Son $k$ nodos de grupos distintos; dos de ellos no pueden ser contrarios, porque ambos son verdaderos; luego están unidos, y forman una clique de tamaño $k$. ($\Leftarrow$) Una clique de tamaño $k$ no puede tener dos nodos del mismo grupo (no hay aristas dentro de un grupo), así que tiene exactamente uno por grupo; sus literales no incluyen contrarias, así que se les puede dar valor verdadero a todos a la vez; las demás variables, se dan cualquier valor. Cada cláusula tiene un literal verdadero.
 
 ∎
 
@@ -179,7 +179,7 @@ Una **cobertura de vértices** (*vertex cover*) de $G$ es un conjunto de nodos q
 
 **Teorema 12.10** (CLIQUE se reduce a COBERTURA). Sea $\overline{G}$ el grafo complemento de $G$ (los mismos nodos; unidos exactamente los pares que no lo están en $G$). $G$ tiene una clique de tamaño $k$ si y solo si $\overline{G}$ tiene una cobertura de vértices de tamaño $n - k$. Por tanto $\text{CLIQUE} \le_p \text{COBERTURA}$ y COBERTURA es NP-completo.
 
-**Demostración · [Teorema 12.10](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-clique-cob).** COBERTURA está en NP: el certificado es el conjunto, y se comprueba arista por arista. Sea $S \subseteq V$ con $|S| = k$. $S$ es una clique de $G$ $\iff$ todo par de $S$ es arista de $G$ $\iff$ ningún par de $S$ es arista de $\overline{G}$ $\iff$ toda arista de $\overline{G}$ tiene algún extremo fuera de $S$ $\iff$ $V \setminus S$ toca toda arista de $\overline{G}$, es decir, es una cobertura de tamaño $n - k$. El complemento se arma con una pasada sobre los pares: $O(n^2)$. $\blacksquare$
+**Demostración · [Teorema 12.10](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-clique-cob).** COBERTURA está en NP: el certificado es el conjunto, y se comprueba arista por arista. Sea $S \subseteq V$ con $|S| = k$. $S$ es una clique de $G$ $\iff$ todo par de $S$ es arista de $G$ $\iff$ ningún par de $S$ es arista de $\overline{G}$ $\iff$ toda arista de $\overline{G}$ tiene algún extremo fuera de $S$ $\iff$ $V \setminus S$ toca toda arista de $\overline{G}$, es decir, es una cobertura de tamaño $n - k$. El complemento se arma con una pasada sobre los pares: $O(n^2)$.
 
 ∎
 
@@ -198,7 +198,7 @@ Las cifras hacen el trabajo de las cláusulas. La instancia de **suma de subconj
 
 La meta tiene un 1 en cada columna de variable y un 3 en cada columna de cláusula. Son $2(n + k)$ números de $n + k$ cifras: tamaño polinomial. Ninguna columna suma más de 5 (a lo sumo tres literales y dos holguras), así que al sumar no hay acarreo y una suma es la meta si y solo si cada columna coincide.
 
-($\Rightarrow$) Dada $v$ que cumple $\varphi$, se toma $y_i$ si $v(x_i)$ es verdadero y $z_i$ si no. Cada columna de variable suma 1. En la columna de $c_j$ suman $s \in \{1, 2, 3\}$ (los literales verdaderos de $c_j$), y se agregan $3 - s$ holguras. ($\Leftarrow$) Si un subconjunto suma la meta, cada columna de variable obliga a elegir exactamente uno de $y_i$ y $z_i$, lo que define una valuación. En la columna de $c_j$ las holguras aportan a lo sumo 2 y la meta pide 3: algún número elegido aporta un 1 que viene de un literal, y ese literal es verdadero en la valuación. $\blacksquare$
+($\Rightarrow$) Dada $v$ que cumple $\varphi$, se toma $y_i$ si $v(x_i)$ es verdadero y $z_i$ si no. Cada columna de variable suma 1. En la columna de $c_j$ suman $s \in \{1, 2, 3\}$ (los literales verdaderos de $c_j$), y se agregan $3 - s$ holguras. ($\Leftarrow$) Si un subconjunto suma la meta, cada columna de variable obliga a elegir exactamente uno de $y_i$ y $z_i$, lo que define una valuación. En la columna de $c_j$ las holguras aportan a lo sumo 2 y la meta pide 3: algún número elegido aporta un 1 que viene de un literal, y ese literal es verdadero en la valuación.
 
 ∎
 
@@ -216,7 +216,7 @@ El último eslabón es el más ingenioso: hay que fabricar, con aristas, un graf
 
 *Lema de la pieza.* En un ciclo de Hamilton de $H$, cada pieza se recorre de una de tres maneras: (a) un camino de $(u,e,1)$ a $(u,e,6)$ que pasa por los doce nodos; (b) uno de $(v,e,1)$ a $(v,e,6)$ por los doce; (c) dos caminos, uno por todo el lado $u$ y otro por todo el lado $v$. Solo las cuatro esquinas tienen vecinos fuera de la pieza, así que el ciclo entra y sale por ellas; los nodos 2 y 5 de cada lado tienen grado 2, así que el ciclo usa sus dos aristas; y una revisión de casos, que es el ejercicio 4, deja solo esas tres.
 
-($\Rightarrow$) Sea $C$ una cobertura con $|C| \le k$, completada con nodos cualesquiera hasta tener exactamente $k$ nodos $u_1, \ldots, u_k$. El ciclo sale de $a_1$, recorre la cadena de $u_1$ y llega a $a_2$, recorre la cadena de $u_2$, y así hasta volver a $a_1$ desde la cadena de $u_k$. Dentro de la cadena de $u$, cada pieza de una arista $\{u, v\}$ se recorre completa, por los doce nodos, si $v \notin C$ (caso a), y solo por el lado $u$ si $v \in C$ (caso c; el lado $v$ lo recorre la cadena de $v$). Como $C$ es cobertura, toda pieza queda cubierta por alguna de sus dos cadenas. ($\Leftarrow$) Por el lema, si una pieza se recorre por el lado $u$ (casos a y c), sus esquinas $u_1$ y $u_6$ usan sus aristas externas, que llevan a la pieza vecina de la cadena de $u$ o a un selector. Así, la cadena de $u$ se recorre entera de un selector a otro, o no se usa. Los selectores se alternan con cadenas, así que se recorren exactamente $k$ cadenas: $k$ nodos de $G$, el conjunto $C$. Cada pieza se recorre de las maneras (a), (b) o (c), y en cada una, algún lado se recorre dentro de la cadena de su dueño: toda arista $\{u, v\}$ tiene $u \in C$ o $v \in C$. $C$ es una cobertura de tamaño $k$. $\blacksquare$
+($\Rightarrow$) Sea $C$ una cobertura con $|C| \le k$, completada con nodos cualesquiera hasta tener exactamente $k$ nodos $u_1, \ldots, u_k$. El ciclo sale de $a_1$, recorre la cadena de $u_1$ y llega a $a_2$, recorre la cadena de $u_2$, y así hasta volver a $a_1$ desde la cadena de $u_k$. Dentro de la cadena de $u$, cada pieza de una arista $\{u, v\}$ se recorre completa, por los doce nodos, si $v \notin C$ (caso a), y solo por el lado $u$ si $v \in C$ (caso c; el lado $v$ lo recorre la cadena de $v$). Como $C$ es cobertura, toda pieza queda cubierta por alguna de sus dos cadenas. ($\Leftarrow$) Por el lema, si una pieza se recorre por el lado $u$ (casos a y c), sus esquinas $u_1$ y $u_6$ usan sus aristas externas, que llevan a la pieza vecina de la cadena de $u$ o a un selector. Así, la cadena de $u$ se recorre entera de un selector a otro, o no se usa. Los selectores se alternan con cadenas, así que se recorren exactamente $k$ cadenas: $k$ nodos de $G$, el conjunto $C$. Cada pieza se recorre de las maneras (a), (b) o (c), y en cada una, algún lado se recorre dentro de la cadena de su dueño: toda arista $\{u, v\}$ tiene $u \in C$ o $v \in C$. $C$ es una cobertura de tamaño $k$.
 
 ∎
 

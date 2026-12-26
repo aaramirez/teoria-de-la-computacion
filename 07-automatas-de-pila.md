@@ -264,7 +264,7 @@ Una regla que mete una cadena entera es una abreviatura: se ejecuta con estados 
 
 *($\Rightarrow$)* Si $w \in L(G)$, tiene una derivación por la izquierda $S \Rightarrow \cdots \Rightarrow w$. $P$ elige, en cada variable del tope, la regla de esa derivación, y compara cada terminal con la entrada. Al final, $u = w$ y $\alpha = \varepsilon$: queda `$`, y la transición 4 lleva a $q_2$ con la entrada consumida.
 
-*($\Leftarrow$)* Si $P$ acepta $w$, en el instante en que saca `$` la pila era `$`, es decir $\alpha = \varepsilon$, y por el invariante $w = u$ es el final de una derivación por la izquierda. Entonces $w \in L(G)$. $\blacksquare$
+*($\Leftarrow$)* Si $P$ acepta $w$, en el instante en que saca `$` la pila era `$`, es decir $\alpha = \varepsilon$, y por el invariante $w = u$ es el final de una derivación por la izquierda. Entonces $w \in L(G)$.
 
 ∎
 
@@ -292,7 +292,7 @@ La tercera regla dice: el primer paso mete $t$ y el último lo saca; lo de en me
 
 *($\Leftarrow$)* Inducción sobre el número de pasos del AP. Con 0 pasos, $p = q$ y $x = \varepsilon$: se usa $A_{pp} \to \varepsilon$. Con más pasos, el primer paso mete un símbolo $t$ (el AP solo puede meter, porque la pila empieza al nivel mínimo). Hay dos casos. Si $t$ se saca antes del último paso, en algún estado $r'$, se parte el cálculo en dos tramos que llevan de $p$ a $r'$ y de $r'$ a $q$, y se usa $A_{pq} \to A_{pr'}A_{r'q}$ con la hipótesis en cada uno. Si $t$ se saca recién en el último paso, el cálculo es: meter $t$ (leyendo $a$, de $p$ a $r$), un tramo de $r$ a $s$ con $t$ intacto debajo, y sacar $t$ (leyendo $b$, de $s$ a $q$); se usa $A_{pq} \to aA_{rs}b$ con la hipótesis en el tramo del medio.
 
-Como $P$ acepta $x$ exactamente cuando lleva $(q_0, \varepsilon)$ a $(q_a, \varepsilon)$, la gramática con inicial $A_{q_0q_a}$ genera $L(P)$. $\blacksquare$
+Como $P$ acepta $x$ exactamente cuando lleva $(q_0, \varepsilon)$ a $(q_a, \varepsilon)$, la gramática con inicial $A_{q_0q_a}$ genera $L(P)$.
 
 ∎
 
@@ -334,7 +334,7 @@ El subárbol $\tau_2$ genera una subcadena $x$; $\tau_1$ genera $vxy$, con $v$ y
 
 1. **Bombeo.** Reemplazar $\tau_2$ por una copia de $\tau_1$ da un árbol válido para $uv^2xy^2z$, y repetir lo mismo $i - 1$ veces da $uv^ixy^iz$. Reemplazar $\tau_1$ por $\tau_2$ da $uxz$ ($i = 0$). Todos son árboles de $G$, así que las cadenas están en $A$.
 2. **$|vy| > 0$.** Si $v = y = \varepsilon$, cambiar $\tau_1$ por $\tau_2$ daría un árbol de la misma cadena $s$ con menos nodos que $\tau$, contra la minimalidad.
-3. **$|vxy| \le p$.** La aparición superior de $R$ está entre las últimas $|V| + 1$ variables del camino elegido, así que $\tau_1$ tiene altura a lo más $|V| + 1$ (un camino más largo dentro de $\tau_1$ alargaría el elegido) y a lo más $b^{|V|+1} = p$ hojas. $\blacksquare$
+3. **$|vxy| \le p$.** La aparición superior de $R$ está entre las últimas $|V| + 1$ variables del camino elegido, así que $\tau_1$ tiene altura a lo más $|V| + 1$ (un camino más largo dentro de $\tau_1$ alargaría el elegido) y a lo más $b^{|V|+1} = p$ hojas.
 
 ∎
 

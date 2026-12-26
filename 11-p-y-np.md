@@ -29,7 +29,7 @@ Hay una pregunta incómoda: ¿el tiempo depende de qué máquina elegimos? Una m
 
 **Teorema 11.2** (una cinta cuesta un cuadrado). Toda máquina de Turing de $k$ cintas que corre en tiempo $t(n) \ge n$ tiene una equivalente de una sola cinta que corre en tiempo $O(t(n)^2)$.
 
-**Demostración · [Teorema 11.2](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-multicinta).** Sea $M$ la máquina de $k$ cintas. La de una cinta, $S$, guarda en la suya el contenido de las $k$ cintas una detrás de otra, separadas por $\#$, y marca con un punto sobre un símbolo la posición de cada cabeza. Para dar un paso de $M$, $S$ recorre toda su cinta de izquierda a derecha, lee los $k$ símbolos marcados, y con una segunda pasada actualiza cada cinta y mueve su marca. Si una cabeza llega al borde de su zona, $S$ desplaza hacia la derecha el resto del contenido para abrir un espacio. Después de $t$ pasos de $M$, ninguna cinta tiene más de $t$ celdas usadas, así que la cinta de $S$ mide a lo sumo $k(t+1) + 1 = O(t)$. Cada paso de $M$ se simula con $O(t)$ pasos de $S$, y los $t(n)$ pasos con $O(t(n)^2)$, más $O(n)$ para armar la cinta inicial. $\blacksquare$
+**Demostración · [Teorema 11.2](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-multicinta).** Sea $M$ la máquina de $k$ cintas. La de una cinta, $S$, guarda en la suya el contenido de las $k$ cintas una detrás de otra, separadas por $\#$, y marca con un punto sobre un símbolo la posición de cada cabeza. Para dar un paso de $M$, $S$ recorre toda su cinta de izquierda a derecha, lee los $k$ símbolos marcados, y con una segunda pasada actualiza cada cinta y mueve su marca. Si una cabeza llega al borde de su zona, $S$ desplaza hacia la derecha el resto del contenido para abrir un espacio. Después de $t$ pasos de $M$, ninguna cinta tiene más de $t$ celdas usadas, así que la cinta de $S$ mide a lo sumo $k(t+1) + 1 = O(t)$. Cada paso de $M$ se simula con $O(t)$ pasos de $S$, y los $t(n)$ pasos con $O(t(n)^2)$, más $O(n)$ para armar la cinta inicial.
 
 ∎
 
@@ -53,7 +53,7 @@ Ya conoces miembros de P. Los lenguajes regulares se deciden en tiempo $n$ con e
 
 **Teorema 11.4** (CAMINO está en P). El lenguaje $\text{CAMINO}$ de las ternas $\langle G, s, t \rangle$, con $G$ un grafo dirigido que tiene un camino de $s$ a $t$, está en $\text{P}$.
 
-**Demostración · [Teorema 11.4](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-camino).** Usa la búsqueda en anchura ([Algoritmos, capítulo 8](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html)). Se marca $s$. Mientras algún arco $(u, v)$ salga de un nodo marcado $u$ hacia un nodo $v$ sin marcar, se marca $v$. Al final, se acepta si $t$ quedó marcado. Es correcto: si $t$ es alcanzable por un camino $s = u_0, u_1, \ldots, u_r = t$, por inducción en $i$ se marca cada $u_i$; y si $t$ se marca, la cadena de marcas es un camino. Con $n$ nodos, cada vuelta marca uno nuevo o termina, así que hay a lo sumo $n$ vueltas, y cada vuelta revisa a lo sumo $n^2$ pares de nodos. El trabajo total es $O(n^3)$ con la matriz de adyacencia (con lista de adyacencia, $O(n + m)$), polinomial en el tamaño de $G$. $\blacksquare$
+**Demostración · [Teorema 11.4](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-camino).** Usa la búsqueda en anchura ([Algoritmos, capítulo 8](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html)). Se marca $s$. Mientras algún arco $(u, v)$ salga de un nodo marcado $u$ hacia un nodo $v$ sin marcar, se marca $v$. Al final, se acepta si $t$ quedó marcado. Es correcto: si $t$ es alcanzable por un camino $s = u_0, u_1, \ldots, u_r = t$, por inducción en $i$ se marca cada $u_i$; y si $t$ se marca, la cadena de marcas es un camino. Con $n$ nodos, cada vuelta marca uno nuevo o termina, así que hay a lo sumo $n$ vueltas, y cada vuelta revisa a lo sumo $n^2$ pares de nodos. El trabajo total es $O(n^3)$ con la matriz de adyacencia (con lista de adyacencia, $O(n + m)$), polinomial en el tamaño de $G$.
 
 ∎
 
@@ -61,7 +61,7 @@ El segundo es **PRIMOS-ENTRE-SÍ** (*RELPRIME*): dados $x$ e $y$ en binario, ¿s
 
 **Teorema 11.5** (Euclides es polinomial). Si $x > y \ge 1$, entonces $x \bmod y < x/2$. En consecuencia, el algoritmo de Euclides termina en a lo sumo $2\log_2 x$ vueltas, y $\text{PRIMOS-ENTRE-SÍ} \in \text{P}$.
 
-**Demostración · [Teorema 11.5](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-euclides).** Si $y \le x/2$, entonces $x \bmod y < y \le x/2$. Si $y > x/2$, entonces el cociente es 1 y $x \bmod y = x - y < x/2$. Cada vuelta reemplaza $(x, y)$ por $(y, x \bmod y)$, y cada dos vueltas el mayor de los dos números se reduce al menos a la mitad. Por tanto hay a lo sumo $2\log_2 x$ vueltas, lineal en el número de bits de $x$, y cada vuelta es una división de números de ese tamaño, polinomial. $\blacksquare$
+**Demostración · [Teorema 11.5](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-euclides).** Si $y \le x/2$, entonces $x \bmod y < y \le x/2$. Si $y > x/2$, entonces el cociente es 1 y $x \bmod y = x - y < x/2$. Cada vuelta reemplaza $(x, y)$ por $(y, x \bmod y)$, y cada dos vueltas el mayor de los dos números se reduce al menos a la mitad. Por tanto hay a lo sumo $2\log_2 x$ vueltas, lineal en el número de bits de $x$, y cada vuelta es una división de números de ese tamaño, polinomial.
 
 ∎
 
@@ -83,7 +83,7 @@ NP no significa «no polinomial»: ya verás por qué. El ejemplo de siempre es 
 
 **Teorema 11.7** (HAMPATH está en NP). $\text{HAMPATH} \in \text{NP}$.
 
-**Demostración · [Teorema 11.7](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-hampath).** El certificado es una lista de nodos $c = (u_1, \ldots, u_n)$, que mide $n$ nombres de nodo, polinomial. El verificador comprueba que $u_1 = s$ y $u_n = t$, que cada nodo del grafo aparece exactamente una vez, y que cada par $(u_i, u_{i+1})$ es un arco. Son $O(n^2)$ comparaciones. Si hay camino hamiltoniano, ese es un certificado que $V$ acepta. Si $V$ acepta algún $c$, ese $c$ es un camino hamiltoniano. $\blacksquare$
+**Demostración · [Teorema 11.7](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-hampath).** El certificado es una lista de nodos $c = (u_1, \ldots, u_n)$, que mide $n$ nombres de nodo, polinomial. El verificador comprueba que $u_1 = s$ y $u_n = t$, que cada nodo del grafo aparece exactamente una vez, y que cada par $(u_i, u_{i+1})$ es un arco. Son $O(n^2)$ comparaciones. Si hay camino hamiltoniano, ese es un certificado que $V$ acepta. Si $V$ acepta algún $c$, ese $c$ es un camino hamiltoniano.
 
 ∎
 
@@ -93,7 +93,7 @@ La figura lo muestra en Ciudad Ejemplo (cada avenida vale por dos arcos), con la
 
 **Teorema 11.8** (P está dentro de NP). $\text{P} \subseteq \text{NP}$.
 
-**Demostración · [Teorema 11.8](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-p-np).** Si $L \in \text{P}$, decidida por $M$, el verificador $V$ ignora el certificado: con la entrada $\langle w, c \rangle$ corre $M$ sobre $w$ y responde lo que $M$ responda. Corre en tiempo polinomial, y $w \in L$ si y solo si $V$ acepta $\langle w, c \rangle$ para algún (cualquier) $c$. $\blacksquare$
+**Demostración · [Teorema 11.8](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-p-np).** Si $L \in \text{P}$, decidida por $M$, el verificador $V$ ignora el certificado: con la entrada $\langle w, c \rangle$ corre $M$ sobre $w$ y responde lo que $M$ responda. Corre en tiempo polinomial, y $w \in L$ si y solo si $V$ acepta $\langle w, c \rangle$ para algún (cualquier) $c$.
 
 ∎
 
@@ -113,7 +113,7 @@ En el capítulo 3 el no determinismo era un autómata que «adivina». Con las m
 
 **Demostración · [Teorema 11.9](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-ntm).** ($\subseteq$) Sea $V$ un verificador de $L$ con certificados de largo a lo sumo $n^k$ y tiempo $n^k$. La MT no determinista $N$, con entrada $w$, escribe en una cinta un certificado: en cada paso elige entre escribir un símbolo del alfabeto o parar, hasta $|w|^k$ símbolos, y luego corre $V$ sobre $\langle w, c \rangle$. Todas las ramas son polinomiales, y una rama acepta si y solo si algún $c$ hace que $V$ acepte: $N$ decide $L$ en tiempo polinomial.
 
-($\supseteq$) Sea $N$ una MT no determinista que decide $L$ en tiempo $n^k$, con a lo sumo $b$ opciones en cada paso. Cada rama de largo a lo sumo $n^k$ queda determinada por la sucesión de sus elecciones, un número entre 1 y $b$ por paso. Esa sucesión es el certificado, de largo $O(n^k)$. El verificador $V$, con $\langle w, c \rangle$, simula $N$ sobre $w$ siguiendo en cada paso la elección que dice $c$, y acepta si la simulación llega a $q_{\text{acepta}}$. Corre en tiempo polinomial, y $w \in L$ si y solo si alguna rama acepta, es decir, si y solo si algún certificado hace que $V$ acepte. $\blacksquare$
+($\supseteq$) Sea $N$ una MT no determinista que decide $L$ en tiempo $n^k$, con a lo sumo $b$ opciones en cada paso. Cada rama de largo a lo sumo $n^k$ queda determinada por la sucesión de sus elecciones, un número entre 1 y $b$ por paso. Esa sucesión es el certificado, de largo $O(n^k)$. El verificador $V$, con $\langle w, c \rangle$, simula $N$ sobre $w$ siguiendo en cada paso la elección que dice $c$, y acepta si la simulación llega a $q_{\text{acepta}}$. Corre en tiempo polinomial, y $w \in L$ si y solo si alguna rama acepta, es decir, si y solo si algún certificado hace que $V$ acepte.
 
 ∎
 
@@ -125,7 +125,7 @@ Una máquina no determinista no es una computadora real. Es un artificio para de
 
 **Teorema 11.10** (NP cabe en tiempo exponencial). $\text{NP} \subseteq \text{EXPTIME} = \bigcup_{k \ge 1} \text{TIME}(2^{n^k})$.
 
-**Demostración · [Teorema 11.10](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-np-exp).** Sea $V$ un verificador de $L \in \text{NP}$ con certificados de largo a lo sumo $n^k$ sobre un alfabeto de $s$ símbolos. La máquina determinista que, con entrada $w$, prueba todos los certificados de largo a lo sumo $|w|^k$ y corre $V$ con cada uno decide $L$. Hay a lo sumo $s^{n^k + 1} = 2^{O(n^k)}$ certificados, y cada uno cuesta un tiempo polinomial: en total, $2^{O(n^k)}$. $\blacksquare$
+**Demostración · [Teorema 11.10](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-np-exp).** Sea $V$ un verificador de $L \in \text{NP}$ con certificados de largo a lo sumo $n^k$ sobre un alfabeto de $s$ símbolos. La máquina determinista que, con entrada $w$, prueba todos los certificados de largo a lo sumo $|w|^k$ y corre $V$ con cada uno decide $L$. Hay a lo sumo $s^{n^k + 1} = 2^{O(n^k)}$ certificados, y cada uno cuesta un tiempo polinomial: en total, $2^{O(n^k)}$.
 
 ∎
 
@@ -294,7 +294,7 @@ Ejemplos: UNSAT (*unsatisfiable*, fórmulas sin modelo) y TAUT (*tautology*, fó
 
 **Teorema 11.12** (P = NP arrastra a coNP). Si $\text{P} = \text{NP}$, entonces $\text{NP} = \text{coNP}$.
 
-**Demostración · [Teorema 11.12](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-p-conp).** Sea $L \in \text{coNP}$. Entonces $\overline{L} \in \text{NP} = \text{P}$. Como P se cierra bajo el complemento, $L = \overline{\overline{L}} \in \text{P} = \text{NP}$. Así, $\text{coNP} \subseteq \text{NP}$. Recíprocamente, si $L \in \text{NP} = \text{P}$, entonces $\overline{L} \in \text{P} = \text{NP}$, y por definición $L \in \text{coNP}$. $\blacksquare$
+**Demostración · [Teorema 11.12](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-p-conp).** Sea $L \in \text{coNP}$. Entonces $\overline{L} \in \text{NP} = \text{P}$. Como P se cierra bajo el complemento, $L = \overline{\overline{L}} \in \text{P} = \text{NP}$. Así, $\text{coNP} \subseteq \text{NP}$. Recíprocamente, si $L \in \text{NP} = \text{P}$, entonces $\overline{L} \in \text{P} = \text{NP}$, y por definición $L \in \text{coNP}$.
 
 ∎
 

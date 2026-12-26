@@ -36,7 +36,7 @@ Los lenguajes del tipo 3 ya los conocemos. Este capítulo trata el tipo 2, el qu
 
 **Teorema 6.1** (los regulares son libres de contexto). Todo lenguaje regular se genera con una gramática cuyas reglas son de la forma $A \to aB$ o $A \to \varepsilon$.
 
-**Demostración · [Teorema 6.1](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-regular).** Sea $M = (Q, \Sigma, \delta, q_0, F)$ un AFD. Tomamos una variable $R_q$ por cada estado $q$, con inicial $R_{q_0}$, y las reglas $R_q \to a\, R_{\delta(q, a)}$ para cada $q$ y cada $a$, más $R_q \to \varepsilon$ para cada $q \in F$. Una derivación $R_{q_0} \Rightarrow a_1 R_{q_1} \Rightarrow a_1 a_2 R_{q_2} \Rightarrow \cdots$ sigue exactamente una corrida de $M$ y solo puede terminar eliminando la variable con $R_q \to \varepsilon$ cuando $q$ es final. Entonces la gramática genera $w$ si y solo si la corrida de $M$ sobre $w$ termina en un estado final. $\blacksquare$
+**Demostración · [Teorema 6.1](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-regular).** Sea $M = (Q, \Sigma, \delta, q_0, F)$ un AFD. Tomamos una variable $R_q$ por cada estado $q$, con inicial $R_{q_0}$, y las reglas $R_q \to a\, R_{\delta(q, a)}$ para cada $q$ y cada $a$, más $R_q \to \varepsilon$ para cada $q \in F$. Una derivación $R_{q_0} \Rightarrow a_1 R_{q_1} \Rightarrow a_1 a_2 R_{q_2} \Rightarrow \cdots$ sigue exactamente una corrida de $M$ y solo puede terminar eliminando la variable con $R_q \to \varepsilon$ cuando $q$ es final. Entonces la gramática genera $w$ si y solo si la corrida de $M$ sobre $w$ termina en un estado final.
 
 ∎
 
@@ -63,7 +63,7 @@ Una derivación es una lista; la estructura de la cadena se ve mejor en un **ár
 
 **Teorema 6.3** (árboles y derivaciones más a la izquierda). Para una GLC $G$ y una cadena $w$: existe un árbol sintáctico con raíz $S$ y rendimiento $w$ si y solo si $S \Rightarrow^* w$. Además, los árboles con rendimiento $w$ están en correspondencia uno a uno con las derivaciones más a la izquierda de $w$.
 
-**Demostración · [Teorema 6.3](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-arbol).** De un árbol se obtiene una derivación recorriendo la raíz y expandiendo siempre el nodo variable más a la izquierda: cada nodo interno es un paso con su regla, y al final solo quedan las hojas. De una derivación se arma el árbol por inducción en el número de pasos: el primer paso aplica $S \to X_1 \cdots X_k$ y da la raíz con $k$ hijos; las derivaciones de cada $X_i$ que sea variable, que ocurren en trozos disjuntos de la cadena, dan los subárboles. La correspondencia con las derivaciones más a la izquierda sale de que el árbol determina el orden de expansión (siempre la variable más a la izquierda) y, recíprocamente, una derivación más a la izquierda determina cuál regla se aplicó a cuál nodo, y por lo tanto el árbol. $\blacksquare$
+**Demostración · [Teorema 6.3](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-arbol).** De un árbol se obtiene una derivación recorriendo la raíz y expandiendo siempre el nodo variable más a la izquierda: cada nodo interno es un paso con su regla, y al final solo quedan las hojas. De una derivación se arma el árbol por inducción en el número de pasos: el primer paso aplica $S \to X_1 \cdots X_k$ y da la raíz con $k$ hijos; las derivaciones de cada $X_i$ que sea variable, que ocurren en trozos disjuntos de la cadena, dan los subárboles. La correspondencia con las derivaciones más a la izquierda sale de que el árbol determina el orden de expansión (siempre la variable más a la izquierda) y, recíprocamente, una derivación más a la izquierda determina cuál regla se aplicó a cuál nodo, y por lo tanto el árbol.
 
 ∎
 
@@ -77,7 +77,7 @@ Falta comprobar que las gramáticas de $\text{PAREN}$ hacen lo que dicen. Hagám
 
 ($\supseteq$) Por inducción fuerte en $|w|$. Si $w = \varepsilon$, se deriva con $S \to \varepsilon$. Si $w \in \text{PAREN}$ no es vacía, empieza con `(`. Sea $k$ la primera posición en la que el saldo (aperturas menos cierres) vuelve a 0; existe porque el saldo final es 0, y en $k$ hay un cierre. Escribimos $w = (u)v$ con $|(u)| = k$. En $u$ el saldo nunca baja de 0 (en $w$ nunca baja de 1 entre las posiciones $1$ y $k-1$) y termina en 0, así que $u \in \text{PAREN}$; $v$ tiene saldo 0 al final y nunca negativo, así que $v \in \text{PAREN}$. Como $u$ y $v$ son más cortas, por hipótesis $S \Rightarrow^* u$ y $S \Rightarrow^* v$, y $S \Rightarrow (S)S \Rightarrow^* (u)v = w$.
 
-(Un solo árbol.) Por inducción en $|w|$. Si $w = \varepsilon$, solo la regla $S \to \varepsilon$ aplica. Si $w$ no es vacía, la primera regla tiene que ser $S \to (S)S$, y en $w = (u)v$ el cierre que corresponde al primer `(` es el de la posición $k$ definida arriba: es el primer lugar donde el saldo vuelve a 0, y eso no depende de cómo se derive. Así $u$ y $v$ están determinados, y por hipótesis cada uno tiene un único árbol. $\blacksquare$
+(Un solo árbol.) Por inducción en $|w|$. Si $w = \varepsilon$, solo la regla $S \to \varepsilon$ aplica. Si $w$ no es vacía, la primera regla tiene que ser $S \to (S)S$, y en $w = (u)v$ el cierre que corresponde al primer `(` es el de la posición $k$ definida arriba: es el primer lugar donde el saldo vuelve a 0, y eso no depende de cómo se derive. Así $u$ y $v$ están determinados, y por hipótesis cada uno tiene un único árbol.
 
 ∎
 
@@ -164,7 +164,7 @@ Una aclaración de siglas: en **Lógica simbólica**, FNC es la forma normal **c
 4. **Sin reglas vacías (DEL).** Una variable es **anulable** (*nullable*) si $A \Rightarrow^* \varepsilon$: las $A$ con $A \to \varepsilon$ y, repitiendo, las que tienen una regla con todas sus variables anulables. Para cada regla $A \to \alpha$ se agregan las que resultan de borrar de $\alpha$ algunas variables anulables (sin dejar la parte derecha vacía) y se eliminan las $A \to \varepsilon$, salvo $S_0 \to \varepsilon$. Un árbol viejo se poda de los subárboles que derivan $\varepsilon$, y cada nodo con hijos podados usa una regla nueva; al revés, se restauran los hijos borrados, que son anulables.
 5. **Sin reglas unitarias (UNIT).** Una regla $A \to B$ con $B$ variable es **unitaria**. Para cada par $(A, B)$ con $A \Rightarrow^* B$ por reglas unitarias y cada regla no unitaria $B \to \alpha$ se agrega $A \to \alpha$, y se borran las unitarias: toda derivación vieja es una cadena de unitarias y una regla no unitaria, y se acorta a un paso.
 
-El orden importa: DEL puede crear reglas unitarias (de $A \to BC$ con $C$ anulable sale $A \to B$), así que UNIT va después; y conviene BIN antes que DEL, porque borrar subconjuntos de una parte derecha de largo $k$ puede dar $2^k$ reglas. $\blacksquare$
+El orden importa: DEL puede crear reglas unitarias (de $A \to BC$ con $C$ anulable sale $A \to B$), así que UNIT va después; y conviene BIN antes que DEL, porque borrar subconjuntos de una parte derecha de largo $k$ puede dar $2^k$ reglas.
 
 ∎
 
@@ -176,7 +176,7 @@ La forma normal tiene una consecuencia limpia: los árboles son **binarios** y s
 
 **Teorema 6.8** (derivaciones de largo 2n − 1). Si $G$ está en FNC y $w \ne \varepsilon$ tiene largo $n$, toda derivación de $w$ desde $S$ tiene exactamente $2n - 1$ pasos.
 
-**Demostración · [Teorema 6.8](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-2n).** Por inducción en $n$, para cualquier variable $A$ (no solo la inicial). Si $n = 1$, $A \Rightarrow w$ tiene que ser una regla $A \to a$: 1 paso, $2 \cdot 1 - 1 = 1$. Si $n \ge 2$, el primer paso es $A \to BC$ (una regla $A \to a$ no puede dar una cadena de largo 2 o más). Entonces $w = uv$ con $B \Rightarrow^* u$, $C \Rightarrow^* v$, $|u| = n_1 \ge 1$ y $|v| = n_2 \ge 1$, $n_1 + n_2 = n$ (en FNC ninguna variable distinta de la inicial produce $\varepsilon$). Por hipótesis los pasos son $1 + (2n_1 - 1) + (2n_2 - 1) = 2n - 1$. $\blacksquare$
+**Demostración · [Teorema 6.8](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-2n).** Por inducción en $n$, para cualquier variable $A$ (no solo la inicial). Si $n = 1$, $A \Rightarrow w$ tiene que ser una regla $A \to a$: 1 paso, $2 \cdot 1 - 1 = 1$. Si $n \ge 2$, el primer paso es $A \to BC$ (una regla $A \to a$ no puede dar una cadena de largo 2 o más). Entonces $w = uv$ con $B \Rightarrow^* u$, $C \Rightarrow^* v$, $|u| = n_1 \ge 1$ y $|v| = n_2 \ge 1$, $n_1 + n_2 = n$ (en FNC ninguna variable distinta de la inicial produce $\varepsilon$). Por hipótesis los pasos son $1 + (2n_1 - 1) + (2n_2 - 1) = 2n - 1$.
 
 ∎
 
@@ -196,7 +196,7 @@ El algoritmo lleva las iniciales de John Cocke, Daniel Younger y Tadao Kasami, q
 
 **Teorema 6.9** (corrección de CYK). Para una gramática en FNC y una cadena $w$ no vacía, $A \in T[i, \ell]$ si y solo si $A \Rightarrow^* w_i \cdots w_{i + \ell - 1}$. En particular, el algoritmo decide $w \in L(G)$.
 
-**Demostración · [Teorema 6.9](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-cyk).** Por inducción en $\ell$. Para $\ell = 1$, $A \Rightarrow^* w_i$ en FNC solo puede ser la regla $A \to w_i$ (por el teorema de las derivaciones), y es la definición de $T[i, 1]$. Para $\ell \ge 2$, $A \Rightarrow^* w_i \cdots w_{i+\ell-1}$ si y solo si el primer paso es una regla $A \to BC$ con $B \Rightarrow^* w_i \cdots w_{i+k-1}$ y $C \Rightarrow^* w_{i+k} \cdots w_{i+\ell-1}$ para algún $1 \le k < \ell$ (la cadena es de largo $\ge 2$, así que hay un corte). Por hipótesis inductiva, esas dos condiciones son $B \in T[i, k]$ y $C \in T[i+k, \ell-k]$, que son justamente las de la definición. $\blacksquare$
+**Demostración · [Teorema 6.9](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-cyk).** Por inducción en $\ell$. Para $\ell = 1$, $A \Rightarrow^* w_i$ en FNC solo puede ser la regla $A \to w_i$ (por el teorema de las derivaciones), y es la definición de $T[i, 1]$. Para $\ell \ge 2$, $A \Rightarrow^* w_i \cdots w_{i+\ell-1}$ si y solo si el primer paso es una regla $A \to BC$ con $B \Rightarrow^* w_i \cdots w_{i+k-1}$ y $C \Rightarrow^* w_{i+k} \cdots w_{i+\ell-1}$ para algún $1 \le k < \ell$ (la cadena es de largo $\ge 2$, así que hay un corte). Por hipótesis inductiva, esas dos condiciones son $B \in T[i, k]$ y $C \in T[i+k, \ell-k]$, que son justamente las de la definición.
 
 ∎
 

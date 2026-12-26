@@ -324,7 +324,7 @@ El reverso se define por recursión, que es la forma natural de hablar de cadena
 
 **Proposición 1.2** (el reverso de una concatenación). Para todas las cadenas $x$ e $y$: $|xy| = |x| + |y|$ y $(xy)^R = y^R x^R$.
 
-**Demostración · [Proposición 1.2](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-reverso).** Por inducción en $|y|$. Si $y = \varepsilon$, entonces $|xy| = |x| + 0$ y $(x\varepsilon)^R = x^R = \varepsilon\, x^R = y^R x^R$. Supongamos que vale para toda $y$ de largo $k$, y sea $y' = ya$ con $|y| = k$ y $a$ un símbolo. El largo crece en uno: $|xya| = |xy| + 1 = |x| + |y| + 1$. Para el reverso, por la definición, $(xya)^R = a\,(xy)^R$, que por la hipótesis inductiva es $a\,y^R x^R$; y como $(ya)^R = a\,y^R$, queda $(xya)^R = (ya)^R\, x^R$. $\blacksquare$
+**Demostración · [Proposición 1.2](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-reverso).** Por inducción en $|y|$. Si $y = \varepsilon$, entonces $|xy| = |x| + 0$ y $(x\varepsilon)^R = x^R = \varepsilon\, x^R = y^R x^R$. Supongamos que vale para toda $y$ de largo $k$, y sea $y' = ya$ con $|y| = k$ y $a$ un símbolo. El largo crece en uno: $|xya| = |xy| + 1 = |x| + |y| + 1$. Para el reverso, por la definición, $(xya)^R = a\,(xy)^R$, que por la hipótesis inductiva es $a\,y^R x^R$; y como $(ya)^R = a\,y^R$, queda $(xya)^R = (ya)^R\, x^R$.
 
 ∎
 
@@ -334,7 +334,7 @@ Hay un hecho sobre $\Sigma^*$ que usaremos al final del capítulo. Aunque es inf
 
 **Teorema 1.3** ($\Sigma^*$ es numerable). Para todo alfabeto $\Sigma$, el conjunto $\Sigma^*$ es infinito **numerable** (*countably infinite*): sus cadenas se pueden poner en una lista $w_1, w_2, w_3, \dots$ en la que cada una aparece en un lugar finito.
 
-**Demostración · [Teorema 1.3](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-sigma-numerable).** Sea $k = |\Sigma|$. Hay $k^n$ cadenas de largo $n$, un número finito. Antes de una cadena $w$ de largo $n$, en el orden canónico, solo pueden estar cadenas de largo a lo sumo $n$, que son $1 + k + \cdots + k^n$ en total: un número finito. Entonces $w$ ocupa un lugar finito, y la lista que recorre los largos $0, 1, 2, \dots$ la alcanza. Como $\Sigma$ no es vacío, hay cadenas de todo largo, y la lista es infinita. $\blacksquare$
+**Demostración · [Teorema 1.3](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-sigma-numerable).** Sea $k = |\Sigma|$. Hay $k^n$ cadenas de largo $n$, un número finito. Antes de una cadena $w$ de largo $n$, en el orden canónico, solo pueden estar cadenas de largo a lo sumo $n$, que son $1 + k + \cdots + k^n$ en total: un número finito. Entonces $w$ ocupa un lugar finito, y la lista que recorre los largos $0, 1, 2, \dots$ la alcanza. Como $\Sigma$ no es vacío, hay cadenas de todo largo, y la lista es infinita.
 
 ∎
 
@@ -384,7 +384,7 @@ $$
 D = \{\, w_i : w_i \notin L_i \,\}.\tag{1.1}
 $$
 
-$D$ es un lenguaje sobre $\Sigma$, porque es un subconjunto de $\Sigma^*$. Pero no está en la lista: si $D = L_k$ para algún $k$, preguntemos si $w_k \in D$. Por la definición [(1.1)](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#eq:c1-diagonal), $w_k \in D$ si y solo si $w_k \notin L_k$; y como $D = L_k$, también $w_k \in D$ si y solo si $w_k \in L_k$. Las dos cosas juntas dicen que $w_k \in L_k$ si y solo si $w_k \notin L_k$, una contradicción. Así que ninguna lista contiene a todos los lenguajes. $\blacksquare$
+$D$ es un lenguaje sobre $\Sigma$, porque es un subconjunto de $\Sigma^*$. Pero no está en la lista: si $D = L_k$ para algún $k$, preguntemos si $w_k \in D$. Por la definición [(1.1)](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#eq:c1-diagonal), $w_k \in D$ si y solo si $w_k \notin L_k$; y como $D = L_k$, también $w_k \in D$ si y solo si $w_k \in L_k$. Las dos cosas juntas dicen que $w_k \in L_k$ si y solo si $w_k \notin L_k$, una contradicción. Así que ninguna lista contiene a todos los lenguajes.
 
 ∎
 
@@ -404,7 +404,7 @@ Ahora juntamos las dos mitades. Los programas son numerables y los lenguajes no.
 
 **Teorema 1.7** (hay lenguajes que ninguna máquina reconoce). Para todo alfabeto $\Sigma$ y todo modelo de máquina cuyas máquinas se describen con cadenas finitas, hay lenguajes sobre $\Sigma$ que ninguna máquina del modelo reconoce.
 
-**Demostración · [Teorema 1.7](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-hay-mas).** Las descripciones de las máquinas son cadenas sobre un alfabeto finito $\Gamma$, y por el teorema [Teorema 1.3](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-sigma-numerable) se pueden poner en una lista $M_1, M_2, \dots$ (las cadenas que no describen ninguna máquina simplemente se saltan). Sea $L_i$ el lenguaje que reconoce $M_i$. Entonces $L_1, L_2, \dots$ es una lista de lenguajes, y por el teorema [Teorema 1.6](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-cantor) no contiene a todos. Cualquier lenguaje fuera de la lista es uno que ninguna máquina reconoce. $\blacksquare$
+**Demostración · [Teorema 1.7](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-hay-mas).** Las descripciones de las máquinas son cadenas sobre un alfabeto finito $\Gamma$, y por el teorema [Teorema 1.3](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-sigma-numerable) se pueden poner en una lista $M_1, M_2, \dots$ (las cadenas que no describen ninguna máquina simplemente se saltan). Sea $L_i$ el lenguaje que reconoce $M_i$. Entonces $L_1, L_2, \dots$ es una lista de lenguajes, y por el teorema [Teorema 1.6](https://aaramirez.github.io/teoria-de-la-computacion/01-que-es-computar.html#c1-cantor) no contiene a todos. Cualquier lenguaje fuera de la lista es uno que ninguna máquina reconoce.
 
 ∎
 
@@ -670,7 +670,7 @@ Una propiedad que usaremos todo el capítulo es que se puede cortar la lectura e
 
 **Lema 2.3** (lectura por partes). Para todo estado $q$ y todas las cadenas $x$ e $y$: $\hat\delta(q, xy) = \hat\delta(\hat\delta(q, x), y)$.
 
-**Demostración · [Lema 2.3](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-delta-concat).** Por inducción en $|y|$. Si $y = \varepsilon$, ambos lados valen $\hat\delta(q, x)$, por la primera igualdad de [(2.1)](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#eq:c2-delta-hat). Si vale para $y$ y tomamos $ya$ con $a$ un símbolo, por la segunda igualdad $\hat\delta(q, xya) = \delta(\hat\delta(q, xy), a)$, que por la hipótesis inductiva es $\delta(\hat\delta(\hat\delta(q,x), y), a)$, y eso es $\hat\delta(\hat\delta(q,x), ya)$ por la misma igualdad. $\blacksquare$
+**Demostración · [Lema 2.3](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-delta-concat).** Por inducción en $|y|$. Si $y = \varepsilon$, ambos lados valen $\hat\delta(q, x)$, por la primera igualdad de [(2.1)](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#eq:c2-delta-hat). Si vale para $y$ y tomamos $ya$ con $a$ un símbolo, por la segunda igualdad $\hat\delta(q, xya) = \delta(\hat\delta(q, xy), a)$, que por la hipótesis inductiva es $\delta(\hat\delta(\hat\delta(q,x), y), a)$, y eso es $\hat\delta(\hat\delta(q,x), ya)$ por la misma igualdad.
 
 ∎
 
@@ -704,7 +704,7 @@ Falta lo más importante: demostrar que la máquina hace lo que decimos. Un dibu
 
 **Teorema 2.4** (el AFD de DIV3 es correcto). Sea $M$ el AFD de la tabla anterior. Para toda cadena binaria $w$ se cumple $\hat\delta(q_0, w) = q_{v(w) \bmod 3}$, donde $v(w)$ es el valor de $w$ en binario ($v(\varepsilon) = 0$). En consecuencia, $L(M) = \text{DIV3}$.
 
-**Demostración · [Teorema 2.4](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-div3).** Por inducción en $|w|$. Si $w = \varepsilon$: $\hat\delta(q_0, \varepsilon) = q_0 = q_{0 \bmod 3}$. Supongamos que vale para $w$ y sea $b$ un bit. Como $v(wb) = 2\,v(w) + b$, por [(2.2)](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#eq:c2-resto) su resto es $(2\,r + b) \bmod 3$ con $r = v(w) \bmod 3$. Por la definición de $\hat\delta$ y la hipótesis inductiva, $\hat\delta(q_0, wb) = \delta(\hat\delta(q_0, w), b) = \delta(q_r, b) = q_{(2r + b) \bmod 3}$, que es $q_{v(wb) \bmod 3}$. Para el lenguaje: $M$ acepta $w$ si y solo si $\hat\delta(q_0, w) = q_0$, es decir, si y solo si $v(w) \bmod 3 = 0$. $\blacksquare$
+**Demostración · [Teorema 2.4](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-div3).** Por inducción en $|w|$. Si $w = \varepsilon$: $\hat\delta(q_0, \varepsilon) = q_0 = q_{0 \bmod 3}$. Supongamos que vale para $w$ y sea $b$ un bit. Como $v(wb) = 2\,v(w) + b$, por [(2.2)](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#eq:c2-resto) su resto es $(2\,r + b) \bmod 3$ con $r = v(w) \bmod 3$. Por la definición de $\hat\delta$ y la hipótesis inductiva, $\hat\delta(q_0, wb) = \delta(\hat\delta(q_0, w), b) = \delta(q_r, b) = q_{(2r + b) \bmod 3}$, que es $q_{v(wb) \bmod 3}$. Para el lenguaje: $M$ acepta $w$ si y solo si $\hat\delta(q_0, w) = q_0$, es decir, si y solo si $v(w) \bmod 3 = 0$.
 
 ∎
 
@@ -856,7 +856,7 @@ Hasta aquí, tres lenguajes regulares: DIV3, las cadenas que terminan en 01 y lo
 
 **Proposición 2.6** (los lenguajes finitos son regulares). Todo lenguaje finito $L$ es regular.
 
-**Demostración · [Proposición 2.6](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-finito).** Sea $P$ el conjunto de los prefijos de las cadenas de $L$ (incluida $\varepsilon$), que es finito. Definimos el AFD con estados $P \cup \{\bot\}$, inicial $\varepsilon$, finales $L$, y transiciones $\delta(u, a) = ua$ si $ua \in P$ y $\delta(u, a) = \bot$ en otro caso, con $\delta(\bot, a) = \bot$. Por inducción en $|w|$ se tiene $\hat\delta(\varepsilon, w) = w$ si $w \in P$ y $\bot$ si no. Así que la máquina termina en un final exactamente cuando $w \in L$. $\blacksquare$
+**Demostración · [Proposición 2.6](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-finito).** Sea $P$ el conjunto de los prefijos de las cadenas de $L$ (incluida $\varepsilon$), que es finito. Definimos el AFD con estados $P \cup \{\bot\}$, inicial $\varepsilon$, finales $L$, y transiciones $\delta(u, a) = ua$ si $ua \in P$ y $\delta(u, a) = \bot$ en otro caso, con $\delta(\bot, a) = \bot$. Por inducción en $|w|$ se tiene $\hat\delta(\varepsilon, w) = w$ si $w \in P$ y $\bot$ si no. Así que la máquina termina en un final exactamente cuando $w \in L$.
 
 ∎
 
@@ -886,7 +886,7 @@ y los finales $F_\cap = F_1 \times F_2$ para la intersección, o $F_\cup = (F_1 
 
 **Teorema 2.8** (corrección de la construcción producto). Con $F = F_\cap$, $L(M) = L(M_1) \cap L(M_2)$; con $F = F_\cup$, $L(M) = L(M_1) \cup L(M_2)$.
 
-**Demostración · [Teorema 2.8](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-producto).** Primero, por inducción en $|w|$, se tiene $\hat\delta\bigl((p, r), w\bigr) = \bigl(\hat\delta_1(p, w),\ \hat\delta_2(r, w)\bigr)$: para $w = \varepsilon$ ambos lados son $(p, r)$; y si vale para $w$, entonces para $wa$ el lado izquierdo es $\delta\bigl(\hat\delta((p,r), w), a\bigr) = \bigl(\delta_1(\hat\delta_1(p, w), a),\ \delta_2(\hat\delta_2(r, w), a)\bigr)$, que es el lado derecho. Ahora, $w \in L(M)$ si y solo si $\bigl(\hat\delta_1(p_0, w), \hat\delta_2(r_0, w)\bigr) \in F$. Con $F_\cap$ eso dice que $\hat\delta_1(p_0, w) \in F_1$ **y** $\hat\delta_2(r_0, w) \in F_2$, o sea $w \in L(M_1) \cap L(M_2)$. Con $F_\cup$ dice que alguna de las dos cosas ocurre, o sea $w \in L(M_1) \cup L(M_2)$. $\blacksquare$
+**Demostración · [Teorema 2.8](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-producto).** Primero, por inducción en $|w|$, se tiene $\hat\delta\bigl((p, r), w\bigr) = \bigl(\hat\delta_1(p, w),\ \hat\delta_2(r, w)\bigr)$: para $w = \varepsilon$ ambos lados son $(p, r)$; y si vale para $w$, entonces para $wa$ el lado izquierdo es $\delta\bigl(\hat\delta((p,r), w), a\bigr) = \bigl(\delta_1(\hat\delta_1(p, w), a),\ \delta_2(\hat\delta_2(r, w), a)\bigr)$, que es el lado derecho. Ahora, $w \in L(M)$ si y solo si $\bigl(\hat\delta_1(p_0, w), \hat\delta_2(r_0, w)\bigr) \in F$. Con $F_\cap$ eso dice que $\hat\delta_1(p_0, w) \in F_1$ **y** $\hat\delta_2(r_0, w) \in F_2$, o sea $w \in L(M_1) \cap L(M_2)$. Con $F_\cup$ dice que alguna de las dos cosas ocurre, o sea $w \in L(M_1) \cup L(M_2)$.
 
 ∎
 
@@ -902,7 +902,7 @@ El complemento es todavía más simple: para aceptar lo que la máquina rechazab
 
 **Teorema 2.9** (el complemento de un lenguaje regular es regular). Si $M = (Q, \Sigma, \delta, q_0, F)$ es un AFD, entonces $M' = (Q, \Sigma, \delta, q_0, Q \setminus F)$ cumple $L(M') = \Sigma^* \setminus L(M)$.
 
-**Demostración · [Teorema 2.9](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-complemento).** $M$ y $M'$ tienen la misma $\delta$, así que $\hat\delta(q_0, w)$ es el mismo estado en las dos. Como $\delta$ es una función total, ese estado existe y es único para toda $w$. Entonces $w \in L(M')$ si y solo si $\hat\delta(q_0, w) \in Q \setminus F$, es decir, si y solo si $\hat\delta(q_0, w) \notin F$, es decir, si y solo si $w \notin L(M)$. $\blacksquare$
+**Demostración · [Teorema 2.9](https://aaramirez.github.io/teoria-de-la-computacion/02-automatas-finitos.html#c2-complemento).** $M$ y $M'$ tienen la misma $\delta$, así que $\hat\delta(q_0, w)$ es el mismo estado en las dos. Como $\delta$ es una función total, ese estado existe y es único para toda $w$. Entonces $w \in L(M')$ si y solo si $\hat\delta(q_0, w) \in Q \setminus F$, es decir, si y solo si $\hat\delta(q_0, w) \notin F$, es decir, si y solo si $w \notin L(M)$.
 
 ∎
 
@@ -1144,7 +1144,7 @@ Primero se cierra el inicial; luego, por cada símbolo, se mueve cada estado act
 
 **Lema 3.3** (los estados activos). Para toda cadena $w = w_1 \cdots w_m$ con $w_i \in \Sigma$, el conjunto $S_i$ de [(3.1)](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html#eq:c3-activos) es el conjunto de los estados $r$ tales que $N$ puede llegar a $r$ desde $q_0$ leyendo exactamente $w_1 \cdots w_i$ (con las transiciones $\varepsilon$ que se quiera). En particular, $N$ acepta $w$ si y solo si $S_m \cap F \neq \emptyset$.
 
-**Demostración · [Lema 3.3](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html#c3-lema-activos).** Por inducción en $i$. Para $i = 0$, desde $q_0$ sin leer nada solo se llega con transiciones $\varepsilon$, y eso es por definición $E(\{q_0\}) = S_0$. Supongamos cierto el enunciado para $i - 1$. Un camino que lee $w_1 \cdots w_i$ se parte en tres tramos: un camino que lee $w_1 \cdots w_{i-1}$ y llega a algún $r \in S_{i-1}$ (hipótesis de inducción); un paso con el símbolo $w_i$, a algún $r' \in \delta(r, w_i)$; y cero o más transiciones $\varepsilon$ desde $r'$. Los estados alcanzables así son justo $E(\bigcup_{r \in S_{i-1}} \delta(r, w_i)) = S_i$. La última afirmación se sigue: aceptar es poder terminar en un final, o sea, $S_m \cap F \neq \emptyset$. $\blacksquare$
+**Demostración · [Lema 3.3](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html#c3-lema-activos).** Por inducción en $i$. Para $i = 0$, desde $q_0$ sin leer nada solo se llega con transiciones $\varepsilon$, y eso es por definición $E(\{q_0\}) = S_0$. Supongamos cierto el enunciado para $i - 1$. Un camino que lee $w_1 \cdots w_i$ se parte en tres tramos: un camino que lee $w_1 \cdots w_{i-1}$ y llega a algún $r \in S_{i-1}$ (hipótesis de inducción); un paso con el símbolo $w_i$, a algún $r' \in \delta(r, w_i)$; y cero o más transiciones $\varepsilon$ desde $r'$. Los estados alcanzables así son justo $E(\bigcup_{r \in S_{i-1}} \delta(r, w_i)) = S_i$. La última afirmación se sigue: aceptar es poder terminar en un final, o sea, $S_m \cap F \neq \emptyset$.
 
 ∎
 
@@ -1161,7 +1161,7 @@ Ahora la pregunta pendiente: ¿existen lenguajes que un AFN reconoce y ningún A
 - $q_0' = E(\{q_0\})$;
 - $F' = \{ R \in Q' : R \cap F \neq \emptyset \}$.
 
-$D$ es un AFD: $\delta'$ está definida para todo subconjunto y todo símbolo y da un solo subconjunto (el vacío $\emptyset$ es el **estado trampa**, *trap state* o *dead state*, del que no se sale). Veamos que $D$ lee $w = w_1 \cdots w_m$ pasando por los estados $S_0, S_1, \dots, S_m$ de [(3.1)](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html#eq:c3-activos). Por inducción: $D$ empieza en $q_0' = E(\{q_0\}) = S_0$; y si tras $i - 1$ símbolos está en $S_{i-1}$, al leer $w_i$ pasa a $\delta'(S_{i-1}, w_i) = E(\bigcup_{r \in S_{i-1}} \delta(r, w_i)) = S_i$. Entonces $D$ acepta $w$ si y solo si $S_m \in F'$, es decir, $S_m \cap F \neq \emptyset$, y por el lema [Lema 3.3](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html#c3-lema-activos) eso ocurre si y solo si $N$ acepta $w$. $\blacksquare$
+$D$ es un AFD: $\delta'$ está definida para todo subconjunto y todo símbolo y da un solo subconjunto (el vacío $\emptyset$ es el **estado trampa**, *trap state* o *dead state*, del que no se sale). Veamos que $D$ lee $w = w_1 \cdots w_m$ pasando por los estados $S_0, S_1, \dots, S_m$ de [(3.1)](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html#eq:c3-activos). Por inducción: $D$ empieza en $q_0' = E(\{q_0\}) = S_0$; y si tras $i - 1$ símbolos está en $S_{i-1}$, al leer $w_i$ pasa a $\delta'(S_{i-1}, w_i) = E(\bigcup_{r \in S_{i-1}} \delta(r, w_i)) = S_i$. Entonces $D$ acepta $w$ si y solo si $S_m \in F'$, es decir, $S_m \cap F \neq \emptyset$, y por el lema [Lema 3.3](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html#c3-lema-activos) eso ocurre si y solo si $N$ acepta $w$.
 
 ∎
 
@@ -1189,7 +1189,7 @@ La construcción dice que el AFD existe, no que sea chico. Con $L_3$ hay una pis
 
 **Demostración · [Teorema 3.5](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html#c3-teo-explosion).** (a) Los estados son $q_0, \dots, q_n$, con inicial $q_0$ y final $q_n$. Desde $q_0$, con 0 o con 1, se vuelve a $q_0$; además, con 1 se puede ir a $q_1$. Para $1 \le i < n$, con 0 o con 1 se pasa de $q_i$ a $q_{i+1}$. Si $w \in L_n$, el 1 que está $n$ símbolos antes del final se lee en $q_0$, se elige pasar a $q_1$, y los $n - 1$ símbolos siguientes llevan a $q_n$: la cadena termina ahí. Recíprocamente, para terminar en $q_n$ hay que haber salido de $q_0$ con un 1 exactamente $n$ símbolos antes del final, así que el $n$-ésimo símbolo desde el final de $w$ es un 1.
 
-(b) Sea $D$ un AFD para $L_n$. Tomemos dos cadenas distintas $x, y \in \{0,1\}^n$. Difieren en alguna posición $i$ ($1 \le i \le n$); digamos que $x_i = 1$ y $y_i = 0$. Sea $z = 0^{i-1}$. La cadena $xz$ tiene largo $n + i - 1$, así que su $n$-ésimo símbolo desde el final está en la posición $i$, que es $x_i = 1$: $xz \in L_n$. Igual, $yz$ tiene en esa posición $y_i = 0$: $yz \notin L_n$. Si $D$ terminara en el mismo estado después de leer $x$ que después de leer $y$, terminaría en el mismo estado después de $xz$ que de $yz$, y los aceptaría o rechazaría a la vez: contradicción. Entonces las $2^n$ cadenas de largo $n$ dejan a $D$ en $2^n$ estados distintos. $\blacksquare$
+(b) Sea $D$ un AFD para $L_n$. Tomemos dos cadenas distintas $x, y \in \{0,1\}^n$. Difieren en alguna posición $i$ ($1 \le i \le n$); digamos que $x_i = 1$ y $y_i = 0$. Sea $z = 0^{i-1}$. La cadena $xz$ tiene largo $n + i - 1$, así que su $n$-ésimo símbolo desde el final está en la posición $i$, que es $x_i = 1$: $xz \in L_n$. Igual, $yz$ tiene en esa posición $y_i = 0$: $yz \notin L_n$. Si $D$ terminara en el mismo estado después de leer $x$ que después de leer $y$, terminaría en el mismo estado después de $xz$ que de $yz$, y los aceptaría o rechazaría a la vez: contradicción. Entonces las $2^n$ cadenas de largo $n$ dejan a $D$ en $2^n$ estados distintos.
 
 ∎
 
@@ -1388,7 +1388,7 @@ Recordemos las operaciones sobre lenguajes. La **concatenación** (*concatenatio
 
 **Concatenación.** El autómata es $N = (Q_1 \cup Q_2, \Sigma, \delta, q_1, F_2)$ con $\delta = \delta_1$ y $\delta = \delta_2$ en sus estados, salvo que para cada $f \in F_1$ se agrega $q_2$ a $\delta(f, \varepsilon)$. Si $w = xy$ con $x \in A$ y $y \in B$: $N$ lee $x$ por un camino aceptado de $N_1$ hasta un $f \in F_1$, salta con $\varepsilon$ a $q_2$ y lee $y$ por un camino aceptado de $N_2$; termina en $F_2$. Recíprocamente, un camino aceptado de $N$ empieza en $Q_1$ y termina en $F_2 \subseteq Q_2$; la única manera de pasar de $Q_1$ a $Q_2$ es la flecha $\varepsilon$ que se agregó, de algún $f \in F_1$ a $q_2$. Cortando el camino ahí, el tramo anterior es un camino aceptado de $N_1$ que lee una cadena $x \in A$, y el posterior es un camino aceptado de $N_2$ que lee $y \in B$; como $\varepsilon$ no consume nada, $w = xy$.
 
-**Estrella.** Se agrega un estado nuevo $s$, que es el inicial y es final, con $\delta(s, \varepsilon) = \{q_1\}$; los finales son $F_1 \cup \{s\}$; y para cada $f \in F_1$ se agrega $q_1$ a $\delta(f, \varepsilon)$. Si $w = x_1 \cdots x_k$ con cada $x_i \in A$: para $k = 0$, $w = \varepsilon$ y $N$ acepta en $s$; para $k \ge 1$, el camino es $s \xrightarrow{\varepsilon} q_1$, luego $x_1$ hasta un $f_1 \in F_1$, luego $\varepsilon$ de vuelta a $q_1$, luego $x_2$, y así hasta $x_k$, que termina en $F_1 \subseteq F$. Recíprocamente, sea $w$ aceptada. Como a $s$ no entra ninguna flecha, si el camino termina en $s$ es que no se movió y $w = \varepsilon \in A^*$. Si no, termina en $F_1$; lo cortamos en cada paso $\varepsilon$ que va de un final $f \in F_1$ a $q_1$. Cada tramo, que empieza en $q_1$ (el primero, después del salto inicial desde $s$) y termina en un final de $N_1$, es un camino aceptado de $N_1$, y lee una cadena de $A$. La concatenación de todos ellos es $w$, así que $w \in A^*$. $\blacksquare$
+**Estrella.** Se agrega un estado nuevo $s$, que es el inicial y es final, con $\delta(s, \varepsilon) = \{q_1\}$; los finales son $F_1 \cup \{s\}$; y para cada $f \in F_1$ se agrega $q_1$ a $\delta(f, \varepsilon)$. Si $w = x_1 \cdots x_k$ con cada $x_i \in A$: para $k = 0$, $w = \varepsilon$ y $N$ acepta en $s$; para $k \ge 1$, el camino es $s \xrightarrow{\varepsilon} q_1$, luego $x_1$ hasta un $f_1 \in F_1$, luego $\varepsilon$ de vuelta a $q_1$, luego $x_2$, y así hasta $x_k$, que termina en $F_1 \subseteq F$. Recíprocamente, sea $w$ aceptada. Como a $s$ no entra ninguna flecha, si el camino termina en $s$ es que no se movió y $w = \varepsilon \in A^*$. Si no, termina en $F_1$; lo cortamos en cada paso $\varepsilon$ que va de un final $f \in F_1$ a $q_1$. Cada tramo, que empieza en $q_1$ (el primero, después del salto inicial desde $s$) y termina en un final de $N_1$, es un camino aceptado de $N_1$, y lee una cadena de $A$. La concatenación de todos ellos es $w$, así que $w \in A^*$.
 
 ∎
 
@@ -1578,7 +1578,7 @@ La construcción de **Ken Thompson** (1968, *Regular expression search algorithm
 
 **Unión.** Un camino aceptado empieza en el inicial nuevo, que solo tiene salidas; elige $N(R)$ o $N(S)$ y, por (b), una vez dentro no puede salir salvo por el final de esa pieza, de donde salta al final nuevo. Lee entonces una cadena de $L(R)$ o de $L(S)$; y cada cadena de esos lenguajes da un camino. **Concatenación.** El estado común $m$ es el final de $N(R)$, que por (b) no tiene salidas dentro de $N(R)$, y el inicial de $N(S)$, que por (b) no tiene entradas dentro de $N(S)$. Entonces todo camino de $N(RS)$ pasa por $m$ de un solo modo: primero un camino de $N(R)$ hasta $m$, luego uno de $N(S)$ desde $m$, y lee $xy$ con $x \in L(R)$ y $y \in L(S)$. **Estrella.** Un camino aceptado, o salta directo al final nuevo (y lee $\varepsilon$), o entra a $N(R)$, lo recorre hasta su final (leyendo una cadena $x_1 \in L(R)$) y ahí elige entre salir o volver al inicial de $N(R)$ para otra vuelta, que lee $x_2$, y así. Lee $x_1 \cdots x_k$ con cada $x_j \in L(R)$, y $k \ge 0$; y cada cadena de $L(R)^*$ da un camino. Así vale (a). La propiedad (b) se ve en cada construcción: los estados nuevos tienen entradas solo desde fuera o salidas solo hacia fuera, y los demás no cambian.
 
-Para (c), sea $n(R)$ el número de estados. Símbolo, $\varepsilon$ y $\emptyset$ tienen 2, con $|R| = 1$. La unión tiene $n(R) + n(S) + 2 \le 2|R| + 2|S| + 2 = 2(|R| + |S| + 1)$. La concatenación, $n(R) + n(S) - 1 \le 2(|R| + |S| + 1)$. La estrella, $n(R) + 2 \le 2(|R| + 1)$. Las salidas: un estado nuevo de la unión o de la estrella tiene a lo sumo dos, y los demás conservan las que tenían, salvo el final de $N(R)$ dentro de una estrella, que no tenía ninguna y recibe exactamente dos: la vuelta y la salida. $\blacksquare$
+Para (c), sea $n(R)$ el número de estados. Símbolo, $\varepsilon$ y $\emptyset$ tienen 2, con $|R| = 1$. La unión tiene $n(R) + n(S) + 2 \le 2|R| + 2|S| + 2 = 2(|R| + |S| + 1)$. La concatenación, $n(R) + n(S) - 1 \le 2(|R| + |S| + 1)$. La estrella, $n(R) + 2 \le 2(|R| + 1)$. Las salidas: un estado nuevo de la unión o de la estrella tiene a lo sumo dos, y los demás conservan las que tenían, salvo el final de $N(R)$ dentro de una estrella, que no tenía ninguna y recibe exactamente dos: la vuelta y la salida.
 
 ∎
 
@@ -1836,7 +1836,7 @@ $$
 
 entre cada $i$ y cada $j$ que queden. Entonces $G$ y $G'$ aceptan el mismo lenguaje.
 
-**Demostración · [Lema 4.6](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-lema-elim).** Un camino aceptado de $G$ puede o no pasar por $q$. Si no pasa, usa flechas de $G'$ con las mismas etiquetas $R_{ij}$, que son parte de $R'_{ij}$. Si pasa, parte el camino en las visitas a $q$: cada tramo máximo que entra a $q$ desde un $i$, da cero o más vueltas en $q$ y sale hacia un $j$ lee una cadena de $L(R_{iq}) \circ L(R_{qq})^* \circ L(R_{qj})$, que es parte de $L(R'_{ij})$; y los tramos entre una visita y la siguiente son flechas de $G'$. Así todo lo que acepta $G$ lo acepta $G'$. Al revés, una cadena de $L(R'_{ij})$ viene de la primera parte, que es una flecha de $G$, o de la segunda, que se reconstruye en $G$ pasando por $q$. Entonces los lenguajes coinciden. $\blacksquare$
+**Demostración · [Lema 4.6](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-lema-elim).** Un camino aceptado de $G$ puede o no pasar por $q$. Si no pasa, usa flechas de $G'$ con las mismas etiquetas $R_{ij}$, que son parte de $R'_{ij}$. Si pasa, parte el camino en las visitas a $q$: cada tramo máximo que entra a $q$ desde un $i$, da cero o más vueltas en $q$ y sale hacia un $j$ lee una cadena de $L(R_{iq}) \circ L(R_{qq})^* \circ L(R_{qj})$, que es parte de $L(R'_{ij})$; y los tramos entre una visita y la siguiente son flechas de $G'$. Así todo lo que acepta $G$ lo acepta $G'$. Al revés, una cadena de $L(R'_{ij})$ viene de la primera parte, que es una flecha de $G$, o de la segunda, que se reconstruye en $G$ pasando por $q$. Entonces los lenguajes coinciden.
 
 ∎
 
@@ -1852,7 +1852,7 @@ Esa expresión no se adivina a ojo, y funciona: `1001` (9) y `110` (6) encajan; 
 
 El orden importa. Si se elimina $q_1$ primero y $q_2$ después, sale $(0 \cup 11 \cup 10(1 \cup 00)^*01)^*$; si se empieza por $q_0$, sale una expresión de 53 símbolos, frente a los 14 de la anterior, y las tres describen el mismo lenguaje. En el peor caso, el tamaño de la expresión crece de manera exponencial con el número de estados: Ehrenfeucht y Zeiger (1976) lo probaron con alfabetos que crecen con el autómata, y Gruber y Holzer (2008), incluso con un alfabeto de solo dos símbolos. La equivalencia es exacta, pero no siempre es compacta. Con esto, el ciclo del teorema está completo.
 
-**Demostración · [Teorema 4.2](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-teo-kleene).** (1) implica (2): todo AFD es un AFN. (2) implica (1): el teorema de Rabin y Scott ([capítulo 3](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html)), por subconjuntos. (3) implica (2): el lema [Lema 4.4](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-lema-thompson), porque $N(R)$ es un AFN con $L(N(R)) = L(R)$. (1) implica (3): dado un AFD $M$, se arma el GNFA con $I$ y $F$, que acepta $L(M)$; se aplica el lema [Lema 4.6](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-lema-elim) una vez por cada estado de $M$, y cada paso conserva el lenguaje; cuando solo quedan $I$ y $F$, la etiqueta $R$ de la única flecha cumple $L(R) = L(M)$. $\blacksquare$
+**Demostración · [Teorema 4.2](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-teo-kleene).** (1) implica (2): todo AFD es un AFN. (2) implica (1): el teorema de Rabin y Scott ([capítulo 3](https://aaramirez.github.io/teoria-de-la-computacion/03-no-determinismo.html)), por subconjuntos. (3) implica (2): el lema [Lema 4.4](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-lema-thompson), porque $N(R)$ es un AFN con $L(N(R)) = L(R)$. (1) implica (3): dado un AFD $M$, se arma el GNFA con $I$ y $F$, que acepta $L(M)$; se aplica el lema [Lema 4.6](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-lema-elim) una vez por cada estado de $M$, y cada paso conserva el lenguaje; cuando solo quedan $I$ y $F$, la etiqueta $R$ de la única flecha cumple $L(R) = L(M)$.
 
 ∎
 
@@ -1959,7 +1959,7 @@ Lo que **sí** sale de lo regular es la **referencia hacia atrás** (*backrefere
 
 **Teorema 4.7** (las cadenas ww no son regulares). El lenguaje $W = \{ ww : w \in \{0,1\}^+ \}$ no es regular.
 
-**Demostración · [Teorema 4.7](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-teo-ww).** Supongamos un AFD con $k$ estados que reconoce $W$. Tomemos las $k + 1$ cadenas $0^i 1$ con $0 \le i \le k$. Dos de ellas, $0^i1$ y $0^j1$ con $i < j$, dejan al AFD en el mismo estado: es el **principio del palomar** (*pigeonhole principle*; si repartes $k + 1$ palomas en $k$ nidos, algún nido recibe dos), que el [capítulo 5](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html) convierte en el lema de bombeo. Sea $z = 0^i 1$. Entonces $0^i 1 z = (0^i 1)(0^i 1) \in W$, y el AFD, que acaba en el mismo estado con $0^j1$ que con $0^i1$, también acepta $0^j 1 z = 0^j 1 0^i 1$. Veamos que no está en $W$. Esa cadena tiene largo $i + j + 2$ y exactamente dos 1, en las posiciones $j + 1$ y $i + j + 2$. Si el largo fuera impar, no podría ser $uu$. Si es par y fuera $uu$, con $|u| = (i + j + 2)/2$, los 1 de la cadena se reparten por igual entre las dos copias, así que hay uno en cada mitad, y como la segunda copia repite a la primera desplazada $|u|$ posiciones, los dos 1 estarían a distancia $|u|$. Pero su distancia es $(i + j + 2) - (j + 1) = i + 1$, y $i + 1 = (i + j + 2)/2$ da $i = j$: contradicción. $\blacksquare$
+**Demostración · [Teorema 4.7](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-teo-ww).** Supongamos un AFD con $k$ estados que reconoce $W$. Tomemos las $k + 1$ cadenas $0^i 1$ con $0 \le i \le k$. Dos de ellas, $0^i1$ y $0^j1$ con $i < j$, dejan al AFD en el mismo estado: es el **principio del palomar** (*pigeonhole principle*; si repartes $k + 1$ palomas en $k$ nidos, algún nido recibe dos), que el [capítulo 5](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html) convierte en el lema de bombeo. Sea $z = 0^i 1$. Entonces $0^i 1 z = (0^i 1)(0^i 1) \in W$, y el AFD, que acaba en el mismo estado con $0^j1$ que con $0^i1$, también acepta $0^j 1 z = 0^j 1 0^i 1$. Veamos que no está en $W$. Esa cadena tiene largo $i + j + 2$ y exactamente dos 1, en las posiciones $j + 1$ y $i + j + 2$. Si el largo fuera impar, no podría ser $uu$. Si es par y fuera $uu$, con $|u| = (i + j + 2)/2$, los 1 de la cadena se reparten por igual entre las dos copias, así que hay uno en cada mitad, y como la segunda copia repite a la primera desplazada $|u|$ posiciones, los dos 1 estarían a distancia $|u|$. Pero su distancia es $(i + j + 2) - (j + 1) = i + 1$, y $i + 1 = (i + j + 2)/2$ da $i = j$: contradicción.
 
 ∎
 
@@ -1979,7 +1979,7 @@ El caso de manual es `^(a+)+$` contra `aaaa…a!`. La expresión describe las ca
 
 **Teorema 4.8** (el retroceso se duplica). Nuestro motor de retroceso, el de la práctica de esta sección, revisa al menos $2^{n-1}$ caminos para `^(a+)+$` sobre el texto $a^n!$ antes de responder que no hay coincidencia. Un motor de autómata, en cambio, resuelve el mismo problema en $O(n)$ pasos.
 
-**Demostración · [Teorema 4.8](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-teo-retroceso).** El motor es voraz: para `(a+)+` elige primero un grupo lo más largo posible y, si el resto falla, prueba uno más corto. Cada partición de $a^n$ en grupos consecutivos no vacíos corresponde a un camino distinto del motor, y como el texto termina en `!`, todos fallan al final, sin que el motor pueda saberlo antes. Una partición se elige decidiendo, en cada uno de los $n - 1$ huecos entre dos letras, si el grupo continúa o se corta: son $2^{n-1}$ particiones. Del lado del autómata, la simulación lleva a lo sumo $|R|$ estados activos y lee cada letra una vez: $O(|R| \cdot n)$ pasos, con $|R|$ constante. $\blacksquare$
+**Demostración · [Teorema 4.8](https://aaramirez.github.io/teoria-de-la-computacion/04-expresiones-regulares.html#c4-teo-retroceso).** El motor es voraz: para `(a+)+` elige primero un grupo lo más largo posible y, si el resto falla, prueba uno más corto. Cada partición de $a^n$ en grupos consecutivos no vacíos corresponde a un camino distinto del motor, y como el texto termina en `!`, todos fallan al final, sin que el motor pueda saberlo antes. Una partición se elige decidiendo, en cada uno de los $n - 1$ huecos entre dos letras, si el grupo continúa o se corta: son $2^{n-1}$ particiones. Del lado del autómata, la simulación lleva a lo sumo $|R|$ estados activos y lee cada letra una vez: $O(|R| \cdot n)$ pasos, con $|R|$ constante.
 
 ∎
 
@@ -2159,7 +2159,7 @@ Así, `(())()` y `()()()` están en $\text{PAREN}$; `(()` y `())(` no. Un compil
 
 **Demostración · [Teorema 5.2](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-paren).** Supongamos que un AFD $M$ con $p$ estados reconoce $\text{PAREN}$. Consideremos las $p + 1$ cadenas $\varepsilon, (, ((, \dots, (^p$ (cero, una, dos, … $p$ aperturas). Cada una lleva a $M$, desde su estado inicial $q_0$, a algún estado, y hay solo $p$ estados. Por el **principio del palomar** (*pigeonhole principle*, que se estudia en [Matemáticas discretas](https://aaramirez.github.io/matematicas-discretas/03-palomar-e-inclusion-exclusion.html)), dos de esas cadenas, $(^i$ y $(^j$ con $i < j$, llevan a $M$ al mismo estado $q$.
 
-La cadena $(^i )^i$ está en $\text{PAREN}$, así que $M$ la acepta: partiendo de $q$, leer $)^i$ lleva a un estado final. Pero $(^j$ también deja a $M$ en $q$, así que leer $(^j )^i$ lleva a $M$ exactamente al mismo estado final, y $M$ la acepta. Esa cadena tiene $j$ aperturas y solo $i < j$ cierres: no está en $\text{PAREN}$. Contradicción. $\blacksquare$
+La cadena $(^i )^i$ está en $\text{PAREN}$, así que $M$ la acepta: partiendo de $q$, leer $)^i$ lleva a un estado final. Pero $(^j$ también deja a $M$ en $q$, así que leer $(^j )^i$ lleva a $M$ exactamente al mismo estado final, y $M$ la acepta. Esa cadena tiene $j$ aperturas y solo $i < j$ cierres: no está en $\text{PAREN}$. Contradicción.
 
 ∎
 
@@ -2198,7 +2198,7 @@ Lo demostraron en 1961 Bar-Hillel, Perles y Shamir.
 
 Miremos los primeros $p + 1$: $r_0, r_1, \dots, r_p$. Como $M$ tiene solo $p$ estados, el palomar dice que hay dos iguales: $r_a = r_b$ con $0 \le a < b \le p$. Definimos $x = s_1 \cdots s_a$, $y = s_{a+1} \cdots s_b$ y $z = s_{b+1} \cdots s_n$. Entonces $|y| = b - a \ge 1$ y $|xy| = b \le p$.
 
-Leer $x$ lleva a $M$ a $r_a$. Leer $y$ desde $r_a$ lleva a $r_b = r_a$: es un bucle. Por eso, leer $y^i$ desde $r_a$, para cualquier $i \ge 0$, deja a $M$ otra vez en $r_a$. Y desde $r_a = r_b$, leer $z$ lleva a $r_n \in F$, como en la corrida original. Entonces $x y^i z$ termina en $r_n$, que es final, y está en $L$. $\blacksquare$
+Leer $x$ lleva a $M$ a $r_a$. Leer $y$ desde $r_a$ lleva a $r_b = r_a$: es un bucle. Por eso, leer $y^i$ desde $r_a$, para cualquier $i \ge 0$, deja a $M$ otra vez en $r_a$. Y desde $r_a = r_b$, leer $z$ lleva a $r_n \in F$, como en la corrida original. Entonces $x y^i z$ termina en $r_n$, que es final, y está en $L$.
 
 ∎
 
@@ -2215,7 +2215,7 @@ Si tienes una estrategia que gana contra toda elección del adversario, $L$ no e
 
 **Teorema 5.5** ($a^n b^n$ no es regular). El lenguaje $L = \{a^n b^n : n \ge 0\}$ no es regular.
 
-**Demostración · [Teorema 5.5](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-anbn).** El adversario elige $p$. Elegimos $s = a^p b^p \in L$, que mide $2p \ge p$. Sea $s = xyz$ una partición con $|xy| \le p$ y $|y| \ge 1$. Como $xy$ cabe dentro de las primeras $p$ letras, y todas son $a$, resulta $y = a^k$ con $k \ge 1$. Elegimos $i = 2$: $x y^2 z = a^{p+k} b^p$ tiene $p + k$ letras $a$ y $p$ letras $b$, con $k \ge 1$, así que no está en $L$. Ganamos contra toda partición. $\blacksquare$
+**Demostración · [Teorema 5.5](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-anbn).** El adversario elige $p$. Elegimos $s = a^p b^p \in L$, que mide $2p \ge p$. Sea $s = xyz$ una partición con $|xy| \le p$ y $|y| \ge 1$. Como $xy$ cabe dentro de las primeras $p$ letras, y todas son $a$, resulta $y = a^k$ con $k \ge 1$. Elegimos $i = 2$: $x y^2 z = a^{p+k} b^p$ tiene $p + k$ letras $a$ y $p$ letras $b$, con $k \ge 1$, así que no está en $L$. Ganamos contra toda partición.
 
 ∎
 
@@ -2330,7 +2330,7 @@ La relación $\equiv_L$ es reflexiva, simétrica y transitiva (cada propiedad se
 
 ($\Leftarrow$) Supongamos que $\equiv_L$ tiene un número finito de clases. Construimos el AFD $M_L = (Q_L, \Sigma, \delta_L, q_L, F_L)$ con estados las clases, $Q_L = \{[x] : x \in \Sigma^*\}$; inicio $q_L = [\varepsilon]$; $\delta_L([x], a) = [xa]$; finales $F_L = \{[x] : x \in L\}$. La función $\delta_L$ está bien definida porque $\equiv_L$ es una congruencia por la derecha, y $F_L$ lo está porque las cadenas de una misma clase están todas en $L$ o todas fuera. Por inducción en $|w|$, $\delta_L^*([\varepsilon], w) = [w]$. Entonces $M_L$ acepta $w$ si y solo si $[w] \in F_L$, es decir, si y solo si $w \in L$. Así $L$ es regular.
 
-(Mínimo.) Sea $M$ un AFD para $L$ sin estados inaccesibles. Por el primer párrafo, las cadenas que alcanzan un estado $q$ están en una clase $f(q)$, y $f$ es sobreyectiva, así que $|Q| \ge |Q_L|$. Si son iguales, $f$ es biyectiva y respeta transiciones, inicio y finales ($f(\delta(q, a)) = [xa] = \delta_L(f(q), a)$): $M$ es $M_L$ con otros nombres. $\blacksquare$
+(Mínimo.) Sea $M$ un AFD para $L$ sin estados inaccesibles. Por el primer párrafo, las cadenas que alcanzan un estado $q$ están en una clase $f(q)$, y $f$ es sobreyectiva, así que $|Q| \ge |Q_L|$. Si son iguales, $f$ es biyectiva y respeta transiciones, inicio y finales ($f(\delta(q, a)) = [xa] = \delta_L(f(q), a)$): $M$ es $M_L$ con otros nombres.
 
 ∎
 
@@ -2364,7 +2364,7 @@ Los pares que quedan sin marcar son los equivalentes.
 
 **Teorema 5.9** (corrección del marcado). Un par $\{p, q\}$ se marca en la ronda $k$ si y solo si la cadena más corta que lo distingue tiene largo $k$. En particular, al terminar, los pares sin marcar son exactamente los equivalentes.
 
-**Demostración · [Teorema 5.9](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-marcado).** Por inducción en $k$. Con $k = 0$: $\varepsilon$ distingue a $p$ de $q$ exactamente cuando uno es final y el otro no. Para $k > 0$: si la cadena más corta que distingue a $p$ de $q$ es $aw$ con $|aw| = k$, entonces $w$ es la más corta que distingue a $\delta(p, a)$ de $\delta(q, a)$ (una más corta daría una $aw'$ más corta para $p$ y $q$), así que ese par se marcó en la ronda $k - 1$ y $\{p, q\}$ en la $k$. Recíprocamente, si $\{p, q\}$ se marca en la ronda $k$ por un símbolo $a$, el par de llegada tiene una cadena $w$ de largo $k - 1$ que lo distingue, y $aw$ distingue a $p$ de $q$. $\blacksquare$
+**Demostración · [Teorema 5.9](https://aaramirez.github.io/teoria-de-la-computacion/05-limites-de-lo-regular.html#c5-marcado).** Por inducción en $k$. Con $k = 0$: $\varepsilon$ distingue a $p$ de $q$ exactamente cuando uno es final y el otro no. Para $k > 0$: si la cadena más corta que distingue a $p$ de $q$ es $aw$ con $|aw| = k$, entonces $w$ es la más corta que distingue a $\delta(p, a)$ de $\delta(q, a)$ (una más corta daría una $aw'$ más corta para $p$ y $q$), así que ese par se marcó en la ronda $k - 1$ y $\{p, q\}$ en la $k$. Recíprocamente, si $\{p, q\}$ se marca en la ronda $k$ por un símbolo $a$, el par de llegada tiene una cadena $w$ de largo $k - 1$ que lo distingue, y $aw$ distingue a $p$ de $q$.
 
 ∎
 
@@ -2513,7 +2513,7 @@ $\langle M \rangle$ es el autómata codificado como cadena. Un lenguaje es **dec
 
 **Finitud.** Afirmamos que $L(M)$ es infinito si y solo si existe un estado $q$ que es alcanzable desde $q_0$, desde el cual se alcanza un final, y que está en un ciclo. ($\Leftarrow$) El camino $q_0 \to q$, el ciclo repetido $m$ veces y el camino $q \to F$ dan cadenas aceptadas de largo creciente con $m$: infinitas. ($\Rightarrow$) Hay solo finitas cadenas de largo menor que $|Q|$, así que si $L(M)$ es infinito hay una cadena aceptada de largo $\ge |Q|$. Su corrida tiene $|Q| + 1$ o más estados, así que repite uno, $q$, que entonces está en un ciclo, es alcanzable (la corrida llegó a él) y desde él se alcanza el final de la corrida. El algoritmo borra los estados que no son alcanzables o desde los que no se llega a un final, y busca un ciclo en lo que queda.
 
-**Equivalencia.** Los regulares se cierran por complemento (se cambian finales por no finales) y por intersección y unión (el producto del capítulo 2). Entonces $L(M_1) \triangle L(M_2) = (L_1 \cap \overline{L_2}) \cup (\overline{L_1} \cap L_2)$, la **diferencia simétrica** (*symmetric difference*), es regular y se construye un AFD para ella con $|Q_1||Q_2|$ estados. $L(M_1) = L(M_2)$ si y solo si esa diferencia es vacía, y la vacuidad ya se sabe decidir. $\blacksquare$
+**Equivalencia.** Los regulares se cierran por complemento (se cambian finales por no finales) y por intersección y unión (el producto del capítulo 2). Entonces $L(M_1) \triangle L(M_2) = (L_1 \cap \overline{L_2}) \cup (\overline{L_1} \cap L_2)$, la **diferencia simétrica** (*symmetric difference*), es regular y se construye un AFD para ella con $|Q_1||Q_2|$ estados. $L(M_1) = L(M_2)$ si y solo si esa diferencia es vacía, y la vacuidad ya se sabe decidir.
 
 ∎
 
@@ -2623,7 +2623,7 @@ Los lenguajes del tipo 3 ya los conocemos. Este capítulo trata el tipo 2, el qu
 
 **Teorema 6.1** (los regulares son libres de contexto). Todo lenguaje regular se genera con una gramática cuyas reglas son de la forma $A \to aB$ o $A \to \varepsilon$.
 
-**Demostración · [Teorema 6.1](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-regular).** Sea $M = (Q, \Sigma, \delta, q_0, F)$ un AFD. Tomamos una variable $R_q$ por cada estado $q$, con inicial $R_{q_0}$, y las reglas $R_q \to a\, R_{\delta(q, a)}$ para cada $q$ y cada $a$, más $R_q \to \varepsilon$ para cada $q \in F$. Una derivación $R_{q_0} \Rightarrow a_1 R_{q_1} \Rightarrow a_1 a_2 R_{q_2} \Rightarrow \cdots$ sigue exactamente una corrida de $M$ y solo puede terminar eliminando la variable con $R_q \to \varepsilon$ cuando $q$ es final. Entonces la gramática genera $w$ si y solo si la corrida de $M$ sobre $w$ termina en un estado final. $\blacksquare$
+**Demostración · [Teorema 6.1](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-regular).** Sea $M = (Q, \Sigma, \delta, q_0, F)$ un AFD. Tomamos una variable $R_q$ por cada estado $q$, con inicial $R_{q_0}$, y las reglas $R_q \to a\, R_{\delta(q, a)}$ para cada $q$ y cada $a$, más $R_q \to \varepsilon$ para cada $q \in F$. Una derivación $R_{q_0} \Rightarrow a_1 R_{q_1} \Rightarrow a_1 a_2 R_{q_2} \Rightarrow \cdots$ sigue exactamente una corrida de $M$ y solo puede terminar eliminando la variable con $R_q \to \varepsilon$ cuando $q$ es final. Entonces la gramática genera $w$ si y solo si la corrida de $M$ sobre $w$ termina en un estado final.
 
 ∎
 
@@ -2650,7 +2650,7 @@ Una derivación es una lista; la estructura de la cadena se ve mejor en un **ár
 
 **Teorema 6.3** (árboles y derivaciones más a la izquierda). Para una GLC $G$ y una cadena $w$: existe un árbol sintáctico con raíz $S$ y rendimiento $w$ si y solo si $S \Rightarrow^* w$. Además, los árboles con rendimiento $w$ están en correspondencia uno a uno con las derivaciones más a la izquierda de $w$.
 
-**Demostración · [Teorema 6.3](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-arbol).** De un árbol se obtiene una derivación recorriendo la raíz y expandiendo siempre el nodo variable más a la izquierda: cada nodo interno es un paso con su regla, y al final solo quedan las hojas. De una derivación se arma el árbol por inducción en el número de pasos: el primer paso aplica $S \to X_1 \cdots X_k$ y da la raíz con $k$ hijos; las derivaciones de cada $X_i$ que sea variable, que ocurren en trozos disjuntos de la cadena, dan los subárboles. La correspondencia con las derivaciones más a la izquierda sale de que el árbol determina el orden de expansión (siempre la variable más a la izquierda) y, recíprocamente, una derivación más a la izquierda determina cuál regla se aplicó a cuál nodo, y por lo tanto el árbol. $\blacksquare$
+**Demostración · [Teorema 6.3](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-arbol).** De un árbol se obtiene una derivación recorriendo la raíz y expandiendo siempre el nodo variable más a la izquierda: cada nodo interno es un paso con su regla, y al final solo quedan las hojas. De una derivación se arma el árbol por inducción en el número de pasos: el primer paso aplica $S \to X_1 \cdots X_k$ y da la raíz con $k$ hijos; las derivaciones de cada $X_i$ que sea variable, que ocurren en trozos disjuntos de la cadena, dan los subárboles. La correspondencia con las derivaciones más a la izquierda sale de que el árbol determina el orden de expansión (siempre la variable más a la izquierda) y, recíprocamente, una derivación más a la izquierda determina cuál regla se aplicó a cuál nodo, y por lo tanto el árbol.
 
 ∎
 
@@ -2664,7 +2664,7 @@ Falta comprobar que las gramáticas de $\text{PAREN}$ hacen lo que dicen. Hagám
 
 ($\supseteq$) Por inducción fuerte en $|w|$. Si $w = \varepsilon$, se deriva con $S \to \varepsilon$. Si $w \in \text{PAREN}$ no es vacía, empieza con `(`. Sea $k$ la primera posición en la que el saldo (aperturas menos cierres) vuelve a 0; existe porque el saldo final es 0, y en $k$ hay un cierre. Escribimos $w = (u)v$ con $|(u)| = k$. En $u$ el saldo nunca baja de 0 (en $w$ nunca baja de 1 entre las posiciones $1$ y $k-1$) y termina en 0, así que $u \in \text{PAREN}$; $v$ tiene saldo 0 al final y nunca negativo, así que $v \in \text{PAREN}$. Como $u$ y $v$ son más cortas, por hipótesis $S \Rightarrow^* u$ y $S \Rightarrow^* v$, y $S \Rightarrow (S)S \Rightarrow^* (u)v = w$.
 
-(Un solo árbol.) Por inducción en $|w|$. Si $w = \varepsilon$, solo la regla $S \to \varepsilon$ aplica. Si $w$ no es vacía, la primera regla tiene que ser $S \to (S)S$, y en $w = (u)v$ el cierre que corresponde al primer `(` es el de la posición $k$ definida arriba: es el primer lugar donde el saldo vuelve a 0, y eso no depende de cómo se derive. Así $u$ y $v$ están determinados, y por hipótesis cada uno tiene un único árbol. $\blacksquare$
+(Un solo árbol.) Por inducción en $|w|$. Si $w = \varepsilon$, solo la regla $S \to \varepsilon$ aplica. Si $w$ no es vacía, la primera regla tiene que ser $S \to (S)S$, y en $w = (u)v$ el cierre que corresponde al primer `(` es el de la posición $k$ definida arriba: es el primer lugar donde el saldo vuelve a 0, y eso no depende de cómo se derive. Así $u$ y $v$ están determinados, y por hipótesis cada uno tiene un único árbol.
 
 ∎
 
@@ -2751,7 +2751,7 @@ Una aclaración de siglas: en **Lógica simbólica**, FNC es la forma normal **c
 4. **Sin reglas vacías (DEL).** Una variable es **anulable** (*nullable*) si $A \Rightarrow^* \varepsilon$: las $A$ con $A \to \varepsilon$ y, repitiendo, las que tienen una regla con todas sus variables anulables. Para cada regla $A \to \alpha$ se agregan las que resultan de borrar de $\alpha$ algunas variables anulables (sin dejar la parte derecha vacía) y se eliminan las $A \to \varepsilon$, salvo $S_0 \to \varepsilon$. Un árbol viejo se poda de los subárboles que derivan $\varepsilon$, y cada nodo con hijos podados usa una regla nueva; al revés, se restauran los hijos borrados, que son anulables.
 5. **Sin reglas unitarias (UNIT).** Una regla $A \to B$ con $B$ variable es **unitaria**. Para cada par $(A, B)$ con $A \Rightarrow^* B$ por reglas unitarias y cada regla no unitaria $B \to \alpha$ se agrega $A \to \alpha$, y se borran las unitarias: toda derivación vieja es una cadena de unitarias y una regla no unitaria, y se acorta a un paso.
 
-El orden importa: DEL puede crear reglas unitarias (de $A \to BC$ con $C$ anulable sale $A \to B$), así que UNIT va después; y conviene BIN antes que DEL, porque borrar subconjuntos de una parte derecha de largo $k$ puede dar $2^k$ reglas. $\blacksquare$
+El orden importa: DEL puede crear reglas unitarias (de $A \to BC$ con $C$ anulable sale $A \to B$), así que UNIT va después; y conviene BIN antes que DEL, porque borrar subconjuntos de una parte derecha de largo $k$ puede dar $2^k$ reglas.
 
 ∎
 
@@ -2763,7 +2763,7 @@ La forma normal tiene una consecuencia limpia: los árboles son **binarios** y s
 
 **Teorema 6.8** (derivaciones de largo 2n − 1). Si $G$ está en FNC y $w \ne \varepsilon$ tiene largo $n$, toda derivación de $w$ desde $S$ tiene exactamente $2n - 1$ pasos.
 
-**Demostración · [Teorema 6.8](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-2n).** Por inducción en $n$, para cualquier variable $A$ (no solo la inicial). Si $n = 1$, $A \Rightarrow w$ tiene que ser una regla $A \to a$: 1 paso, $2 \cdot 1 - 1 = 1$. Si $n \ge 2$, el primer paso es $A \to BC$ (una regla $A \to a$ no puede dar una cadena de largo 2 o más). Entonces $w = uv$ con $B \Rightarrow^* u$, $C \Rightarrow^* v$, $|u| = n_1 \ge 1$ y $|v| = n_2 \ge 1$, $n_1 + n_2 = n$ (en FNC ninguna variable distinta de la inicial produce $\varepsilon$). Por hipótesis los pasos son $1 + (2n_1 - 1) + (2n_2 - 1) = 2n - 1$. $\blacksquare$
+**Demostración · [Teorema 6.8](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-2n).** Por inducción en $n$, para cualquier variable $A$ (no solo la inicial). Si $n = 1$, $A \Rightarrow w$ tiene que ser una regla $A \to a$: 1 paso, $2 \cdot 1 - 1 = 1$. Si $n \ge 2$, el primer paso es $A \to BC$ (una regla $A \to a$ no puede dar una cadena de largo 2 o más). Entonces $w = uv$ con $B \Rightarrow^* u$, $C \Rightarrow^* v$, $|u| = n_1 \ge 1$ y $|v| = n_2 \ge 1$, $n_1 + n_2 = n$ (en FNC ninguna variable distinta de la inicial produce $\varepsilon$). Por hipótesis los pasos son $1 + (2n_1 - 1) + (2n_2 - 1) = 2n - 1$.
 
 ∎
 
@@ -2783,7 +2783,7 @@ El algoritmo lleva las iniciales de John Cocke, Daniel Younger y Tadao Kasami, q
 
 **Teorema 6.9** (corrección de CYK). Para una gramática en FNC y una cadena $w$ no vacía, $A \in T[i, \ell]$ si y solo si $A \Rightarrow^* w_i \cdots w_{i + \ell - 1}$. En particular, el algoritmo decide $w \in L(G)$.
 
-**Demostración · [Teorema 6.9](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-cyk).** Por inducción en $\ell$. Para $\ell = 1$, $A \Rightarrow^* w_i$ en FNC solo puede ser la regla $A \to w_i$ (por el teorema de las derivaciones), y es la definición de $T[i, 1]$. Para $\ell \ge 2$, $A \Rightarrow^* w_i \cdots w_{i+\ell-1}$ si y solo si el primer paso es una regla $A \to BC$ con $B \Rightarrow^* w_i \cdots w_{i+k-1}$ y $C \Rightarrow^* w_{i+k} \cdots w_{i+\ell-1}$ para algún $1 \le k < \ell$ (la cadena es de largo $\ge 2$, así que hay un corte). Por hipótesis inductiva, esas dos condiciones son $B \in T[i, k]$ y $C \in T[i+k, \ell-k]$, que son justamente las de la definición. $\blacksquare$
+**Demostración · [Teorema 6.9](https://aaramirez.github.io/teoria-de-la-computacion/06-gramaticas.html#c6-cyk).** Por inducción en $\ell$. Para $\ell = 1$, $A \Rightarrow^* w_i$ en FNC solo puede ser la regla $A \to w_i$ (por el teorema de las derivaciones), y es la definición de $T[i, 1]$. Para $\ell \ge 2$, $A \Rightarrow^* w_i \cdots w_{i+\ell-1}$ si y solo si el primer paso es una regla $A \to BC$ con $B \Rightarrow^* w_i \cdots w_{i+k-1}$ y $C \Rightarrow^* w_{i+k} \cdots w_{i+\ell-1}$ para algún $1 \le k < \ell$ (la cadena es de largo $\ge 2$, así que hay un corte). Por hipótesis inductiva, esas dos condiciones son $B \in T[i, k]$ y $C \in T[i+k, \ell-k]$, que son justamente las de la definición.
 
 ∎
 
@@ -3236,7 +3236,7 @@ Una regla que mete una cadena entera es una abreviatura: se ejecuta con estados 
 
 *($\Rightarrow$)* Si $w \in L(G)$, tiene una derivación por la izquierda $S \Rightarrow \cdots \Rightarrow w$. $P$ elige, en cada variable del tope, la regla de esa derivación, y compara cada terminal con la entrada. Al final, $u = w$ y $\alpha = \varepsilon$: queda `$`, y la transición 4 lleva a $q_2$ con la entrada consumida.
 
-*($\Leftarrow$)* Si $P$ acepta $w$, en el instante en que saca `$` la pila era `$`, es decir $\alpha = \varepsilon$, y por el invariante $w = u$ es el final de una derivación por la izquierda. Entonces $w \in L(G)$. $\blacksquare$
+*($\Leftarrow$)* Si $P$ acepta $w$, en el instante en que saca `$` la pila era `$`, es decir $\alpha = \varepsilon$, y por el invariante $w = u$ es el final de una derivación por la izquierda. Entonces $w \in L(G)$.
 
 ∎
 
@@ -3264,7 +3264,7 @@ La tercera regla dice: el primer paso mete $t$ y el último lo saca; lo de en me
 
 *($\Leftarrow$)* Inducción sobre el número de pasos del AP. Con 0 pasos, $p = q$ y $x = \varepsilon$: se usa $A_{pp} \to \varepsilon$. Con más pasos, el primer paso mete un símbolo $t$ (el AP solo puede meter, porque la pila empieza al nivel mínimo). Hay dos casos. Si $t$ se saca antes del último paso, en algún estado $r'$, se parte el cálculo en dos tramos que llevan de $p$ a $r'$ y de $r'$ a $q$, y se usa $A_{pq} \to A_{pr'}A_{r'q}$ con la hipótesis en cada uno. Si $t$ se saca recién en el último paso, el cálculo es: meter $t$ (leyendo $a$, de $p$ a $r$), un tramo de $r$ a $s$ con $t$ intacto debajo, y sacar $t$ (leyendo $b$, de $s$ a $q$); se usa $A_{pq} \to aA_{rs}b$ con la hipótesis en el tramo del medio.
 
-Como $P$ acepta $x$ exactamente cuando lleva $(q_0, \varepsilon)$ a $(q_a, \varepsilon)$, la gramática con inicial $A_{q_0q_a}$ genera $L(P)$. $\blacksquare$
+Como $P$ acepta $x$ exactamente cuando lleva $(q_0, \varepsilon)$ a $(q_a, \varepsilon)$, la gramática con inicial $A_{q_0q_a}$ genera $L(P)$.
 
 ∎
 
@@ -3306,7 +3306,7 @@ El subárbol $\tau_2$ genera una subcadena $x$; $\tau_1$ genera $vxy$, con $v$ y
 
 1. **Bombeo.** Reemplazar $\tau_2$ por una copia de $\tau_1$ da un árbol válido para $uv^2xy^2z$, y repetir lo mismo $i - 1$ veces da $uv^ixy^iz$. Reemplazar $\tau_1$ por $\tau_2$ da $uxz$ ($i = 0$). Todos son árboles de $G$, así que las cadenas están en $A$.
 2. **$|vy| > 0$.** Si $v = y = \varepsilon$, cambiar $\tau_1$ por $\tau_2$ daría un árbol de la misma cadena $s$ con menos nodos que $\tau$, contra la minimalidad.
-3. **$|vxy| \le p$.** La aparición superior de $R$ está entre las últimas $|V| + 1$ variables del camino elegido, así que $\tau_1$ tiene altura a lo más $|V| + 1$ (un camino más largo dentro de $\tau_1$ alargaría el elegido) y a lo más $b^{|V|+1} = p$ hojas. $\blacksquare$
+3. **$|vxy| \le p$.** La aparición superior de $R$ está entre las últimas $|V| + 1$ variables del camino elegido, así que $\tau_1$ tiene altura a lo más $|V| + 1$ (un camino más largo dentro de $\tau_1$ alargaría el elegido) y a lo más $b^{|V|+1} = p$ hojas.
 
 ∎
 
@@ -3545,7 +3545,7 @@ Con $aabbcc$, tras la primera vuelta (9 pasos) la cinta es `XaYbZc`; tras la seg
 
 *Rechazo.* Cada vuelta convierte una $a$ en $X$ y nunca crea una, así que hay a lo más tantas vueltas como letras $a$: la máquina siempre se detiene, y si no acepta, es porque no hay regla y rechaza.
 
-*Cuenta de pasos.* La vuelta $k$ gasta $1$ (leer $a$) $+ (n-1)$ ($q_1$ cruza $a$ e $Y$) $+ 1$ (la $b$) $+ (n - 1)$ ($q_2$ cruza $b$ y $Z$) $+ 1$ (la $c$) $+ (2n - 1)$ ($q_3$ cruza lo que hay hasta la $X$) $+ 1$ (la $X$): $4n + 1$ pasos, igual para todas las vueltas. Las $n$ vueltas cuestan $4n^2 + n$. El cierre gasta $1$ ($q_0$ ve la $Y$) $+ (2n - 1)$ (las $n - 1$ letras $Y$ restantes y las $n$ letras $Z$) $+ 1$ (el blanco) $= 2n + 1$. En total, $4n^2 + n + 2n + 1 = 4n^2 + 3n + 1$. $\blacksquare$
+*Cuenta de pasos.* La vuelta $k$ gasta $1$ (leer $a$) $+ (n-1)$ ($q_1$ cruza $a$ e $Y$) $+ 1$ (la $b$) $+ (n - 1)$ ($q_2$ cruza $b$ y $Z$) $+ 1$ (la $c$) $+ (2n - 1)$ ($q_3$ cruza lo que hay hasta la $X$) $+ 1$ (la $X$): $4n + 1$ pasos, igual para todas las vueltas. Las $n$ vueltas cuestan $4n^2 + n$. El cierre gasta $1$ ($q_0$ ve la $Y$) $+ (2n - 1)$ (las $n - 1$ letras $Y$ restantes y las $n$ letras $Z$) $+ 1$ (el blanco) $= 2n + 1$. En total, $4n^2 + n + 2n + 1 = 4n^2 + 3n + 1$.
 
 ∎
 
@@ -3803,7 +3803,7 @@ Una MT de $k$ cintas (*multitape*) tiene $k$ cabezales independientes y $\delta 
 
 **Demostración · [Teorema 8.4](https://aaramirez.github.io/teoria-de-la-computacion/08-maquinas-de-turing.html#c8-multicinta).** Sea $M$ de $k$ cintas. $S$ guarda las $k$ cintas una tras otra en la suya, separadas por $\#$, y marca el cabezal de cada una con una versión **punteada** del símbolo ($\dot{a}$ en lugar de $a$); el alfabeto sigue siendo finito.
 
-Para simular un paso de $M$, $S$ barre su cinta de izquierda a derecha y anota en su estado los $k$ símbolos punteados (caben, porque $k$ y $|\Gamma|$ son constantes); consulta $\delta$, y hace un segundo barrido que escribe los símbolos nuevos y mueve los puntos. Si un cabezal se sale de su zona, $S$ **corre** el resto una celda para hacer sitio. Tras $t$ pasos de $M$ cada cinta tiene a lo más $t$ celdas escritas, así que la cinta de $S$ mide $O(t)$, cada barrido cuesta $O(t)$ y cada paso simulado exige un número constante de barridos: en total $O(t^2)$. $\blacksquare$
+Para simular un paso de $M$, $S$ barre su cinta de izquierda a derecha y anota en su estado los $k$ símbolos punteados (caben, porque $k$ y $|\Gamma|$ son constantes); consulta $\delta$, y hace un segundo barrido que escribe los símbolos nuevos y mueve los puntos. Si un cabezal se sale de su zona, $S$ **corre** el resto una celda para hacer sitio. Tras $t$ pasos de $M$ cada cinta tiene a lo más $t$ celdas escritas, así que la cinta de $S$ mide $O(t)$, cada barrido cuesta $O(t)$ y cada paso simulado exige un número constante de barridos: en total $O(t^2)$.
 
 ∎
 
@@ -3823,7 +3823,7 @@ Una **máquina de Turing no determinista** (*nondeterministic Turing machine*, *
 
 La MT determinista $D$ de tres cintas guarda $w$ en la primera, simula en la segunda y lleva una dirección en la tercera. Con la dirección $\varepsilon$ en la cinta 3, $D$ repite: (1) copia $w$ en la cinta 2 y simula a $N$ eligiendo, en cada paso, la opción que dice la dirección (si la dirección se acaba o la opción no existe, va a 3); (2) si la simulación llega a $q_{\text{acepta}}$, **acepta**; (3) cambia la dirección por la siguiente, en orden de largo y luego alfabético, y vuelve a (1).
 
-Si $N$ acepta $w$, hay una dirección de largo $\ell$ que llega a $q_{\text{acepta}}$, y $D$ la alcanza tras revisar a lo más $b^{\ell+1}$ direcciones: acepta. Si $N$ no acepta, ninguna dirección acepta y $D$ no acepta. Por el teorema [Teorema 8.4](https://aaramirez.github.io/teoria-de-la-computacion/08-maquinas-de-turing.html#c8-multicinta), $D$ tiene una equivalente de una cinta. $\blacksquare$
+Si $N$ acepta $w$, hay una dirección de largo $\ell$ que llega a $q_{\text{acepta}}$, y $D$ la alcanza tras revisar a lo más $b^{\ell+1}$ direcciones: acepta. Si $N$ no acepta, ninguna dirección acepta y $D$ no acepta. Por el teorema [Teorema 8.4](https://aaramirez.github.io/teoria-de-la-computacion/08-maquinas-de-turing.html#c8-multicinta), $D$ tiene una equivalente de una cinta.
 
 ∎
 
@@ -3856,7 +3856,7 @@ $U$ empieza validando que la entrada tenga la forma $\langle M, w \rangle$, copi
 3. **Busca** en la cinta 1, de regla en regla, una cuyo estado y símbolo de entrada coincidan con los de las cintas 3 y 2. Si no hay ninguna, rechaza.
 4. Con la regla encontrada: escribe en la cinta 2 el símbolo nuevo, mueve el cabezal de la cinta 2 en el sentido indicado y copia en la cinta 3 el código del estado nuevo. Vuelve al paso 1.
 
-Cada vuelta del ciclo hace exactamente lo que $M$ hace en un paso, así que, por inducción en el número de pasos, después de $t$ vueltas las cintas 2 y 3 contienen la cinta y el estado de $M$ después de $t$ pasos. Por eso $U$ acepta, rechaza o se cuelga exactamente cuando $M$ lo hace. $\blacksquare$
+Cada vuelta del ciclo hace exactamente lo que $M$ hace en un paso, así que, por inducción en el número de pasos, después de $t$ vueltas las cintas 2 y 3 contienen la cinta y el estado de $M$ después de $t$ pasos. Por eso $U$ acepta, rechaza o se cuelga exactamente cuando $M$ lo hace.
 
 ∎
 
@@ -4032,7 +4032,7 @@ $$
 L(C) = \bigl(L(B_1) \cap \overline{L(B_2)}\bigr) \cup \bigl(\overline{L(B_1)} \cap L(B_2)\bigr).
 $$
 
-Esta contiene exactamente las cadenas en las que $B_1$ y $B_2$ discrepan, así que $L(B_1) = L(B_2)$ si y solo si $L(C) = \emptyset$. La máquina $T_3$ construye $C$, ejecuta $T_2$ sobre $\langle C \rangle$ y da su misma respuesta. Todas las etapas terminan. $\blacksquare$
+Esta contiene exactamente las cadenas en las que $B_1$ y $B_2$ discrepan, así que $L(B_1) = L(B_2)$ si y solo si $L(C) = \emptyset$. La máquina $T_3$ construye $C$, ejecuta $T_2$ sobre $\langle C \rangle$ y da su misma respuesta. Todas las etapas terminan.
 
 ∎
 
@@ -4044,7 +4044,7 @@ Como un autómata finito no determinista (*nondeterministic finite automaton*, A
 
 **Demostración · [Teorema 9.3](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-glc-dec).** **$A_{\text{GLC}}$.** La máquina convierte $G$ a forma normal de Chomsky (*Chomsky normal form*, FNC; capítulo 6) y corre el algoritmo CYK (por Cocke, Younger y Kasami), que decide $w \in L(G)$ en $O(|w|^3)$ pasos. (Alternativa sin tablas: en una gramática en FNC, toda derivación de una cadena $w \ne \varepsilon$ dura exactamente $2|w| - 1$ pasos, y hay un número finito de derivaciones de esa longitud, que se pueden probar todas.) El caso $w = \varepsilon$ se decide mirando si la gramática tiene la regla $S_0 \to \varepsilon$.
 
-**$E_{\text{GLC}}$.** Se marca cada terminal. Luego se repite: si hay una regla $A \to X_1 \cdots X_k$ con todos los $X_i$ marcados, se marca $A$. Se para cuando una vuelta no marca nada nuevo, y se acepta si $S$ quedó sin marcar. Por inducción en la altura de los árboles, una variable queda marcada si y solo si deriva alguna cadena de terminales; y hay a lo sumo una vuelta por variable. $\blacksquare$
+**$E_{\text{GLC}}$.** Se marca cada terminal. Luego se repite: si hay una regla $A \to X_1 \cdots X_k$ con todos los $X_i$ marcados, se marca $A$. Se para cuando una vuelta no marca nada nuevo, y se acepta si $S$ quedó sin marcar. Por inducción en la altura de los árboles, una variable queda marcada si y solo si deriva alguna cadena de terminales; y hay a lo sumo una vuelta por variable.
 
 ∎
 
@@ -4060,7 +4060,7 @@ $$
 
 **Teorema 9.4** (A_MT es reconocible). $A_{\text{MT}}$ es reconocible.
 
-**Demostración · [Teorema 9.4](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-amt-reconocible).** La máquina universal $U$ del capítulo 8 recibe $\langle M, w \rangle$, simula a $M$ con $w$ y hace lo que $M$ haga: acepta si $M$ acepta, rechaza si $M$ rechaza, y cicla si $M$ cicla. Acepta $\langle M, w \rangle$ si y solo si $M$ acepta $w$. $\blacksquare$
+**Demostración · [Teorema 9.4](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-amt-reconocible).** La máquina universal $U$ del capítulo 8 recibe $\langle M, w \rangle$, simula a $M$ con $w$ y hace lo que $M$ haga: acepta si $M$ acepta, rechaza si $M$ rechaza, y cicla si $M$ cicla. Acepta $\langle M, w \rangle$ si y solo si $M$ acepta $w$.
 
 ∎
 
@@ -4083,7 +4083,7 @@ $$
 D \text{ acepta } \langle D \rangle \iff H \text{ rechaza } \langle D, \langle D \rangle \rangle \iff D \text{ no acepta } \langle D \rangle.
 $$
 
-Esto es una contradicción: $D$ acepta su código si y solo si no lo acepta. Por lo tanto, $H$ no existe. $\blacksquare$
+Esto es una contradicción: $D$ acepta su código si y solo si no lo acepta. Por lo tanto, $H$ no existe.
 
 ∎
 
@@ -4117,7 +4117,7 @@ $$
 
 **Teorema 9.6** (la parada). $\text{PARADA}_{\text{MT}}$ es reconocible y no es decidible.
 
-**Demostración · [Teorema 9.6](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada-def).** Reconocible: la máquina universal simula a $M$ con $w$ y acepta si la simulación termina. No decidible: supongamos que $R$ decide $\text{PARADA}_{\text{MT}}$ y construyamos $S$ para $A_{\text{MT}}$. $S$, con $\langle M, w \rangle$ de entrada, ejecuta $R$. Si $R$ rechaza, $M$ cicla, así que $S$ rechaza. Si $R$ acepta, $M$ se detiene y $S$ puede simularla hasta el final sin riesgo de ciclar: acepta si $M$ aceptó y rechaza si $M$ rechazó. $S$ decide $A_{\text{MT}}$, que contradice el teorema [Teorema 9.5](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada). $\blacksquare$
+**Demostración · [Teorema 9.6](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada-def).** Reconocible: la máquina universal simula a $M$ con $w$ y acepta si la simulación termina. No decidible: supongamos que $R$ decide $\text{PARADA}_{\text{MT}}$ y construyamos $S$ para $A_{\text{MT}}$. $S$, con $\langle M, w \rangle$ de entrada, ejecuta $R$. Si $R$ rechaza, $M$ cicla, así que $S$ rechaza. Si $R$ acepta, $M$ se detiene y $S$ puede simularla hasta el final sin riesgo de ciclar: acepta si $M$ aceptó y rechaza si $M$ rechazó. $S$ decide $A_{\text{MT}}$, que contradice el teorema [Teorema 9.5](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada).
 
 ∎
 
@@ -4189,7 +4189,7 @@ Un lenguaje $L$ es **co-reconocible** (*co-Turing-recognizable*) si su complemen
 
 **Demostración · [Teorema 9.7](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-dec-reco).** ($\Rightarrow$) Si $M$ decide $L$, $M$ reconoce a $L$; y la máquina que ejecuta $M$ e invierte la respuesta (aceptar por rechazar y rechazar por aceptar) decide, y por lo tanto reconoce, a $\overline{L}$.
 
-($\Leftarrow$) Sean $M_1$ una MT que reconoce a $L$ y $M_2$ una que reconoce a $\overline{L}$. Construimos $N$ con entrada $w$: simula **en paralelo** a $M_1$ y a $M_2$ con $w$, alternando un paso de cada una (con dos cintas, una para cada simulación). Si $M_1$ acepta, $N$ acepta; si $M_2$ acepta, $N$ rechaza. Toda cadena $w$ está en $L$ o en $\overline{L}$, y entonces $M_1$ o $M_2$ acepta tras un número finito de pasos; como cada una se simula paso a paso, $N$ llega a la que acepta aunque la otra cicle. Así que $N$ se detiene siempre y decide $L$. $\blacksquare$
+($\Leftarrow$) Sean $M_1$ una MT que reconoce a $L$ y $M_2$ una que reconoce a $\overline{L}$. Construimos $N$ con entrada $w$: simula **en paralelo** a $M_1$ y a $M_2$ con $w$, alternando un paso de cada una (con dos cintas, una para cada simulación). Si $M_1$ acepta, $N$ acepta; si $M_2$ acepta, $N$ rechaza. Toda cadena $w$ está en $L$ o en $\overline{L}$, y entonces $M_1$ o $M_2$ acepta tras un número finito de pasos; como cada una se simula paso a paso, $N$ llega a la que acepta aunque la otra cicle. Así que $N$ se detiene siempre y decide $L$.
 
 ∎
 
@@ -4263,7 +4263,7 @@ Ahora podemos pasar de una máquina que a veces calla a una pregunta que ninguna
 
 **Teorema 9.8** (un lenguaje no reconocible). $\overline{A_{\text{MT}}}$, el complemento de $A_{\text{MT}}$, no es reconocible. Lo mismo vale para $\overline{\text{PARADA}_{\text{MT}}}$.
 
-**Demostración · [Teorema 9.8](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-no-reconocible).** Por el teorema [Teorema 9.4](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-amt-reconocible), $A_{\text{MT}}$ es reconocible. Si $\overline{A_{\text{MT}}}$ también lo fuera, el teorema [Teorema 9.7](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-dec-reco) diría que $A_{\text{MT}}$ es decidible, lo que contradice el teorema [Teorema 9.5](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada). Para la parada, igual: $\text{PARADA}_{\text{MT}}$ es reconocible y no decidible, así que su complemento no puede ser reconocible. $\blacksquare$
+**Demostración · [Teorema 9.8](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-no-reconocible).** Por el teorema [Teorema 9.4](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-amt-reconocible), $A_{\text{MT}}$ es reconocible. Si $\overline{A_{\text{MT}}}$ también lo fuera, el teorema [Teorema 9.7](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-dec-reco) diría que $A_{\text{MT}}$ es decidible, lo que contradice el teorema [Teorema 9.5](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada). Para la parada, igual: $\text{PARADA}_{\text{MT}}$ es reconocible y no decidible, así que su complemento no puede ser reconocible.
 
 ∎
 
@@ -4415,7 +4415,7 @@ La función $f$ es la **reducción**.
 
 **Teorema 10.2** (lo que hereda una reducción). Si $A \le_m B$, entonces: (a) si $B$ es decidible, $A$ es decidible; (b) si $B$ es reconocible, $A$ es reconocible; (c) si $A$ es indecidible, $B$ es indecidible; (d) si $A$ no es reconocible, $B$ tampoco.
 
-**Demostración · [Teorema 10.2](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-mapeo).** Sea $f$ la reducción y $M$ una máquina para $B$. (a) La máquina $N$: con $w$ de entrada, calcula $f(w)$, ejecuta $M$ sobre $f(w)$ y responde lo mismo. Por [(10.1)](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#eq:c10-mapeo), $N$ acepta $w$ exactamente cuando $f(w) \in B$, es decir, cuando $w \in A$. Si $M$ siempre termina, $N$ también (el cálculo de $f(w)$ termina por ser $f$ computable). (b) Es la misma $N$, solo que si $M$ solo reconoce, $N$ solo reconoce. (c) y (d) son los contrapositivos de (a) y (b). $\blacksquare$
+**Demostración · [Teorema 10.2](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-mapeo).** Sea $f$ la reducción y $M$ una máquina para $B$. (a) La máquina $N$: con $w$ de entrada, calcula $f(w)$, ejecuta $M$ sobre $f(w)$ y responde lo mismo. Por [(10.1)](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#eq:c10-mapeo), $N$ acepta $w$ exactamente cuando $f(w) \in B$, es decir, cuando $w \in A$. Si $M$ siempre termina, $N$ también (el cálculo de $f(w)$ termina por ser $f$ computable). (b) Es la misma $N$, solo que si $M$ solo reconoce, $N$ solo reconoce. (c) y (d) son los contrapositivos de (a) y (b).
 
 ∎
 
@@ -4435,7 +4435,7 @@ El segundo ejemplo da un lenguaje co-reconocible y no reconocible, el tercer lug
 
 *$EQ_{\text{MT}}$ no es reconocible.* La función $\langle M, w \rangle \mapsto \langle M_\emptyset, M_w \rangle$ cumple: $M$ acepta $w \iff L(M_w) = \Sigma^* \ne \emptyset = L(M_\emptyset) \iff \langle M_\emptyset, M_w \rangle \notin EQ_{\text{MT}}$. Es una reducción $A_{\text{MT}} \le_m \overline{EQ_{\text{MT}}}$, así que $\overline{A_{\text{MT}}} \le_m EQ_{\text{MT}}$. Como $\overline{A_{\text{MT}}}$ no es reconocible, $EQ_{\text{MT}}$ tampoco, por [Teorema 10.2](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-mapeo), parte (d).
 
-*$\overline{EQ_{\text{MT}}}$ no es reconocible.* La función $\langle M, w \rangle \mapsto \langle M_{\Sigma^*}, M_w \rangle$ cumple: $M$ acepta $w \iff L(M_w) = \Sigma^* = L(M_{\Sigma^*}) \iff \langle M_{\Sigma^*}, M_w \rangle \in EQ_{\text{MT}}$. Es una reducción $A_{\text{MT}} \le_m EQ_{\text{MT}}$, así que $\overline{A_{\text{MT}}} \le_m \overline{EQ_{\text{MT}}}$, y este último no puede ser reconocible. $\blacksquare$
+*$\overline{EQ_{\text{MT}}}$ no es reconocible.* La función $\langle M, w \rangle \mapsto \langle M_{\Sigma^*}, M_w \rangle$ cumple: $M$ acepta $w \iff L(M_w) = \Sigma^* = L(M_{\Sigma^*}) \iff \langle M_{\Sigma^*}, M_w \rangle \in EQ_{\text{MT}}$. Es una reducción $A_{\text{MT}} \le_m EQ_{\text{MT}}$, así que $\overline{A_{\text{MT}}} \le_m \overline{EQ_{\text{MT}}}$, y este último no puede ser reconocible.
 
 ∎
 
@@ -4459,7 +4459,7 @@ $$
 
 La función $f$ es computable: solo escribe el texto de $M'$, con $\langle M \rangle$, $w$ y $\langle M_{\mathcal{P}} \rangle$ incrustados. Hay dos casos. Si $M$ acepta $w$, el paso 2 siempre se alcanza y $L(M') = L(M_{\mathcal{P}}) \in \mathcal{P}$. Si $M$ no acepta $w$, $M'$ no acepta nada y $L(M') = \emptyset \notin \mathcal{P}$. Entonces $\langle M, w \rangle \in A_{\text{MT}} \iff \langle M' \rangle \in L_{\mathcal{P}}$: $f$ reduce $A_{\text{MT}}$ a $L_{\mathcal{P}}$, y por [Teorema 10.2](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-mapeo), parte (c), $L_{\mathcal{P}}$ es indecidible.
 
-*Caso $\emptyset \in \mathcal{P}$.* Sea $\overline{\mathcal{P}}$ la propiedad de los lenguajes reconocibles que **no** están en $\mathcal{P}$. Es no trivial y no contiene a $\emptyset$, así que el caso anterior da que $L_{\overline{\mathcal{P}}}$ es indecidible. Pero $L_{\overline{\mathcal{P}}}$ es el complemento de $L_{\mathcal{P}}$ (dentro de las codificaciones válidas de máquinas), y un decididor de uno daría un decididor del otro invirtiendo su respuesta. Luego $L_{\mathcal{P}}$ es indecidible. $\blacksquare$
+*Caso $\emptyset \in \mathcal{P}$.* Sea $\overline{\mathcal{P}}$ la propiedad de los lenguajes reconocibles que **no** están en $\mathcal{P}$. Es no trivial y no contiene a $\emptyset$, así que el caso anterior da que $L_{\overline{\mathcal{P}}}$ es indecidible. Pero $L_{\overline{\mathcal{P}}}$ es el complemento de $L_{\mathcal{P}}$ (dentro de las codificaciones válidas de máquinas), y un decididor de uno daría un decididor del otro invirtiendo su respuesta. Luego $L_{\mathcal{P}}$ es indecidible.
 
 ∎
 
@@ -4583,7 +4583,7 @@ $$
 
 *Corrección.* ($\Rightarrow$) Si $M$ acepta $w$ con configuraciones $C_0, \ldots, C_m$, se parte de la primera ficha (abajo queda $\#C_0\#$). Para cada $i < m$, las fichas de copia cubren por arriba los símbolos de $C_i$ y la de transición el trozo junto al cabezal (la de movimiento a la izquierda usa el símbolo que hay allí, que existe por la suposición); abajo queda escrito $C_{i+1}\#$. En $C_m$, las fichas de limpieza consumen la cinta junto a $q_{\text{acepta}}$ y la última cierra la diferencia. ($\Leftarrow$) En una coincidencia que empieza con la primera ficha, arriba solo avanza con fichas cuya parte de arriba continúa lo que abajo ya escribió: copias y transiciones, y como $M$ es determinista hay una sola transición aplicable, así que abajo agrega siempre la configuración siguiente. Las de limpieza y la última exigen $q_{\text{acepta}}$ ya escrito. Entonces la coincidencia existe solo si abajo escribió $C_0, \ldots, C_m$ con $C_m$ aceptadora: una ejecución aceptadora de $M$ con $w$.
 
-*Paso 2: MPCP $\le_m$ PCP.* Sean $\star$ y $\lozenge$ símbolos nuevos ($\lozenge$ solo cierra la fila). Para $x = x_1 \cdots x_m$ sean $\star x = \star x_1 \star x_2 \cdots \star x_m$, $x\star = x_1 \star x_2 \cdots x_m \star$ y $\star x \star = \star x_1 \cdots \star x_m \star$. Cada ficha $\binom{u}{v}$ pasa a $\binom{\star u}{v \star}$; la primera, $\binom{u_1}{v_1}$, se agrega además como $\binom{\star u_1}{\star v_1 \star}$; y se agrega la de cierre $\binom{\star \lozenge}{\lozenge}$. ($\Rightarrow$) Dada una solución de MPCP (empieza con la ficha 1), se usa la primera ficha con $\star$ en las dos cadenas, luego las demás de la solución y al final la de cierre: las dos filas tienen las mismas letras y abajo va un $\star$ por delante, que el cierre iguala. ($\Leftarrow$) En una coincidencia del PCP, la primera ficha es la que viene de la primera de MPCP, la única cuyas dos cadenas empiezan con $\star$ (ninguna cadena es vacía); y como $\lozenge$ solo está en la ficha de cierre, esta es la última. Al borrar los $\star$ y el cierre queda una solución de MPCP. Como ambos pasos son funciones computables, $A_{\text{MT}} \le_m \text{PCP}$, y PCP es indecidible por [Teorema 10.2](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-mapeo), parte (c). $\blacksquare$
+*Paso 2: MPCP $\le_m$ PCP.* Sean $\star$ y $\lozenge$ símbolos nuevos ($\lozenge$ solo cierra la fila). Para $x = x_1 \cdots x_m$ sean $\star x = \star x_1 \star x_2 \cdots \star x_m$, $x\star = x_1 \star x_2 \cdots x_m \star$ y $\star x \star = \star x_1 \cdots \star x_m \star$. Cada ficha $\binom{u}{v}$ pasa a $\binom{\star u}{v \star}$; la primera, $\binom{u_1}{v_1}$, se agrega además como $\binom{\star u_1}{\star v_1 \star}$; y se agrega la de cierre $\binom{\star \lozenge}{\lozenge}$. ($\Rightarrow$) Dada una solución de MPCP (empieza con la ficha 1), se usa la primera ficha con $\star$ en las dos cadenas, luego las demás de la solución y al final la de cierre: las dos filas tienen las mismas letras y abajo va un $\star$ por delante, que el cierre iguala. ($\Leftarrow$) En una coincidencia del PCP, la primera ficha es la que viene de la primera de MPCP, la única cuyas dos cadenas empiezan con $\star$ (ninguna cadena es vacía); y como $\lozenge$ solo está en la ficha de cierre, esta es la última. Al borrar los $\star$ y el cierre queda una solución de MPCP. Como ambos pasos son funciones computables, $A_{\text{MT}} \le_m \text{PCP}$, y PCP es indecidible por [Teorema 10.2](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-mapeo), parte (c).
 
 ∎
 
@@ -4599,7 +4599,7 @@ $$
 S \to A \mid B, \quad A \to u_i\, A\, a_i \mid u_i\, a_i, \quad B \to v_i\, B\, a_i \mid v_i\, a_i \quad (i = 1, \ldots, n).
 $$
 
-Una cadena que deriva $A$ tiene la forma $u_{i_1} \cdots u_{i_k}\, a_{i_k} \cdots a_{i_1}$, y la sucesión de índices se lee de los $a_i$ del final, así que cada cadena de $A$ tiene un solo árbol; lo mismo vale para $B$. Entonces, la gramática es ambigua si y solo si alguna cadena se deriva tanto de $A$ como de $B$, es decir, si y solo si existen $i_1 \ldots i_k$ con $u_{i_1} \cdots u_{i_k} = v_{i_1} \cdots v_{i_k}$: una solución de PCP. La construcción es computable. $\blacksquare$
+Una cadena que deriva $A$ tiene la forma $u_{i_1} \cdots u_{i_k}\, a_{i_k} \cdots a_{i_1}$, y la sucesión de índices se lee de los $a_i$ del final, así que cada cadena de $A$ tiene un solo árbol; lo mismo vale para $B$. Entonces, la gramática es ambigua si y solo si alguna cadena se deriva tanto de $A$ como de $B$, es decir, si y solo si existen $i_1 \ldots i_k$ con $u_{i_1} \cdots u_{i_k} = v_{i_1} \cdots v_{i_k}$: una solución de PCP. La construcción es computable.
 
 ∎
 
@@ -4689,7 +4689,7 @@ La idea: $P(x, y)$ dice «las fichas pueden armar arriba $x$ y abajo $y$». Hay 
 
 ($\Leftarrow$) Sea $i_1 \ldots i_k$ una solución, y sea $\mathcal{I}$ cualquier interpretación que cumpla $\psi_1 \wedge \psi_2$. Veamos por inducción en $j$ que $P$ vale en el par $\bigl(f_{u_{i_1} \cdots u_{i_j}}(c),\, f_{v_{i_1} \cdots v_{i_j}}(c)\bigr)$. Para $j = 1$ es una parte de $\psi_1$. El paso de $j$ a $j + 1$ es $\psi_2$ aplicada a ese par con la ficha $i_{j+1}$, porque $f_{xy}(t) = f_y(f_x(t))$. Para $j = k$ las dos cadenas son iguales, así que el par es de la forma $(d, d)$ y $\mathcal{I} \models \exists z\, P(z, z)$. Como $\mathcal{I}$ era cualquiera, $\varphi$ es válida.
 
-($\Rightarrow$) Supongamos $\varphi$ válida. Sea $\mathcal{I}$ la interpretación con dominio $\Sigma^*$, $c$ la cadena vacía, $f_s(x) = x s$ (agregar la letra $s$ al final) y $P(x, y)$ verdadero si y solo si hay $i_1 \ldots i_k$, con $k \ge 1$, tales que $x = u_{i_1} \cdots u_{i_k}$ e $y = v_{i_1} \cdots v_{i_k}$. $\mathcal{I}$ cumple $\psi_1$ (con $k = 1$) y $\psi_2$ (agregando una ficha a la sucesión). Por validez, $\mathcal{I} \models \exists z\, P(z, z)$: alguna cadena $z$ es a la vez $u_{i_1} \cdots u_{i_k}$ y $v_{i_1} \cdots v_{i_k}$, que es una solución de PCP. La fórmula $\varphi$ se escribe a partir de la colección con un programa. $\blacksquare$
+($\Rightarrow$) Supongamos $\varphi$ válida. Sea $\mathcal{I}$ la interpretación con dominio $\Sigma^*$, $c$ la cadena vacía, $f_s(x) = x s$ (agregar la letra $s$ al final) y $P(x, y)$ verdadero si y solo si hay $i_1 \ldots i_k$, con $k \ge 1$, tales que $x = u_{i_1} \cdots u_{i_k}$ e $y = v_{i_1} \cdots v_{i_k}$. $\mathcal{I}$ cumple $\psi_1$ (con $k = 1$) y $\psi_2$ (agregando una ficha a la sucesión). Por validez, $\mathcal{I} \models \exists z\, P(z, z)$: alguna cadena $z$ es a la vez $u_{i_1} \cdots u_{i_k}$ y $v_{i_1} \cdots v_{i_k}$, que es una solución de PCP. La fórmula $\varphi$ se escribe a partir de la colección con un programa.
 
 ∎
 
@@ -4713,7 +4713,7 @@ $$
 
 es indecidible, aunque sí es reconocible (*Diophantine*, DIOF).
 
-**Demostración · [Teorema 10.12](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-hilbert10).** Reconocible: se recorren todas las listas de enteros $(x_1, \ldots, x_m)$ por orden de tamaño y se acepta si alguna anula $p$. Indecidible: sea $S$ un conjunto reconocible e indecidible (por ejemplo, el de las máquinas que se detienen con su propio código). Por el teorema [Teorema 10.11](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-dprm) hay un polinomio $p$ con $a \in S \iff \exists x\, p(a, x) = 0$ sobre $\mathbb{N}$. La función que envía $a$ al polinomio $p(a, x_1, \ldots, x_m)$ (con $a$ sustituido) es computable, y reduce $S$ a DIOF: pasar de $\mathbb{N}$ a $\mathbb{Z}$ solo exige sustituir cada $x_j$ por una suma de cuatro cuadrados (el teorema de Lagrange dice que todo natural lo es). Como $S$ es indecidible, DIOF también. $\blacksquare$
+**Demostración · [Teorema 10.12](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-hilbert10).** Reconocible: se recorren todas las listas de enteros $(x_1, \ldots, x_m)$ por orden de tamaño y se acepta si alguna anula $p$. Indecidible: sea $S$ un conjunto reconocible e indecidible (por ejemplo, el de las máquinas que se detienen con su propio código). Por el teorema [Teorema 10.11](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-dprm) hay un polinomio $p$ con $a \in S \iff \exists x\, p(a, x) = 0$ sobre $\mathbb{N}$. La función que envía $a$ al polinomio $p(a, x_1, \ldots, x_m)$ (con $a$ sustituido) es computable, y reduce $S$ a DIOF: pasar de $\mathbb{N}$ a $\mathbb{Z}$ solo exige sustituir cada $x_j$ por una suma de cuatro cuadrados (el teorema de Lagrange dice que todo natural lo es). Como $S$ es indecidible, DIOF también.
 
 ∎
 
@@ -4777,7 +4777,7 @@ La compresión perfecta sería calcular $K$. Pero:
 
 **Teorema 10.13** (K no es computable). No existe ninguna MT que, con $x$ de entrada, calcule $K(x)$.
 
-**Demostración · [Teorema 10.13](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-k-incomputable).** Supongamos que $K$ es computable, por un programa $\kappa$. Para cada $n$ sea $Q_n$ el programa: «recorre las cadenas en orden de longitud y alfabético; para cada una calcula $K$ con $\kappa$; imprime la primera con $K(x) \ge n$ y se detiene». Esa cadena existe (por el conteo de arriba), así que $Q_n$ termina e imprime una cadena $x_n$ con $K(x_n) \ge n$. Pero $Q_n$ es un programa de longitud $c + \log_2 n$ aproximadamente: el texto fijo de $Q_n$ (que incluye $\kappa$) cuesta una constante $c$ que no depende de $n$, y escribir el número $n$ cuesta unos $\log_2 n$ bits. Entonces $K(x_n) \le c + \log_2 n$. Para $n$ grande, $n > c + \log_2 n$, y llegamos a $n \le K(x_n) \le c + \log_2 n < n$, una contradicción. $\blacksquare$
+**Demostración · [Teorema 10.13](https://aaramirez.github.io/teoria-de-la-computacion/10-reducciones.html#c10-k-incomputable).** Supongamos que $K$ es computable, por un programa $\kappa$. Para cada $n$ sea $Q_n$ el programa: «recorre las cadenas en orden de longitud y alfabético; para cada una calcula $K$ con $\kappa$; imprime la primera con $K(x) \ge n$ y se detiene». Esa cadena existe (por el conteo de arriba), así que $Q_n$ termina e imprime una cadena $x_n$ con $K(x_n) \ge n$. Pero $Q_n$ es un programa de longitud $c + \log_2 n$ aproximadamente: el texto fijo de $Q_n$ (que incluye $\kappa$) cuesta una constante $c$ que no depende de $n$, y escribir el número $n$ cuesta unos $\log_2 n$ bits. Entonces $K(x_n) \le c + \log_2 n$. Para $n$ grande, $n > c + \log_2 n$, y llegamos a $n \le K(x_n) \le c + \log_2 n < n$, una contradicción.
 
 ∎
 
@@ -4902,7 +4902,7 @@ Hay una pregunta incómoda: ¿el tiempo depende de qué máquina elegimos? Una m
 
 **Teorema 11.2** (una cinta cuesta un cuadrado). Toda máquina de Turing de $k$ cintas que corre en tiempo $t(n) \ge n$ tiene una equivalente de una sola cinta que corre en tiempo $O(t(n)^2)$.
 
-**Demostración · [Teorema 11.2](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-multicinta).** Sea $M$ la máquina de $k$ cintas. La de una cinta, $S$, guarda en la suya el contenido de las $k$ cintas una detrás de otra, separadas por $\#$, y marca con un punto sobre un símbolo la posición de cada cabeza. Para dar un paso de $M$, $S$ recorre toda su cinta de izquierda a derecha, lee los $k$ símbolos marcados, y con una segunda pasada actualiza cada cinta y mueve su marca. Si una cabeza llega al borde de su zona, $S$ desplaza hacia la derecha el resto del contenido para abrir un espacio. Después de $t$ pasos de $M$, ninguna cinta tiene más de $t$ celdas usadas, así que la cinta de $S$ mide a lo sumo $k(t+1) + 1 = O(t)$. Cada paso de $M$ se simula con $O(t)$ pasos de $S$, y los $t(n)$ pasos con $O(t(n)^2)$, más $O(n)$ para armar la cinta inicial. $\blacksquare$
+**Demostración · [Teorema 11.2](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-multicinta).** Sea $M$ la máquina de $k$ cintas. La de una cinta, $S$, guarda en la suya el contenido de las $k$ cintas una detrás de otra, separadas por $\#$, y marca con un punto sobre un símbolo la posición de cada cabeza. Para dar un paso de $M$, $S$ recorre toda su cinta de izquierda a derecha, lee los $k$ símbolos marcados, y con una segunda pasada actualiza cada cinta y mueve su marca. Si una cabeza llega al borde de su zona, $S$ desplaza hacia la derecha el resto del contenido para abrir un espacio. Después de $t$ pasos de $M$, ninguna cinta tiene más de $t$ celdas usadas, así que la cinta de $S$ mide a lo sumo $k(t+1) + 1 = O(t)$. Cada paso de $M$ se simula con $O(t)$ pasos de $S$, y los $t(n)$ pasos con $O(t(n)^2)$, más $O(n)$ para armar la cinta inicial.
 
 ∎
 
@@ -4926,7 +4926,7 @@ Ya conoces miembros de P. Los lenguajes regulares se deciden en tiempo $n$ con e
 
 **Teorema 11.4** (CAMINO está en P). El lenguaje $\text{CAMINO}$ de las ternas $\langle G, s, t \rangle$, con $G$ un grafo dirigido que tiene un camino de $s$ a $t$, está en $\text{P}$.
 
-**Demostración · [Teorema 11.4](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-camino).** Usa la búsqueda en anchura ([Algoritmos, capítulo 8](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html)). Se marca $s$. Mientras algún arco $(u, v)$ salga de un nodo marcado $u$ hacia un nodo $v$ sin marcar, se marca $v$. Al final, se acepta si $t$ quedó marcado. Es correcto: si $t$ es alcanzable por un camino $s = u_0, u_1, \ldots, u_r = t$, por inducción en $i$ se marca cada $u_i$; y si $t$ se marca, la cadena de marcas es un camino. Con $n$ nodos, cada vuelta marca uno nuevo o termina, así que hay a lo sumo $n$ vueltas, y cada vuelta revisa a lo sumo $n^2$ pares de nodos. El trabajo total es $O(n^3)$ con la matriz de adyacencia (con lista de adyacencia, $O(n + m)$), polinomial en el tamaño de $G$. $\blacksquare$
+**Demostración · [Teorema 11.4](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-camino).** Usa la búsqueda en anchura ([Algoritmos, capítulo 8](https://aaramirez.github.io/algoritmos/08-recorrer-grafos.html)). Se marca $s$. Mientras algún arco $(u, v)$ salga de un nodo marcado $u$ hacia un nodo $v$ sin marcar, se marca $v$. Al final, se acepta si $t$ quedó marcado. Es correcto: si $t$ es alcanzable por un camino $s = u_0, u_1, \ldots, u_r = t$, por inducción en $i$ se marca cada $u_i$; y si $t$ se marca, la cadena de marcas es un camino. Con $n$ nodos, cada vuelta marca uno nuevo o termina, así que hay a lo sumo $n$ vueltas, y cada vuelta revisa a lo sumo $n^2$ pares de nodos. El trabajo total es $O(n^3)$ con la matriz de adyacencia (con lista de adyacencia, $O(n + m)$), polinomial en el tamaño de $G$.
 
 ∎
 
@@ -4934,7 +4934,7 @@ El segundo es **PRIMOS-ENTRE-SÍ** (*RELPRIME*): dados $x$ e $y$ en binario, ¿s
 
 **Teorema 11.5** (Euclides es polinomial). Si $x > y \ge 1$, entonces $x \bmod y < x/2$. En consecuencia, el algoritmo de Euclides termina en a lo sumo $2\log_2 x$ vueltas, y $\text{PRIMOS-ENTRE-SÍ} \in \text{P}$.
 
-**Demostración · [Teorema 11.5](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-euclides).** Si $y \le x/2$, entonces $x \bmod y < y \le x/2$. Si $y > x/2$, entonces el cociente es 1 y $x \bmod y = x - y < x/2$. Cada vuelta reemplaza $(x, y)$ por $(y, x \bmod y)$, y cada dos vueltas el mayor de los dos números se reduce al menos a la mitad. Por tanto hay a lo sumo $2\log_2 x$ vueltas, lineal en el número de bits de $x$, y cada vuelta es una división de números de ese tamaño, polinomial. $\blacksquare$
+**Demostración · [Teorema 11.5](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-euclides).** Si $y \le x/2$, entonces $x \bmod y < y \le x/2$. Si $y > x/2$, entonces el cociente es 1 y $x \bmod y = x - y < x/2$. Cada vuelta reemplaza $(x, y)$ por $(y, x \bmod y)$, y cada dos vueltas el mayor de los dos números se reduce al menos a la mitad. Por tanto hay a lo sumo $2\log_2 x$ vueltas, lineal en el número de bits de $x$, y cada vuelta es una división de números de ese tamaño, polinomial.
 
 ∎
 
@@ -4956,7 +4956,7 @@ NP no significa «no polinomial»: ya verás por qué. El ejemplo de siempre es 
 
 **Teorema 11.7** (HAMPATH está en NP). $\text{HAMPATH} \in \text{NP}$.
 
-**Demostración · [Teorema 11.7](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-hampath).** El certificado es una lista de nodos $c = (u_1, \ldots, u_n)$, que mide $n$ nombres de nodo, polinomial. El verificador comprueba que $u_1 = s$ y $u_n = t$, que cada nodo del grafo aparece exactamente una vez, y que cada par $(u_i, u_{i+1})$ es un arco. Son $O(n^2)$ comparaciones. Si hay camino hamiltoniano, ese es un certificado que $V$ acepta. Si $V$ acepta algún $c$, ese $c$ es un camino hamiltoniano. $\blacksquare$
+**Demostración · [Teorema 11.7](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-hampath).** El certificado es una lista de nodos $c = (u_1, \ldots, u_n)$, que mide $n$ nombres de nodo, polinomial. El verificador comprueba que $u_1 = s$ y $u_n = t$, que cada nodo del grafo aparece exactamente una vez, y que cada par $(u_i, u_{i+1})$ es un arco. Son $O(n^2)$ comparaciones. Si hay camino hamiltoniano, ese es un certificado que $V$ acepta. Si $V$ acepta algún $c$, ese $c$ es un camino hamiltoniano.
 
 ∎
 
@@ -4966,7 +4966,7 @@ La figura lo muestra en Ciudad Ejemplo (cada avenida vale por dos arcos), con la
 
 **Teorema 11.8** (P está dentro de NP). $\text{P} \subseteq \text{NP}$.
 
-**Demostración · [Teorema 11.8](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-p-np).** Si $L \in \text{P}$, decidida por $M$, el verificador $V$ ignora el certificado: con la entrada $\langle w, c \rangle$ corre $M$ sobre $w$ y responde lo que $M$ responda. Corre en tiempo polinomial, y $w \in L$ si y solo si $V$ acepta $\langle w, c \rangle$ para algún (cualquier) $c$. $\blacksquare$
+**Demostración · [Teorema 11.8](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-p-np).** Si $L \in \text{P}$, decidida por $M$, el verificador $V$ ignora el certificado: con la entrada $\langle w, c \rangle$ corre $M$ sobre $w$ y responde lo que $M$ responda. Corre en tiempo polinomial, y $w \in L$ si y solo si $V$ acepta $\langle w, c \rangle$ para algún (cualquier) $c$.
 
 ∎
 
@@ -4986,7 +4986,7 @@ En el capítulo 3 el no determinismo era un autómata que «adivina». Con las m
 
 **Demostración · [Teorema 11.9](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-ntm).** ($\subseteq$) Sea $V$ un verificador de $L$ con certificados de largo a lo sumo $n^k$ y tiempo $n^k$. La MT no determinista $N$, con entrada $w$, escribe en una cinta un certificado: en cada paso elige entre escribir un símbolo del alfabeto o parar, hasta $|w|^k$ símbolos, y luego corre $V$ sobre $\langle w, c \rangle$. Todas las ramas son polinomiales, y una rama acepta si y solo si algún $c$ hace que $V$ acepte: $N$ decide $L$ en tiempo polinomial.
 
-($\supseteq$) Sea $N$ una MT no determinista que decide $L$ en tiempo $n^k$, con a lo sumo $b$ opciones en cada paso. Cada rama de largo a lo sumo $n^k$ queda determinada por la sucesión de sus elecciones, un número entre 1 y $b$ por paso. Esa sucesión es el certificado, de largo $O(n^k)$. El verificador $V$, con $\langle w, c \rangle$, simula $N$ sobre $w$ siguiendo en cada paso la elección que dice $c$, y acepta si la simulación llega a $q_{\text{acepta}}$. Corre en tiempo polinomial, y $w \in L$ si y solo si alguna rama acepta, es decir, si y solo si algún certificado hace que $V$ acepte. $\blacksquare$
+($\supseteq$) Sea $N$ una MT no determinista que decide $L$ en tiempo $n^k$, con a lo sumo $b$ opciones en cada paso. Cada rama de largo a lo sumo $n^k$ queda determinada por la sucesión de sus elecciones, un número entre 1 y $b$ por paso. Esa sucesión es el certificado, de largo $O(n^k)$. El verificador $V$, con $\langle w, c \rangle$, simula $N$ sobre $w$ siguiendo en cada paso la elección que dice $c$, y acepta si la simulación llega a $q_{\text{acepta}}$. Corre en tiempo polinomial, y $w \in L$ si y solo si alguna rama acepta, es decir, si y solo si algún certificado hace que $V$ acepte.
 
 ∎
 
@@ -4998,7 +4998,7 @@ Una máquina no determinista no es una computadora real. Es un artificio para de
 
 **Teorema 11.10** (NP cabe en tiempo exponencial). $\text{NP} \subseteq \text{EXPTIME} = \bigcup_{k \ge 1} \text{TIME}(2^{n^k})$.
 
-**Demostración · [Teorema 11.10](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-np-exp).** Sea $V$ un verificador de $L \in \text{NP}$ con certificados de largo a lo sumo $n^k$ sobre un alfabeto de $s$ símbolos. La máquina determinista que, con entrada $w$, prueba todos los certificados de largo a lo sumo $|w|^k$ y corre $V$ con cada uno decide $L$. Hay a lo sumo $s^{n^k + 1} = 2^{O(n^k)}$ certificados, y cada uno cuesta un tiempo polinomial: en total, $2^{O(n^k)}$. $\blacksquare$
+**Demostración · [Teorema 11.10](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-np-exp).** Sea $V$ un verificador de $L \in \text{NP}$ con certificados de largo a lo sumo $n^k$ sobre un alfabeto de $s$ símbolos. La máquina determinista que, con entrada $w$, prueba todos los certificados de largo a lo sumo $|w|^k$ y corre $V$ con cada uno decide $L$. Hay a lo sumo $s^{n^k + 1} = 2^{O(n^k)}$ certificados, y cada uno cuesta un tiempo polinomial: en total, $2^{O(n^k)}$.
 
 ∎
 
@@ -5167,7 +5167,7 @@ Ejemplos: UNSAT (*unsatisfiable*, fórmulas sin modelo) y TAUT (*tautology*, fó
 
 **Teorema 11.12** (P = NP arrastra a coNP). Si $\text{P} = \text{NP}$, entonces $\text{NP} = \text{coNP}$.
 
-**Demostración · [Teorema 11.12](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-p-conp).** Sea $L \in \text{coNP}$. Entonces $\overline{L} \in \text{NP} = \text{P}$. Como P se cierra bajo el complemento, $L = \overline{\overline{L}} \in \text{P} = \text{NP}$. Así, $\text{coNP} \subseteq \text{NP}$. Recíprocamente, si $L \in \text{NP} = \text{P}$, entonces $\overline{L} \in \text{P} = \text{NP}$, y por definición $L \in \text{coNP}$. $\blacksquare$
+**Demostración · [Teorema 11.12](https://aaramirez.github.io/teoria-de-la-computacion/11-p-y-np.html#c11-p-conp).** Sea $L \in \text{coNP}$. Entonces $\overline{L} \in \text{NP} = \text{P}$. Como P se cierra bajo el complemento, $L = \overline{\overline{L}} \in \text{P} = \text{NP}$. Así, $\text{coNP} \subseteq \text{NP}$. Recíprocamente, si $L \in \text{NP} = \text{P}$, entonces $\overline{L} \in \text{P} = \text{NP}$, y por definición $L \in \text{coNP}$.
 
 ∎
 
@@ -5293,13 +5293,13 @@ Como una máquina que da $p(n)$ pasos escribe a lo sumo $p(n)$ símbolos, $|f(w)
 
 **Teorema 12.2** (reducir transfiere facilidad). Si $A \le_p B$ y $B \in \text{P}$, entonces $A \in \text{P}$. Si $A \le_p B$ y $B \in \text{NP}$, entonces $A \in \text{NP}$.
 
-**Demostración · [Teorema 12.2](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-red-p).** Sea $f$ la reducción, calculada en tiempo $p(n)$. Si $B$ es decidido en tiempo $q(m)$, el decisor de $A$ con entrada $w$ calcula $f(w)$, de largo a lo sumo $p(n)$, y corre el decisor de $B$ sobre $f(w)$. Responde lo que este responda, que es correcto porque $w \in A \iff f(w) \in B$. Su tiempo es $p(n) + q(p(n))$, un polinomio. Para NP, si $V$ es un verificador polinomial de $B$, el verificador de $A$ con $\langle w, c \rangle$ calcula $f(w)$ y corre $V$ sobre $\langle f(w), c \rangle$; el certificado de $w$ es el de $f(w)$, de largo polinomial en $|w|$. $\blacksquare$
+**Demostración · [Teorema 12.2](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-red-p).** Sea $f$ la reducción, calculada en tiempo $p(n)$. Si $B$ es decidido en tiempo $q(m)$, el decisor de $A$ con entrada $w$ calcula $f(w)$, de largo a lo sumo $p(n)$, y corre el decisor de $B$ sobre $f(w)$. Responde lo que este responda, que es correcto porque $w \in A \iff f(w) \in B$. Su tiempo es $p(n) + q(p(n))$, un polinomio. Para NP, si $V$ es un verificador polinomial de $B$, el verificador de $A$ con $\langle w, c \rangle$ calcula $f(w)$ y corre $V$ sobre $\langle f(w), c \rangle$; el certificado de $w$ es el de $f(w)$, de largo polinomial en $|w|$.
 
 ∎
 
 **Lema 12.3** (la reducción compone). Si $A \le_p B$ y $B \le_p C$, entonces $A \le_p C$.
 
-**Demostración · [Lema 12.3](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-transitiva).** Sean $f$ y $g$ las reducciones, en tiempos $p$ y $q$. La composición $g \circ f$ se calcula con $p(n) + q(p(n))$ pasos, un polinomio, y $w \in A \iff f(w) \in B \iff g(f(w)) \in C$. $\blacksquare$
+**Demostración · [Lema 12.3](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-transitiva).** Sean $f$ y $g$ las reducciones, en tiempos $p$ y $q$. La composición $g \circ f$ se calcula con $p(n) + q(p(n))$ pasos, un polinomio, y $w \in A \iff f(w) \in B \iff g(f(w)) \in C$.
 
 ∎
 
@@ -5315,13 +5315,13 @@ NP-difícil no implica estar en NP: la parada, del capítulo 9, es NP-difícil (
 
 **Teorema 12.5** (un completo en P hace P = NP). Si algún problema NP-completo está en P, entonces $\text{P} = \text{NP}$.
 
-**Demostración · [Teorema 12.5](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-npc-p).** Sea $B$ NP-completo con $B \in \text{P}$. Para cualquier $A \in \text{NP}$ se tiene $A \le_p B$, y por el teorema [Teorema 12.2](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-red-p), $A \in \text{P}$. Entonces $\text{NP} \subseteq \text{P}$; y $\text{P} \subseteq \text{NP}$ ya se sabía. $\blacksquare$
+**Demostración · [Teorema 12.5](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-npc-p).** Sea $B$ NP-completo con $B \in \text{P}$. Para cualquier $A \in \text{NP}$ se tiene $A \le_p B$, y por el teorema [Teorema 12.2](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-red-p), $A \in \text{P}$. Entonces $\text{NP} \subseteq \text{P}$; y $\text{P} \subseteq \text{NP}$ ya se sabía.
 
 ∎
 
 **Teorema 12.6** (cómo se demuestra que algo es NP-completo). Si $B$ es NP-completo, $C \in \text{NP}$ y $B \le_p C$, entonces $C$ es NP-completo.
 
-**Demostración · [Teorema 12.6](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-npc-cadena).** Sea $A \in \text{NP}$. Como $B$ es NP-difícil, $A \le_p B$; y como $B \le_p C$, el lema [Lema 12.3](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-transitiva) da $A \le_p C$. Con $C \in \text{NP}$ por hipótesis, $C$ es NP-completo. $\blacksquare$
+**Demostración · [Teorema 12.6](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-npc-cadena).** Sea $A \in \text{NP}$. Como $B$ es NP-difícil, $A \le_p B$; y como $B \le_p C$, el lema [Lema 12.3](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-transitiva) da $A \le_p C$. Con $C \in \text{NP}$ por hipótesis, $C$ es NP-completo.
 
 ∎
 
@@ -5366,7 +5366,7 @@ Sea $\varphi_w$ la conjunción de todas. La familia 1 tiene $O(t^3)$ cláusulas 
 
 *Si $\varphi_w$ es satisfacible, $w \in A$.* Sea $v$ una valuación que la cumple. Por la familia 1, cada fila $i$ describe una única configuración $c_i$. Por la 2, $c_0$ es la configuración inicial con $w$. Para pasar de $c_i$ a $c_{i+1}$: si $c_i$ está en un estado de parada, la familia 5 dice que $c_{i+1} = c_i$; si no, sean $q$, $j$ y $a$ el estado, la cabeza y el símbolo de $c_i$. Para toda celda $j' \ne j$, $H_{i,j'}$ es falsa y la familia 3 copia su símbolo. Para $j$, la cláusula de la familia 4 con esos $(q, a)$ tiene los tres primeros literales falsos, así que su disyunción final es verdadera: para algún $l$, la fila $i+1$ tiene estado $r_l$, símbolo $b_l$ en la celda $j$ y cabeza en $j + d_l$. Es decir, $c_{i+1}$ es un sucesor de $c_i$ según $\delta$. Entonces $c_0, \ldots, c_t$ es una computación de $N$ sobre $w$ y, por la familia 6, $c_t$ está en $q_{\text{acepta}}$. Luego $N$ acepta $w$.
 
-Así, $w \mapsto \varphi_w$ es una reducción polinomial de $A$ a SAT. $\blacksquare$
+Así, $w \mapsto \varphi_w$ es una reducción polinomial de $A$ a SAT.
 
 ∎
 
@@ -5395,7 +5395,7 @@ $$
 (l_1 \vee l_2 \vee y_1),\ (\neg y_1 \vee l_3 \vee y_2),\ \ldots,\ (\neg y_{k-4} \vee l_{k-2} \vee y_{k-3}),\ (\neg y_{k-3} \vee l_{k-1} \vee l_k).
 $$
 
-Veamos que $C$ es satisfacible si y solo si las nuevas cláusulas, $C'$, lo son. ($\Rightarrow$) Sea $l_i$ verdadero en una valuación que cumple $C$. Se da $y_j = $ V si $j \le i - 2$ y F si no. Cada cláusula $j$ de $C'$ se cumple: si contiene a $l_i$, por $l_i$; si no y $j \le i - 2$, por $y_j$; si no y $j \ge i$, por $\neg y_{j-1}$, que es verdadera porque $j - 1 \ge i - 1$. ($\Leftarrow$) Si todas las $l_i$ fueran falsas, la primera cláusula obliga a $y_1$, la segunda a $y_2$, y así hasta $y_{k-3}$; la última cláusula queda con sus tres literales falsos: contradicción. Entonces alguna $l_i$ es verdadera, y $C$ se cumple. Como las variables nuevas de cada cláusula son distintas, $\varphi$ es satisfacible si y solo si la fórmula nueva lo es. El tamaño crece de $k$ literales a $3(k-2)$: lineal. $\blacksquare$
+Veamos que $C$ es satisfacible si y solo si las nuevas cláusulas, $C'$, lo son. ($\Rightarrow$) Sea $l_i$ verdadero en una valuación que cumple $C$. Se da $y_j = $ V si $j \le i - 2$ y F si no. Cada cláusula $j$ de $C'$ se cumple: si contiene a $l_i$, por $l_i$; si no y $j \le i - 2$, por $y_j$; si no y $j \ge i$, por $\neg y_{j-1}$, que es verdadera porque $j - 1 \ge i - 1$. ($\Leftarrow$) Si todas las $l_i$ fueran falsas, la primera cláusula obliga a $y_1$, la segunda a $y_2$, y así hasta $y_{k-3}$; la última cláusula queda con sus tres literales falsos: contradicción. Entonces alguna $l_i$ es verdadera, y $C$ se cumple. Como las variables nuevas de cada cláusula son distintas, $\varphi$ es satisfacible si y solo si la fórmula nueva lo es. El tamaño crece de $k$ literales a $3(k-2)$: lineal.
 
 ∎
 
@@ -5417,7 +5417,7 @@ Una **clique** (*clique*) de $G$ es un conjunto de nodos unidos todos de a dos. 
 
 **Demostración · [Teorema 12.9](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-3sat-clique).** CLIQUE está en NP (capítulo 11). Sea $\varphi$ con $k$ cláusulas de tres literales. El grafo $G$ tiene un nodo por cada literal de cada cláusula (incluidos los repetidos): $3k$ nodos, en $k$ grupos de tres. Se une cada par de nodos de **grupos distintos**, salvo si son literales contrarias ($x$ y $\neg x$). La instancia es $\langle G, k \rangle$, que se construye en tiempo $O(k^2)$.
 
-($\Rightarrow$) Si $v$ cumple $\varphi$, se toma en cada cláusula un nodo cuyo literal sea verdadero bajo $v$. Son $k$ nodos de grupos distintos; dos de ellos no pueden ser contrarios, porque ambos son verdaderos; luego están unidos, y forman una clique de tamaño $k$. ($\Leftarrow$) Una clique de tamaño $k$ no puede tener dos nodos del mismo grupo (no hay aristas dentro de un grupo), así que tiene exactamente uno por grupo; sus literales no incluyen contrarias, así que se les puede dar valor verdadero a todos a la vez; las demás variables, se dan cualquier valor. Cada cláusula tiene un literal verdadero. $\blacksquare$
+($\Rightarrow$) Si $v$ cumple $\varphi$, se toma en cada cláusula un nodo cuyo literal sea verdadero bajo $v$. Son $k$ nodos de grupos distintos; dos de ellos no pueden ser contrarios, porque ambos son verdaderos; luego están unidos, y forman una clique de tamaño $k$. ($\Leftarrow$) Una clique de tamaño $k$ no puede tener dos nodos del mismo grupo (no hay aristas dentro de un grupo), así que tiene exactamente uno por grupo; sus literales no incluyen contrarias, así que se les puede dar valor verdadero a todos a la vez; las demás variables, se dan cualquier valor. Cada cláusula tiene un literal verdadero.
 
 ∎
 
@@ -5437,7 +5437,7 @@ Una **cobertura de vértices** (*vertex cover*) de $G$ es un conjunto de nodos q
 
 **Teorema 12.10** (CLIQUE se reduce a COBERTURA). Sea $\overline{G}$ el grafo complemento de $G$ (los mismos nodos; unidos exactamente los pares que no lo están en $G$). $G$ tiene una clique de tamaño $k$ si y solo si $\overline{G}$ tiene una cobertura de vértices de tamaño $n - k$. Por tanto $\text{CLIQUE} \le_p \text{COBERTURA}$ y COBERTURA es NP-completo.
 
-**Demostración · [Teorema 12.10](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-clique-cob).** COBERTURA está en NP: el certificado es el conjunto, y se comprueba arista por arista. Sea $S \subseteq V$ con $|S| = k$. $S$ es una clique de $G$ $\iff$ todo par de $S$ es arista de $G$ $\iff$ ningún par de $S$ es arista de $\overline{G}$ $\iff$ toda arista de $\overline{G}$ tiene algún extremo fuera de $S$ $\iff$ $V \setminus S$ toca toda arista de $\overline{G}$, es decir, es una cobertura de tamaño $n - k$. El complemento se arma con una pasada sobre los pares: $O(n^2)$. $\blacksquare$
+**Demostración · [Teorema 12.10](https://aaramirez.github.io/teoria-de-la-computacion/12-np-completitud.html#c12-clique-cob).** COBERTURA está en NP: el certificado es el conjunto, y se comprueba arista por arista. Sea $S \subseteq V$ con $|S| = k$. $S$ es una clique de $G$ $\iff$ todo par de $S$ es arista de $G$ $\iff$ ningún par de $S$ es arista de $\overline{G}$ $\iff$ toda arista de $\overline{G}$ tiene algún extremo fuera de $S$ $\iff$ $V \setminus S$ toca toda arista de $\overline{G}$, es decir, es una cobertura de tamaño $n - k$. El complemento se arma con una pasada sobre los pares: $O(n^2)$.
 
 ∎
 
@@ -5456,7 +5456,7 @@ Las cifras hacen el trabajo de las cláusulas. La instancia de **suma de subconj
 
 La meta tiene un 1 en cada columna de variable y un 3 en cada columna de cláusula. Son $2(n + k)$ números de $n + k$ cifras: tamaño polinomial. Ninguna columna suma más de 5 (a lo sumo tres literales y dos holguras), así que al sumar no hay acarreo y una suma es la meta si y solo si cada columna coincide.
 
-($\Rightarrow$) Dada $v$ que cumple $\varphi$, se toma $y_i$ si $v(x_i)$ es verdadero y $z_i$ si no. Cada columna de variable suma 1. En la columna de $c_j$ suman $s \in \{1, 2, 3\}$ (los literales verdaderos de $c_j$), y se agregan $3 - s$ holguras. ($\Leftarrow$) Si un subconjunto suma la meta, cada columna de variable obliga a elegir exactamente uno de $y_i$ y $z_i$, lo que define una valuación. En la columna de $c_j$ las holguras aportan a lo sumo 2 y la meta pide 3: algún número elegido aporta un 1 que viene de un literal, y ese literal es verdadero en la valuación. $\blacksquare$
+($\Rightarrow$) Dada $v$ que cumple $\varphi$, se toma $y_i$ si $v(x_i)$ es verdadero y $z_i$ si no. Cada columna de variable suma 1. En la columna de $c_j$ suman $s \in \{1, 2, 3\}$ (los literales verdaderos de $c_j$), y se agregan $3 - s$ holguras. ($\Leftarrow$) Si un subconjunto suma la meta, cada columna de variable obliga a elegir exactamente uno de $y_i$ y $z_i$, lo que define una valuación. En la columna de $c_j$ las holguras aportan a lo sumo 2 y la meta pide 3: algún número elegido aporta un 1 que viene de un literal, y ese literal es verdadero en la valuación.
 
 ∎
 
@@ -5474,7 +5474,7 @@ El último eslabón es el más ingenioso: hay que fabricar, con aristas, un graf
 
 *Lema de la pieza.* En un ciclo de Hamilton de $H$, cada pieza se recorre de una de tres maneras: (a) un camino de $(u,e,1)$ a $(u,e,6)$ que pasa por los doce nodos; (b) uno de $(v,e,1)$ a $(v,e,6)$ por los doce; (c) dos caminos, uno por todo el lado $u$ y otro por todo el lado $v$. Solo las cuatro esquinas tienen vecinos fuera de la pieza, así que el ciclo entra y sale por ellas; los nodos 2 y 5 de cada lado tienen grado 2, así que el ciclo usa sus dos aristas; y una revisión de casos, que es el ejercicio 4, deja solo esas tres.
 
-($\Rightarrow$) Sea $C$ una cobertura con $|C| \le k$, completada con nodos cualesquiera hasta tener exactamente $k$ nodos $u_1, \ldots, u_k$. El ciclo sale de $a_1$, recorre la cadena de $u_1$ y llega a $a_2$, recorre la cadena de $u_2$, y así hasta volver a $a_1$ desde la cadena de $u_k$. Dentro de la cadena de $u$, cada pieza de una arista $\{u, v\}$ se recorre completa, por los doce nodos, si $v \notin C$ (caso a), y solo por el lado $u$ si $v \in C$ (caso c; el lado $v$ lo recorre la cadena de $v$). Como $C$ es cobertura, toda pieza queda cubierta por alguna de sus dos cadenas. ($\Leftarrow$) Por el lema, si una pieza se recorre por el lado $u$ (casos a y c), sus esquinas $u_1$ y $u_6$ usan sus aristas externas, que llevan a la pieza vecina de la cadena de $u$ o a un selector. Así, la cadena de $u$ se recorre entera de un selector a otro, o no se usa. Los selectores se alternan con cadenas, así que se recorren exactamente $k$ cadenas: $k$ nodos de $G$, el conjunto $C$. Cada pieza se recorre de las maneras (a), (b) o (c), y en cada una, algún lado se recorre dentro de la cadena de su dueño: toda arista $\{u, v\}$ tiene $u \in C$ o $v \in C$. $C$ es una cobertura de tamaño $k$. $\blacksquare$
+($\Rightarrow$) Sea $C$ una cobertura con $|C| \le k$, completada con nodos cualesquiera hasta tener exactamente $k$ nodos $u_1, \ldots, u_k$. El ciclo sale de $a_1$, recorre la cadena de $u_1$ y llega a $a_2$, recorre la cadena de $u_2$, y así hasta volver a $a_1$ desde la cadena de $u_k$. Dentro de la cadena de $u$, cada pieza de una arista $\{u, v\}$ se recorre completa, por los doce nodos, si $v \notin C$ (caso a), y solo por el lado $u$ si $v \in C$ (caso c; el lado $v$ lo recorre la cadena de $v$). Como $C$ es cobertura, toda pieza queda cubierta por alguna de sus dos cadenas. ($\Leftarrow$) Por el lema, si una pieza se recorre por el lado $u$ (casos a y c), sus esquinas $u_1$ y $u_6$ usan sus aristas externas, que llevan a la pieza vecina de la cadena de $u$ o a un selector. Así, la cadena de $u$ se recorre entera de un selector a otro, o no se usa. Los selectores se alternan con cadenas, así que se recorren exactamente $k$ cadenas: $k$ nodos de $G$, el conjunto $C$. Cada pieza se recorre de las maneras (a), (b) o (c), y en cada una, algún lado se recorre dentro de la cadena de su dueño: toda arista $\{u, v\}$ tiene $u \in C$ o $v \in C$. $C$ es una cobertura de tamaño $k$.
 
 ∎
 
@@ -5711,7 +5711,7 @@ El tiempo y el espacio se acotan mutuamente en una dirección fácil, $\text{TIM
 
 **Teorema 13.2** (el espacio acota el tiempo). Si $f(n) \ge \log n$, entonces $\text{NSPACE}(f(n)) \subseteq \text{TIME}(2^{O(f(n))})$. En particular, $\text{SPACE}(f(n)) \subseteq \text{TIME}(2^{O(f(n))})$.
 
-**Demostración · [Teorema 13.2](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-config).** Sea $N$ una MT no determinista de espacio $f(n)$, con $q$ estados y $g$ símbolos de cinta. Una **configuración** (*configuration*, capítulo 8) sobre una entrada de largo $n$ queda fijada por el estado, la posición en la entrada ($n$ opciones), la posición en la cinta de trabajo ($f(n)$) y el contenido de sus $f(n)$ casillas ($g^{f(n)}$). Hay a lo sumo $q \cdot n \cdot f(n) \cdot g^{f(n)} = 2^{O(f(n))}$ configuraciones, porque $n \le 2^{f(n)}$. El **grafo de configuraciones** (*configuration graph*) tiene un nodo por configuración y una flecha de $c$ a $c'$ si $N$ pasa de $c$ a $c'$ en un paso. $N$ acepta $w$ si y solo si en ese grafo hay un camino de la configuración inicial a una aceptadora, y una búsqueda en anchura lo decide en tiempo polinomial en el número de nodos, es decir, $2^{O(f(n))}$. Si $N$ es determinista, el grafo es un solo camino, y una máquina que se detiene no repite ninguna configuración (si lo hiciera, estaría en un ciclo): da a lo sumo ese número de pasos. $\blacksquare$
+**Demostración · [Teorema 13.2](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-config).** Sea $N$ una MT no determinista de espacio $f(n)$, con $q$ estados y $g$ símbolos de cinta. Una **configuración** (*configuration*, capítulo 8) sobre una entrada de largo $n$ queda fijada por el estado, la posición en la entrada ($n$ opciones), la posición en la cinta de trabajo ($f(n)$) y el contenido de sus $f(n)$ casillas ($g^{f(n)}$). Hay a lo sumo $q \cdot n \cdot f(n) \cdot g^{f(n)} = 2^{O(f(n))}$ configuraciones, porque $n \le 2^{f(n)}$. El **grafo de configuraciones** (*configuration graph*) tiene un nodo por configuración y una flecha de $c$ a $c'$ si $N$ pasa de $c$ a $c'$ en un paso. $N$ acepta $w$ si y solo si en ese grafo hay un camino de la configuración inicial a una aceptadora, y una búsqueda en anchura lo decide en tiempo polinomial en el número de nodos, es decir, $2^{O(f(n))}$. Si $N$ es determinista, el grafo es un solo camino, y una máquina que se detiene no repite ninguna configuración (si lo hiciera, estaría en un ciclo): da a lo sumo ese número de pasos.
 
 ∎
 
@@ -5725,7 +5725,7 @@ PSPACE es *polynomial space* (espacio polinomial), NPSPACE su versión no determ
 
 **Teorema 13.4** (la cadena básica). $\text{P} \subseteq \text{NP} \subseteq \text{PSPACE} \subseteq \text{EXPTIME}$.
 
-**Demostración · [Teorema 13.4](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-cadena).** $\text{P} \subseteq \text{NP}$ es del capítulo 11. Para $\text{NP} \subseteq \text{PSPACE}$, sea $N$ una MT no determinista de tiempo $n^k$. Una máquina determinista recorre las ramas una por una: escribe la lista de elecciones de una rama ($n^k$ símbolos), simula $N$ con esa lista y, si no acepta, borra todo y pasa a la siguiente. Usa $O(n^k)$ casillas, porque cada rama reutiliza el espacio de la anterior. Por último, $\text{PSPACE} \subseteq \text{EXPTIME}$ es el teorema [Teorema 13.2](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-config) con $f(n) = n^k$. $\blacksquare$
+**Demostración · [Teorema 13.4](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-cadena).** $\text{P} \subseteq \text{NP}$ es del capítulo 11. Para $\text{NP} \subseteq \text{PSPACE}$, sea $N$ una MT no determinista de tiempo $n^k$. Una máquina determinista recorre las ramas una por una: escribe la lista de elecciones de una rama ($n^k$ símbolos), simula $N$ con esa lista y, si no acepta, borra todo y pasa a la siguiente. Usa $O(n^k)$ casillas, porque cada rama reutiliza el espacio de la anterior. Por último, $\text{PSPACE} \subseteq \text{EXPTIME}$ es el teorema [Teorema 13.2](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-config) con $f(n) = n^k$.
 
 ∎
 
@@ -5739,7 +5739,7 @@ Falta una pregunta: ¿ayuda el no determinismo en espacio? En tiempo, simularlo 
 2. Si no, para cada configuración $c_m$ (todas las que caben en $d f(n)$ casillas): si CANYIELD$(c_1, c_m, \lceil t/2 \rceil)$ **y** CANYIELD$(c_m, c_2, \lceil t/2 \rceil)$, responde sí.
 3. Responde no.
 
-Es correcto porque un camino de a lo sumo $t$ pasos pasa por una configuración del medio, a lo sumo $t/2$ pasos de cada extremo (inducción en $t$). La máquina determinista $M$ calcula CANYIELD$(c_i, c_a, 2^{d f(n)})$. **Espacio.** Cada nivel de la recursión guarda $c_1$, $c_2$, $t$ y $c_m$: $O(f(n))$ casillas. El valor $t$ se divide a la mitad en cada nivel, así que hay $\log_2 2^{d f(n)} = d f(n)$ niveles. Y la segunda llamada reutiliza el espacio de la primera, porque nunca hay más de una rama activa. En total, $O(f(n)) \cdot d f(n) = O(f(n)^2)$. $\blacksquare$
+Es correcto porque un camino de a lo sumo $t$ pasos pasa por una configuración del medio, a lo sumo $t/2$ pasos de cada extremo (inducción en $t$). La máquina determinista $M$ calcula CANYIELD$(c_i, c_a, 2^{d f(n)})$. **Espacio.** Cada nivel de la recursión guarda $c_1$, $c_2$, $t$ y $c_m$: $O(f(n))$ casillas. El valor $t$ se divide a la mitad en cada nivel, así que hay $\log_2 2^{d f(n)} = d f(n)$ niveles. Y la segunda llamada reutiliza el espacio de la primera, porque nunca hay más de una rama activa. En total, $O(f(n)) \cdot d f(n) = O(f(n)^2)$.
 
 ∎
 
@@ -5829,7 +5829,7 @@ $$
 \varphi_{c_1, c_2, t} = \exists m\ \forall c_3\, \forall c_4\ \Big[ \big( (c_3 = c_1 \land c_4 = m) \lor (c_3 = m \land c_4 = c_2) \big) \to \varphi_{c_3, c_4, t/2} \Big].\tag{13.1}
 $$
 
-La fórmula [(13.1)](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#eq:c13-tqbf) pide que $\varphi_{c_3, c_4, t/2}$ valga para las parejas $(c_1, m)$ y $(m, c_2)$. Su tamaño es el de $\varphi_{t/2}$ más $O(n^k)$, así que con $d n^k$ niveles el total es $O(n^{2k})$, y la construcción es polinomial. Como $A \to \forall x\, B$ equivale a $\forall x\, (A \to B)$ si $x$ no aparece en $A$, los cuantificadores se sacan al frente. La fórmula $\varphi_{c_{\text{ini}}, c_{\text{acepta}}, 2^{d n^k}}$ es verdadera si y solo si $M$ acepta $w$. $\blacksquare$
+La fórmula [(13.1)](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#eq:c13-tqbf) pide que $\varphi_{c_3, c_4, t/2}$ valga para las parejas $(c_1, m)$ y $(m, c_2)$. Su tamaño es el de $\varphi_{t/2}$ más $O(n^k)$, así que con $d n^k$ niveles el total es $O(n^{2k})$, y la construcción es polinomial. Como $A \to \forall x\, B$ equivale a $\forall x\, (A \to B)$ si $x$ no aparece en $A$, los cuantificadores se sacan al frente. La fórmula $\varphi_{c_{\text{ini}}, c_{\text{acepta}}, 2^{d n^k}}$ es verdadera si y solo si $M$ acepta $w$.
 
 ∎
 
@@ -5921,7 +5921,7 @@ Una **reducción en espacio logarítmico** (*logspace reduction*) $A \le_L B$ es
 
 **Teorema 13.9** (CAMINO es NL-completo). $\text{CAMINO} \in \text{NL}$, y todo $A \in \text{NL}$ cumple $A \le_L \text{CAMINO}$.
 
-**Demostración · [Teorema 13.9](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-path).** Falta la segunda parte. Sea $N$ una MT no determinista que decide $A$ en espacio $c \log n$, y sea $w$ una entrada. La reducción escribe el grafo de configuraciones de $N$ sobre $w$: un nodo por configuración (cada una cabe en $O(\log n)$ casillas), una flecha de $c$ a $c'$ si $N$ pasa de una a otra en un paso, y como $s$ y $t$ las configuraciones inicial y aceptadora. Para escribir las flechas recorre todas las parejas $(c, c')$ con dos contadores de $O(\log n)$ casillas y comprueba cada una mirando la tabla de $N$ y la entrada. Entonces $w \in A$ si y solo si hay un camino de $s$ a $t$. $\blacksquare$
+**Demostración · [Teorema 13.9](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-path).** Falta la segunda parte. Sea $N$ una MT no determinista que decide $A$ en espacio $c \log n$, y sea $w$ una entrada. La reducción escribe el grafo de configuraciones de $N$ sobre $w$: un nodo por configuración (cada una cabe en $O(\log n)$ casillas), una flecha de $c$ a $c'$ si $N$ pasa de una a otra en un paso, y como $s$ y $t$ las configuraciones inicial y aceptadora. Para escribir las flechas recorre todas las parejas $(c, c')$ con dos contadores de $O(\log n)$ casillas y comprueba cada una mirando la tabla de $N$ y la entrada. Entonces $w \in A$ si y solo si hay un camino de $s$ a $t$.
 
 ∎
 
@@ -5933,7 +5933,7 @@ En tiempo, nadie sabe si NP es igual a coNP (capítulo 11). En espacio logarítm
 
 Sea $R_i$ el conjunto de nodos alcanzables desde $s$ en a lo sumo $i$ pasos, y $c_i = |R_i|$. Se certifica $v \in R_i$ adivinando un camino de a lo sumo $i$ pasos, con $O(\log n)$ bits. **De $c_i$ a $c_{i+1}$.** Para cada nodo $v$, la máquina recorre todos los nodos $u$ y adivina si $u \in R_i$; si dice que sí, lo certifica (si falla, la rama muere) y suma 1 a una cuenta; si además $u = v$ o hay flecha $u \to v$, anota que $v \in R_{i+1}$. Al terminar, si la cuenta no es $c_i$, **la rama rechaza**: se saltó a algún nodo de $R_i$. Si es $c_i$, vio todos y sabe con certeza si $v \in R_{i+1}$. Contando los $v$ que cumplen, obtiene $c_{i+1}$ con solo $O(\log n)$ casillas.
 
-Desde $c_0 = 1$ se llega a $c = c_{n-1}$, el número de alcanzables. Para decidir que $t$ **no** es alcanzable, recorre todos los nodos certificando los alcanzables, comprueba que contó exactamente $c$ y que ninguno es $t$, y acepta. Si $t$ no es alcanzable, la rama que adivina bien acepta. Si lo es, toda rama que cuente $c$ certificados incluye a $t$ (hay exactamente $c$ alcanzables): ninguna acepta. $\blacksquare$
+Desde $c_0 = 1$ se llega a $c = c_{n-1}$, el número de alcanzables. Para decidir que $t$ **no** es alcanzable, recorre todos los nodos certificando los alcanzables, comprueba que contó exactamente $c$ y que ninguno es $t$, y acepta. Si $t$ no es alcanzable, la rama que adivina bien acepta. Si lo es, toda rama que cuente $c$ certificados incluye a $t$ (hay exactamente $c$ alcanzables): ninguna acepta.
 
 ∎
 
@@ -5947,7 +5947,7 @@ Hasta aquí todas las clases se pueden confundir. Los **teoremas de jerarquía**
 
 **Demostración · [Teorema 13.11](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-jer-espacio).** Diagonalizamos, como en el capítulo 9. Sea $D$ la máquina que, con entrada $w$ de largo $n$: (1) marca $f(n)$ casillas y rechaza si intenta usar más; (2) si $w$ no es de la forma $\langle M \rangle 1 0^*$ (una máquina, un 1 y ceros), rechaza; (3) simula $M$ sobre $w$ con un contador de $f(n)$ casillas y rechaza si pasan más de $2^{f(n)}$ pasos; (4) si $M$ acepta, rechaza; si $M$ rechaza, acepta: hace lo **contrario**. $D$ usa $O(f(n))$ casillas, así que $L(D) \in \text{SPACE}(f(n))$.
 
-Supongamos que alguna $M$ decide $L(D)$ en espacio $g(n) = o(f(n))$. Simular $M$ cuesta a $D$ un factor constante $c$ (depende solo de $M$), y $M$ se detiene en a lo sumo $2^{O(g(n))}$ pasos. Como $g = o(f)$, para $n$ grande $c \cdot g(n) < f(n)$ y $2^{O(g(n))} < 2^{f(n)}$. Con $w = \langle M \rangle 1 0^k$ de ese largo (hay infinitos, por los ceros de relleno), la simulación termina dentro de los límites y $D(w)$ hace lo contrario de $M(w)$: $M$ no decide $L(D)$. Contradicción. $\blacksquare$
+Supongamos que alguna $M$ decide $L(D)$ en espacio $g(n) = o(f(n))$. Simular $M$ cuesta a $D$ un factor constante $c$ (depende solo de $M$), y $M$ se detiene en a lo sumo $2^{O(g(n))}$ pasos. Como $g = o(f)$, para $n$ grande $c \cdot g(n) < f(n)$ y $2^{O(g(n))} < 2^{f(n)}$. Con $w = \langle M \rangle 1 0^k$ de ese largo (hay infinitos, por los ceros de relleno), la simulación termina dentro de los límites y $D(w)$ hace lo contrario de $M(w)$: $M$ no decide $L(D)$. Contradicción.
 
 ∎
 
@@ -5978,7 +5978,7 @@ Una **MT probabilística** (*probabilistic TM*) es una no determinista en la que
 
 **Teorema 13.13** (amplificación). La **amplificación** (*amplification*): repetir $M$ $k$ veces de forma independiente y responder con la mayoría reduce el error a $e^{-k/18}$ o menos. Con $k = 18\, p(n) \ln 2$ el error es a lo sumo $2^{-p(n)}$.
 
-**Demostración · [Teorema 13.13](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-ampl).** La mayoría se equivoca solo si al menos $k/2$ corridas se equivocan, y cada una lo hace con probabilidad a lo sumo $1/3$. La frecuencia de error tendría que pasar de $1/3$ a $1/2$, un exceso de $1/6$. La desigualdad de Hoeffding acota esa probabilidad por $e^{-2k(1/6)^2} = e^{-k/18}$. Para que valga a lo sumo $2^{-p(n)}$ basta $k/18 \ge p(n) \ln 2$. $\blacksquare$
+**Demostración · [Teorema 13.13](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-ampl).** La mayoría se equivoca solo si al menos $k/2$ corridas se equivocan, y cada una lo hace con probabilidad a lo sumo $1/3$. La frecuencia de error tendría que pasar de $1/3$ a $1/2$, un exceso de $1/6$. La desigualdad de Hoeffding acota esa probabilidad por $e^{-2k(1/6)^2} = e^{-k/18}$. Para que valga a lo sumo $2^{-p(n)}$ basta $k/18 \ge p(n) \ln 2$.
 
 ∎
 
@@ -6092,7 +6092,7 @@ Multiplicar $1009 \times 1013$ da $1.022.117$ al instante. Deshacerlo a mano exi
 
 **Teorema 13.15** (un solo sentido exige P ≠ NP). Si $\text{P} = \text{NP}$, no existen funciones de un solo sentido.
 
-**Demostración · [Teorema 13.15](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-owf).** Sea $f$ calculable en tiempo polinomial y que conserva el largo, y sea $B = \{\langle y, u \rangle : \exists x \text{ con prefijo } u \text{ tal que } f(x) = y\}$. $B \in \text{NP}$: el certificado es $x$, y se verifica calculando $f(x)$. Si $\text{P} = \text{NP}$, hay un algoritmo determinista polinomial $D$ para $B$. Para invertir $y = f(x_0)$: se empieza con $u = \varepsilon$ y, para $i = 1, \ldots, n$, se pone $u := u0$ si $D$ acepta $\langle y, u0 \rangle$, y $u := u1$ si no. El invariante es «existe $x$ con prefijo $u$ y $f(x) = y$»: vale al inicio porque $y$ está en la imagen, y se conserva en cada paso, porque si ningún $x$ empieza con $u0$, alguno empieza con $u1$. Al final, $f(u) = y$. Son $n$ llamadas a $D$, y el algoritmo invierte $f$ con probabilidad 1. $\blacksquare$
+**Demostración · [Teorema 13.15](https://aaramirez.github.io/teoria-de-la-computacion/13-espacio-y-mas-alla.html#c13-owf).** Sea $f$ calculable en tiempo polinomial y que conserva el largo, y sea $B = \{\langle y, u \rangle : \exists x \text{ con prefijo } u \text{ tal que } f(x) = y\}$. $B \in \text{NP}$: el certificado es $x$, y se verifica calculando $f(x)$. Si $\text{P} = \text{NP}$, hay un algoritmo determinista polinomial $D$ para $B$. Para invertir $y = f(x_0)$: se empieza con $u = \varepsilon$ y, para $i = 1, \ldots, n$, se pone $u := u0$ si $D$ acepta $\langle y, u0 \rangle$, y $u := u1$ si no. El invariante es «existe $x$ con prefijo $u$ y $f(x) = y$»: vale al inicio porque $y$ está en la imagen, y se conserva en cada paso, porque si ningún $x$ empieza con $u0$, alguno empieza con $u1$. Al final, $f(u) = y$. Son $n$ llamadas a $D$, y el algoritmo invierte $f$ con probabilidad 1.
 
 ∎
 

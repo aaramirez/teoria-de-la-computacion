@@ -58,7 +58,7 @@ $$
 L(C) = \bigl(L(B_1) \cap \overline{L(B_2)}\bigr) \cup \bigl(\overline{L(B_1)} \cap L(B_2)\bigr).
 $$
 
-Esta contiene exactamente las cadenas en las que $B_1$ y $B_2$ discrepan, así que $L(B_1) = L(B_2)$ si y solo si $L(C) = \emptyset$. La máquina $T_3$ construye $C$, ejecuta $T_2$ sobre $\langle C \rangle$ y da su misma respuesta. Todas las etapas terminan. $\blacksquare$
+Esta contiene exactamente las cadenas en las que $B_1$ y $B_2$ discrepan, así que $L(B_1) = L(B_2)$ si y solo si $L(C) = \emptyset$. La máquina $T_3$ construye $C$, ejecuta $T_2$ sobre $\langle C \rangle$ y da su misma respuesta. Todas las etapas terminan.
 
 ∎
 
@@ -70,7 +70,7 @@ Como un autómata finito no determinista (*nondeterministic finite automaton*, A
 
 **Demostración · [Teorema 9.3](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-glc-dec).** **$A_{\text{GLC}}$.** La máquina convierte $G$ a forma normal de Chomsky (*Chomsky normal form*, FNC; capítulo 6) y corre el algoritmo CYK (por Cocke, Younger y Kasami), que decide $w \in L(G)$ en $O(|w|^3)$ pasos. (Alternativa sin tablas: en una gramática en FNC, toda derivación de una cadena $w \ne \varepsilon$ dura exactamente $2|w| - 1$ pasos, y hay un número finito de derivaciones de esa longitud, que se pueden probar todas.) El caso $w = \varepsilon$ se decide mirando si la gramática tiene la regla $S_0 \to \varepsilon$.
 
-**$E_{\text{GLC}}$.** Se marca cada terminal. Luego se repite: si hay una regla $A \to X_1 \cdots X_k$ con todos los $X_i$ marcados, se marca $A$. Se para cuando una vuelta no marca nada nuevo, y se acepta si $S$ quedó sin marcar. Por inducción en la altura de los árboles, una variable queda marcada si y solo si deriva alguna cadena de terminales; y hay a lo sumo una vuelta por variable. $\blacksquare$
+**$E_{\text{GLC}}$.** Se marca cada terminal. Luego se repite: si hay una regla $A \to X_1 \cdots X_k$ con todos los $X_i$ marcados, se marca $A$. Se para cuando una vuelta no marca nada nuevo, y se acepta si $S$ quedó sin marcar. Por inducción en la altura de los árboles, una variable queda marcada si y solo si deriva alguna cadena de terminales; y hay a lo sumo una vuelta por variable.
 
 ∎
 
@@ -86,7 +86,7 @@ $$
 
 **Teorema 9.4** (A_MT es reconocible). $A_{\text{MT}}$ es reconocible.
 
-**Demostración · [Teorema 9.4](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-amt-reconocible).** La máquina universal $U$ del capítulo 8 recibe $\langle M, w \rangle$, simula a $M$ con $w$ y hace lo que $M$ haga: acepta si $M$ acepta, rechaza si $M$ rechaza, y cicla si $M$ cicla. Acepta $\langle M, w \rangle$ si y solo si $M$ acepta $w$. $\blacksquare$
+**Demostración · [Teorema 9.4](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-amt-reconocible).** La máquina universal $U$ del capítulo 8 recibe $\langle M, w \rangle$, simula a $M$ con $w$ y hace lo que $M$ haga: acepta si $M$ acepta, rechaza si $M$ rechaza, y cicla si $M$ cicla. Acepta $\langle M, w \rangle$ si y solo si $M$ acepta $w$.
 
 ∎
 
@@ -109,7 +109,7 @@ $$
 D \text{ acepta } \langle D \rangle \iff H \text{ rechaza } \langle D, \langle D \rangle \rangle \iff D \text{ no acepta } \langle D \rangle.
 $$
 
-Esto es una contradicción: $D$ acepta su código si y solo si no lo acepta. Por lo tanto, $H$ no existe. $\blacksquare$
+Esto es una contradicción: $D$ acepta su código si y solo si no lo acepta. Por lo tanto, $H$ no existe.
 
 ∎
 
@@ -143,7 +143,7 @@ $$
 
 **Teorema 9.6** (la parada). $\text{PARADA}_{\text{MT}}$ es reconocible y no es decidible.
 
-**Demostración · [Teorema 9.6](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada-def).** Reconocible: la máquina universal simula a $M$ con $w$ y acepta si la simulación termina. No decidible: supongamos que $R$ decide $\text{PARADA}_{\text{MT}}$ y construyamos $S$ para $A_{\text{MT}}$. $S$, con $\langle M, w \rangle$ de entrada, ejecuta $R$. Si $R$ rechaza, $M$ cicla, así que $S$ rechaza. Si $R$ acepta, $M$ se detiene y $S$ puede simularla hasta el final sin riesgo de ciclar: acepta si $M$ aceptó y rechaza si $M$ rechazó. $S$ decide $A_{\text{MT}}$, que contradice el teorema [Teorema 9.5](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada). $\blacksquare$
+**Demostración · [Teorema 9.6](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada-def).** Reconocible: la máquina universal simula a $M$ con $w$ y acepta si la simulación termina. No decidible: supongamos que $R$ decide $\text{PARADA}_{\text{MT}}$ y construyamos $S$ para $A_{\text{MT}}$. $S$, con $\langle M, w \rangle$ de entrada, ejecuta $R$. Si $R$ rechaza, $M$ cicla, así que $S$ rechaza. Si $R$ acepta, $M$ se detiene y $S$ puede simularla hasta el final sin riesgo de ciclar: acepta si $M$ aceptó y rechaza si $M$ rechazó. $S$ decide $A_{\text{MT}}$, que contradice el teorema [Teorema 9.5](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada).
 
 ∎
 
@@ -215,7 +215,7 @@ Un lenguaje $L$ es **co-reconocible** (*co-Turing-recognizable*) si su complemen
 
 **Demostración · [Teorema 9.7](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-dec-reco).** ($\Rightarrow$) Si $M$ decide $L$, $M$ reconoce a $L$; y la máquina que ejecuta $M$ e invierte la respuesta (aceptar por rechazar y rechazar por aceptar) decide, y por lo tanto reconoce, a $\overline{L}$.
 
-($\Leftarrow$) Sean $M_1$ una MT que reconoce a $L$ y $M_2$ una que reconoce a $\overline{L}$. Construimos $N$ con entrada $w$: simula **en paralelo** a $M_1$ y a $M_2$ con $w$, alternando un paso de cada una (con dos cintas, una para cada simulación). Si $M_1$ acepta, $N$ acepta; si $M_2$ acepta, $N$ rechaza. Toda cadena $w$ está en $L$ o en $\overline{L}$, y entonces $M_1$ o $M_2$ acepta tras un número finito de pasos; como cada una se simula paso a paso, $N$ llega a la que acepta aunque la otra cicle. Así que $N$ se detiene siempre y decide $L$. $\blacksquare$
+($\Leftarrow$) Sean $M_1$ una MT que reconoce a $L$ y $M_2$ una que reconoce a $\overline{L}$. Construimos $N$ con entrada $w$: simula **en paralelo** a $M_1$ y a $M_2$ con $w$, alternando un paso de cada una (con dos cintas, una para cada simulación). Si $M_1$ acepta, $N$ acepta; si $M_2$ acepta, $N$ rechaza. Toda cadena $w$ está en $L$ o en $\overline{L}$, y entonces $M_1$ o $M_2$ acepta tras un número finito de pasos; como cada una se simula paso a paso, $N$ llega a la que acepta aunque la otra cicle. Así que $N$ se detiene siempre y decide $L$.
 
 ∎
 
@@ -289,7 +289,7 @@ Ahora podemos pasar de una máquina que a veces calla a una pregunta que ninguna
 
 **Teorema 9.8** (un lenguaje no reconocible). $\overline{A_{\text{MT}}}$, el complemento de $A_{\text{MT}}$, no es reconocible. Lo mismo vale para $\overline{\text{PARADA}_{\text{MT}}}$.
 
-**Demostración · [Teorema 9.8](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-no-reconocible).** Por el teorema [Teorema 9.4](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-amt-reconocible), $A_{\text{MT}}$ es reconocible. Si $\overline{A_{\text{MT}}}$ también lo fuera, el teorema [Teorema 9.7](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-dec-reco) diría que $A_{\text{MT}}$ es decidible, lo que contradice el teorema [Teorema 9.5](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada). Para la parada, igual: $\text{PARADA}_{\text{MT}}$ es reconocible y no decidible, así que su complemento no puede ser reconocible. $\blacksquare$
+**Demostración · [Teorema 9.8](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-no-reconocible).** Por el teorema [Teorema 9.4](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-amt-reconocible), $A_{\text{MT}}$ es reconocible. Si $\overline{A_{\text{MT}}}$ también lo fuera, el teorema [Teorema 9.7](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-dec-reco) diría que $A_{\text{MT}}$ es decidible, lo que contradice el teorema [Teorema 9.5](https://aaramirez.github.io/teoria-de-la-computacion/09-indecidibilidad.html#c9-parada). Para la parada, igual: $\text{PARADA}_{\text{MT}}$ es reconocible y no decidible, así que su complemento no puede ser reconocible.
 
 ∎
 
